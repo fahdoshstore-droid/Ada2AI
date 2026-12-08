@@ -50,7 +50,7 @@ for (const file of files) {
     if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("import ")) return;
     for (const m of line.matchAll(jsxText)) {
       const text = m[1].trim();
-      if (!text || BRAND.test(text)) continue;
+      if (!text || BRAND.test(text) || TECHNICAL.test(text)) continue;
       // skip TypeScript generics / type annotations / expressions mistaken for JSX text
       if (/^[\w.]+(\[\])?(\s*\|\s*[\w.]+(\[\])?)*$/.test(text) && !/\s/.test(text) && /^[A-Z]/.test(text) && line.includes("<" + text)) continue;
       if (/=>|&&|\|\||\?\s|:\s|\bconst\b|\breturn\b/.test(line.slice(0, m.index)) && !/^[A-Z][a-z]+( [a-z]+)+/.test(text)) continue;
