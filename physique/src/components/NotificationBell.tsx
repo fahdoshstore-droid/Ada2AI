@@ -8,6 +8,7 @@ import {
 } from "../hooks/useRequests";
 import { Icon } from "./Icon";
 import type { AppNotification } from "../lib/types";
+import { t } from "../i18n";
 
 function navigateFor(n: AppNotification): string {
   // Both coach (coach_request) and athlete (accepted/rejected) land on their
@@ -49,23 +50,23 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label="الإشعارات"
+        aria-label={t("Notifications")}
         className="relative grid h-10 w-10 place-items-center rounded-full bg-white/[0.04] text-ada-muted transition hover:bg-white/[0.08] hover:text-ada-text"
       >
         <Icon name="bell" size={18} />
         {count > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ada-teal px-1 font-mono-num text-[10px] font-bold text-ada-navy">
+          <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ada-teal px-1 font-mono-num text-[10px] font-bold text-ada-navy">
             {count > 9 ? "9+" : count}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div className="absolute left-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0f12] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.7)] sm:left-auto sm:right-0">
+        <div className="absolute start-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0f12] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.7)] sm:start-auto sm:end-0">
           <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
-            <span className="text-sm font-semibold text-ada-text">الإشعارات</span>
+            <span className="text-sm font-semibold text-ada-text">{t("Notifications")}</span>
             {count > 0 ? (
-              <span className="text-xs text-ada-muted">{count} غير مقروء</span>
+              <span className="text-xs text-ada-muted">{t("{n} unread", { n: count })}</span>
             ) : null}
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -78,7 +79,7 @@ export function NotificationBell() {
                       <button
                         type="button"
                         onClick={() => openItem(n)}
-                        className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                        className="flex w-full items-start gap-3 px-4 py-3 text-start transition hover:bg-white/[0.04]"
                       >
                         <span
                           className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
@@ -100,7 +101,7 @@ export function NotificationBell() {
               </ul>
             ) : (
               <div className="px-4 py-8 text-center text-sm text-ada-muted">
-                لا توجد إشعارات حالياً
+                {t("No notifications yet")}
               </div>
             )}
           </div>

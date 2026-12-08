@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
+import { t } from "../i18n";
 
 /* ── Ada2Physique UI primitives — premium, typed, brand-tuned ──
  * Public props of the original primitives (Card, SectionTitle, Button, Stat,
@@ -244,9 +245,12 @@ export function Delta({
       <svg width="8" height="8" viewBox="0 0 8 8" className={value < 0 ? "rotate-180" : ""} aria-hidden>
         <path d="M4 1 7 6H1z" fill="currentColor" />
       </svg>
-      {value > 0 ? "+" : ""}
-      {value.toFixed(decimals)}
-      {unit}
+      {/* numbers keep left-to-right order inside Arabic text */}
+      <bdi dir="ltr">
+        {value > 0 ? "+" : ""}
+        {value.toFixed(decimals)}
+        {unit}
+      </bdi>
     </span>
   );
 }
@@ -350,19 +354,19 @@ export function Spinner({ size = 24 }: { size?: number }) {
     <span
       className="inline-block animate-spin rounded-full border-2 border-ada-teal/25 border-t-ada-teal"
       style={{ width: size, height: size }}
-      aria-label="loading"
+      aria-label={t("Loading…")}
     />
   );
 }
 
-export function LoadingState({ label = "Loading…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
   return (
     <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-ada-muted">
       <div className="relative grid place-items-center">
         <span aria-hidden className="absolute h-14 w-14 animate-breathe rounded-full bg-ada-teal/15 blur-xl" />
         <Spinner size={28} />
       </div>
-      <p className="text-sm">{label}</p>
+      <p className="text-sm">{label ?? t("Loading…")}</p>
     </div>
   );
 }
@@ -394,7 +398,8 @@ export function ErrorState({ message }: { message: string }) {
   return (
     <div className="flex items-start gap-2.5 rounded-[var(--radius-control)] border border-ada-red/25 bg-ada-red/[0.08] px-4 py-3 text-sm text-ada-red">
       <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
-      <span>{message}</span>
+      {/* messages may come straight from the server in English; known ones are translated */}
+      <span>{t(message)}</span>
     </div>
   );
 }

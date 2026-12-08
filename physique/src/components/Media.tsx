@@ -54,7 +54,7 @@ export function Photo({
 
 /**
  * Full-bleed photographic banner: image + layered gradients so text on the
- * left stays legible, with a subtle teal light leak. Content renders on top.
+ * the reading side stays legible, with a subtle teal light leak. Content renders on top.
  */
 export function HeroBanner({
   photo,
@@ -84,9 +84,9 @@ export function HeroBanner({
         className="absolute inset-0 -z-20 h-full w-full scale-[1.02] object-cover"
       />
       {/* legibility layers */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ada-navy via-ada-navy/80 to-ada-navy/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ada-navy via-ada-navy/80 to-ada-navy/10 rtl:bg-gradient-to-l" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ada-navy/90 via-transparent to-ada-navy/30" />
-      <div aria-hidden className="absolute -left-20 -top-24 -z-10 h-72 w-72 rounded-full bg-ada-teal/15 blur-3xl" />
+      <div aria-hidden className="absolute -start-20 -top-24 -z-10 h-72 w-72 rounded-full bg-ada-teal/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[var(--radius-panel)] ada-hairline" />
       <div className="relative flex min-h-[280px] flex-col justify-end px-5 py-8 sm:min-h-[340px] sm:px-10 sm:py-10 lg:[&>header]:flex-col lg:[&>header]:items-start [&>header>div:first-child]:max-w-xl">{children}</div>
     </section>

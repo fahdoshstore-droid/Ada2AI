@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { t } from "../i18n";
 
 /**
  * Thin fetch wrapper for the Ada2Physique backend (/physique/v1).
@@ -37,11 +38,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   try {
     res = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "Network error — cannot reach Ada2Physique backend.");
+    throw new ApiError(0, t("Network error — cannot reach Ada2Physique backend."));
   }
 
   if (!res.ok) {
-    let detail = res.statusText || "Request failed";
+    let detail = res.statusText || t("Request failed");
     try {
       const body = (await res.json()) as { detail?: string; message?: string };
       detail = body.detail ?? body.message ?? detail;

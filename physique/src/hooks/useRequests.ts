@@ -6,6 +6,7 @@ import type {
   CoachRequest,
   CoachingState,
 } from "../lib/types";
+import { getLang, t } from "../i18n";
 
 /**
  * Coaching-request + notification data layer (spec §1–§23).
@@ -264,7 +265,7 @@ export function useMarkRead() {
   });
 }
 
-/** Map a notification type to friendly Arabic UI labels (spec §25). */
+/** Map a notification type to friendly UI labels in the current language (spec §25). */
 export function notificationLabel(n: AppNotification): {
   title: string;
   body: string;
@@ -274,25 +275,26 @@ export function notificationLabel(n: AppNotification): {
       // DB body: "<identifier> wants to train with you."
       const who = (n.body ?? "").replace(/\s*wants to train with you\.?\s*$/i, "").trim();
       return {
-        title: "طلب تدريب جديد",
-        body: who ? `${who} يريد التدريب معك.` : "يريد التدريب معك.",
+        title: t("New coaching request"),
+        body: who ? t("{who} wants to train with you.", { who }) : t("An athlete wants to train with you."),
       };
     }
     case "coach_request_accepted": {
       const who = (n.body ?? "").replace(/\s*accepted your request\.?\s*$/i, "").trim();
       return {
-        title: "تم قبول طلبك 🎉",
-        body: who ? `${who} وافق على تدريبك.` : "وافق المدرب على تدريبك.",
+        title: t("Your request was accepted 🎉"),
+        body: who ? t("{who} agreed to coach you.", { who }) : t("Your coach agreed to coach you."),
       };
     }
     case "coach_request_rejected":
       return {
-        title: "تم رفض طلب التدريب",
-        body: n.body && n.body.trim() ? n.body : "لم تتم الموافقة على طلبك.",
+        title: t("Coaching request declined"),
+        body: n.body && n.body.trim() ? n.body : t("Your request was not accepted."),
       };
     case "coach_selection_reminder":
-      // DB copy is already Arabic; pass through as-is.
-      return { title: n.title, body: n.body ?? "" };
+      // DB copy is Arabic: shown as-is in Arabic, replaced with English text in English.
+      if (getLang() === "ar") return { title: n.title, body: n.body ?? "" };
+      return { title: t("Choose your coach"), body: t("Pick a coach from the marketplace to start your program.") };
     default:
       return { title: n.title, body: n.body ?? "" };
   }

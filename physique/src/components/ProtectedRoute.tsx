@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { LoadingState } from "./ui";
 import type { Role } from "../lib/types";
+import { t } from "../i18n";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -41,7 +42,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   if (loading) {
     return (
       <LoadingState
-        label={tooLong ? "Taking longer than usual — check your connection." : "Verifying session…"}
+        label={tooLong ? t("Taking longer than usual — check your connection.") : t("Verifying session…")}
       />
     );
   }
