@@ -29,6 +29,7 @@ import {
   type WorkoutExerciseView,
 } from "../../lib/workout";
 import { exerciseVisualPath } from "../../lib/exerciseVisuals";
+import { exerciseNames, enumLabel } from "../../i18n/labels";
 import type {
   Assignment,
   CoachAthlete,
@@ -37,6 +38,7 @@ import type {
   ProgramDay,
   WorkoutLog,
 } from "../../lib/types";
+import { t } from "../../i18n";
 
 interface RosterRow extends CoachAthlete {
   athlete: {
@@ -78,14 +80,14 @@ const STATUS_META: Record<string, { icon: string; tone: "neutral" | "teal" | "am
 };
 
 function relativeTime(iso: string | null): string {
-  if (!iso) return "No activity";
+  if (!iso) return t("No activity");
   const then = new Date(iso).getTime();
   const minutes = Math.max(0, Math.round((Date.now() - then) / 60_000));
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return t("{n} min ago", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
+  if (hours < 24) return t("{n} hr ago", { n: hours });
   const days = Math.round(hours / 24);
-  return `${days} d ago`;
+  return t("{n} d ago", { n: days });
 }
 
 export function CoachWorkouts() {
@@ -238,11 +240,11 @@ export function CoachWorkouts() {
       const latestLog = athleteLogs[0] ?? null;
       return {
         athleteId: row.athlete_id,
-        athleteName: row.athlete?.display_name ?? "Unnamed athlete",
+        athleteName: row.athlete?.display_name ?? t("Unnamed athlete"),
         assignmentId: assignment?.id ?? null,
         programId: assignment?.program_id ?? null,
-        programName: assignment?.program?.name ?? "No active program",
-        dayName: context?.day.name ?? `Day ${context?.day.day_number ?? "—"}`,
+        programName: assignment?.program?.name ?? t("No active program"),
+        dayName: context?.day.name ?? t("Day {n}", { n: context?.day.day_number ?? "—" }),
         dateKey: context?.dateKey ?? todayKey,
         progress,
         lastActivity: latestLog?.logged_at ?? null,
@@ -255,7 +257,7 @@ export function CoachWorkouts() {
 
   const assignProgram = useMutation({
     mutationFn: async () => {
-      if (!userId || !selected || !assignProgramId) throw new Error("Select a program and athlete first.");
+      if (!userId || !selected || !assignProgramId) throw new Error(t("Select a program and athlete first."));
       const { data: existing, error: existingError } = await supabase
         .from("physique_assignments")
         .select("id")
@@ -291,7 +293,7 @@ export function CoachWorkouts() {
 
   const reschedule = useMutation({
     mutationFn: async () => {
-      if (!selected?.assignmentId) throw new Error("No active program assignment to reschedule.");
+      if (!selected?.assignmentId) throw new Error(t("No active program assignment to reschedule."));
       const { error } = await supabase
         .from("physique_assignments")
         .update({ starts_on: scheduleDate })
@@ -316,31 +318,31 @@ export function CoachWorkouts() {
         className="inline-flex items-center gap-1.5 text-sm text-ada-muted transition-colors hover:text-ada-text"
       >
         <Icon name="chevron" size={16} className="rotate-180" />
-        Back to dashboard
+        {t("Back to dashboard")}
       </Link>
 
-      <HeroBanner photo="squat-tracking" alt="Athlete squatting with joint-angle tracking overlay" position="60% 10%">
+      <HeroBanner photo="squat-tracking" alt={t("Athlete squatting with joint-angle tracking overlay")} position="60% 10%">
         <PageHeader
-          eyebrow="Coach · Workouts"
-          title="Athlete workouts · تمارين المتدربين"
-          subtitle="Track completion, actual performance, and execution quality for assigned athletes."
+          eyebrow={t("Coach · Workouts")}
+          title={t("Athlete workouts")}
+          subtitle={t("Track completion, actual performance, and execution quality for assigned athletes.")}
         />
       </HeroBanner>
 
       {roster.isLoading || assignments.isLoading || workoutData.isLoading ? (
-        <LoadingState label="Loading athlete workouts · جارٍ التحميل" />
+        <LoadingState label={t("Loading athlete workouts…")} />
       ) : roster.isError || assignments.isError || workoutData.isError ? (
-        <ErrorState message="Could not load athlete workouts. Please try again." />
+        <ErrorState message={t("Could not load athlete workouts. Please try again.")} />
       ) : !roster.data?.length ? (
         <EmptyState
-          title="No assigned athletes · لا يوجد متدربون معيّنون"
-          description="Assign athletes from the coach dashboard to track their workouts."
+          title={t("No assigned athletes")}
+          description={t("Assign athletes from the coach dashboard to track their workouts.")}
           icon={<Icon name="users" size={20} />}
         />
       ) : (
         <>
           <Card>
-            <SectionTitle hint="Assigned athletes only">Workout status · حالة التمارين</SectionTitle>
+            <SectionTitle hint={t("Assigned athletes only")}>{t("Workout status")}</SectionTitle>
             <ul className="divide-y divide-white/[0.05]">
               {summaries.map((summary) => {
                 const meta = STATUS_META[summary.progress.status] ?? STATUS_META.NOT_STARTED;
@@ -352,21 +354,21 @@ export function CoachWorkouts() {
                         setSelectedAthleteId(summary.athleteId);
                         setExpandedExerciseId(null);
                       }}
-                      className="-mx-2 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3.5 text-left transition-all duration-300 hover:bg-white/[0.045]"
+                      className="-mx-2 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3.5 text-start transition-all duration-300 hover:bg-white/[0.045]"
                     >
                       <div className="min-w-0">
                         <div className="font-semibold text-ada-text">{summary.athleteName}</div>
                         <div className="truncate text-xs text-ada-muted">
                           {summary.programName} · {summary.dayName} ·{" "}
-                          {summary.progress.completed}/{summary.progress.total} ·{" "}
-                          {summary.progress.percent}%
+                          <bdi dir="ltr">{summary.progress.completed}/{summary.progress.total}</bdi> ·{" "}
+                          <bdi dir="ltr">{summary.progress.percent}%</bdi>
                         </div>
                         <div className="text-xs text-ada-muted">
-                          Last activity: {relativeTime(summary.lastActivity)}
+                          {t("Last activity:")} {relativeTime(summary.lastActivity)}
                         </div>
                       </div>
                       <Badge tone={meta.tone}>
-                        {meta.icon} {summary.progress.status.replace(/_/g, " ")}
+                        {meta.icon} {enumLabel(summary.progress.status)}
                       </Badge>
                     </button>
                   </li>
@@ -388,7 +390,7 @@ export function CoachWorkouts() {
                           : "neutral"
                     }
                   >
-                    {selected.progress.status.replace(/_/g, " ")}
+                    {enumLabel(selected.progress.status)}
                   </Badge>
                 }
               >
@@ -397,63 +399,63 @@ export function CoachWorkouts() {
 
               <div className="mb-4 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-xs text-ada-muted">Workout · التمرين</div>
+                  <div className="text-xs text-ada-muted">{t("Workout")}</div>
                   <div className="font-semibold text-ada-text">{selected.programName}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-ada-muted">Date</div>
-                  <div className="font-semibold text-ada-text">{selected.dateKey}</div>
+                  <div className="text-xs text-ada-muted">{t("Date")}</div>
+                  <div className="font-semibold text-ada-text" dir="ltr">{selected.dateKey}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-ada-muted">Progress</div>
-                  <div className="font-semibold text-ada-text">
+                  <div className="text-xs text-ada-muted">{t("Progress")}</div>
+                  <div className="font-semibold text-ada-text" dir="ltr">
                     {selected.progress.completed}/{selected.progress.total} ·{" "}
                     {selected.progress.percent}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-ada-muted">Status</div>
+                  <div className="text-xs text-ada-muted">{t("Status")}</div>
                   <div className="font-semibold text-ada-text">
-                    {selected.progress.status.replace(/_/g, " ")}
+                    {enumLabel(selected.progress.status)}
                   </div>
                 </div>
               </div>
 
               <div className="mb-5 ada-inset rounded-2xl border border-ada-teal/15 p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-sm font-semibold text-ada-text">Workout management</div>
+                  <div className="text-sm font-semibold text-ada-text">{t("Workout management")}</div>
                   {selected.programId ? (
                     <Link to={`/app/program-builder/${selected.programId}`}>
-                      <Badge tone="teal">Edit program / workout</Badge>
+                      <Badge tone="teal">{t("Edit program / workout")}</Badge>
                     </Link>
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-end gap-3">
                   <label className="min-w-48 flex-1">
-                    <span className="ada-label">Schedule / effective date</span>
+                    <span className="ada-label">{t("Schedule / effective date")}</span>
                     <input type="date" className="ada-input" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
                   </label>
                   {selected.assignmentId ? (
                     <Button variant="ghost" loading={reschedule.isPending} onClick={() => reschedule.mutate()}>
-                      Reschedule
+                      {t("Reschedule")}
                     </Button>
                   ) : null}
                 </div>
                 {!selected.assignmentId ? (
                   <div className="mt-4 flex flex-wrap items-end gap-3">
                     <label className="min-w-56 flex-1">
-                      <span className="ada-label">Assign existing program</span>
+                      <span className="ada-label">{t("Assign existing program")}</span>
                       <select className="ada-input" value={assignProgramId} onChange={(event) => setAssignProgramId(event.target.value)}>
-                        <option value="">Select program</option>
+                        <option value="">{t("Select program")}</option>
                         {(programs.data ?? []).map((program) => (
                           <option key={program.id} value={program.id}>{program.name}</option>
                         ))}
                       </select>
                     </label>
                     <Button loading={assignProgram.isPending} disabled={!assignProgramId} onClick={() => assignProgram.mutate()}>
-                      Assign Program
+                      {t("Assign program")}
                     </Button>
-                    <Link to={`/app/programs?athlete=${selected.athleteId}`} className="text-xs text-ada-teal hover:underline">Open program library</Link>
+                    <Link to={`/app/programs?athlete=${selected.athleteId}`} className="text-xs text-ada-teal hover:underline">{t("Open program library")}</Link>
                   </div>
                 ) : null}
                 {actionError ? <div className="mt-3"><ErrorState message={actionError} /></div> : null}
@@ -464,6 +466,7 @@ export function CoachWorkouts() {
                   const isOpen = expandedExerciseId === exercise.block.id;
                   const statusMeta =
                     STATUS_META[exercise.status] ?? STATUS_META.NOT_STARTED;
+                  const names = exerciseNames(exercise.exercise?.name ?? exercise.block.exercise_name, exercise.exercise?.name_ar);
                   return (
                     <li key={exercise.block.id}>
                       <button
@@ -471,7 +474,7 @@ export function CoachWorkouts() {
                         onClick={() =>
                           setExpandedExerciseId(isOpen ? null : exercise.block.id)
                         }
-                        className="-mx-2 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3.5 text-left transition-all duration-300 hover:bg-white/[0.045]"
+                        className="-mx-2 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3.5 text-start transition-all duration-300 hover:bg-white/[0.045]"
                       >
                         <div className="min-w-0">
                           {(() => {
@@ -479,32 +482,34 @@ export function CoachWorkouts() {
                             return visual ? (
                               <img
                                 src={visual}
-                                alt={`${exercise.exercise?.name ?? exercise.block.exercise_name} illustration`}
+                                alt={t("{name} illustration", { name: names.primary })}
                                 className="mb-2 h-20 w-full rounded-2xl object-cover ring-1 ring-white/10"
                                 loading="lazy"
                               />
                             ) : null;
                           })()}
                           <div className="font-semibold text-ada-text">
-                            {exercise.exercise?.name ?? exercise.block.exercise_name}
+                            {names.primary}
+                          </div>
+                          {names.secondary ? (
+                            <div className="text-xs text-ada-teal" dir="ltr">{names.secondary}</div>
+                          ) : null}
+                          <div className="text-xs text-ada-muted">
+                            {t("Prescription: {sets} sets · {reps}", { sets: exercise.prescribedSets, reps: exercise.block.reps ?? "—" })}
                           </div>
                           <div className="text-xs text-ada-muted">
-                            Prescription: {exercise.prescribedSets} sets ·{" "}
-                            {exercise.block.reps ?? "—"}
-                          </div>
-                          <div className="text-xs text-ada-muted">
-                            Actual: {exercise.completedSets} sets
+                            {t("Actual: {n} sets", { n: exercise.completedSets })}
                           </div>
                         </div>
                         <Badge tone={statusMeta.tone}>
-                          {statusMeta.icon} {exercise.status.replace(/_/g, " ")}
+                          {statusMeta.icon} {enumLabel(exercise.status)}
                         </Badge>
                       </button>
 
                       {isOpen ? (
                         <div className="mt-2 space-y-2 ada-inset rounded-2xl p-4">
                           <div className="text-sm font-semibold text-ada-text">
-                            Actual performance
+                            {t("Actual performance")}
                           </div>
                           {exercise.logs.length ? (
                             [...exercise.logs]
@@ -515,16 +520,16 @@ export function CoachWorkouts() {
                                   className="ada-inset rounded-2xl p-3.5 text-sm text-ada-text"
                                 >
                                   <div className="font-semibold">
-                                    Set {log.set_number ?? "—"}
+                                    {t("Set {n}", { n: log.set_number ?? "—" })}
                                   </div>
-                                  <div className="mt-1 text-ada-muted">
+                                  <div className="mt-1 text-ada-muted" dir="ltr">
                                     {log.weight_kg != null ? `${log.weight_kg}kg` : "—"} ×{" "}
                                     {log.reps ?? "—"}
                                     {log.rpe != null ? ` · RPE ${log.rpe}` : ""}
                                   </div>
                                   {log.notes ? (
                                     <div className="mt-1 text-xs text-ada-muted">
-                                      Notes: {log.notes}
+                                      {t("Notes:")} <span dir="auto">{log.notes}</span>
                                     </div>
                                   ) : null}
                                   <PhysiqueWorkoutVideo log={log} />
@@ -532,11 +537,11 @@ export function CoachWorkouts() {
                               ))
                           ) : (
                             <div className="text-sm text-ada-muted">
-                              No sets logged for this exercise · لا توجد مجموعات مسجلة
+                              {t("No sets logged for this exercise")}
                             </div>
                           )}
                           <div className="text-xs text-ada-muted">
-                            Last performed: {lastPerformedSummary(exercise.logs) ?? "—"}
+                            {t("Last performed:")} <bdi dir="ltr">{lastPerformedSummary(exercise.logs) ?? "—"}</bdi>
                           </div>
                         </div>
                       ) : null}
