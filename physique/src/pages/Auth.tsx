@@ -5,6 +5,9 @@ import { supabase } from "../lib/supabase";
 import { Button, ErrorState, LoadingState } from "../components/ui";
 import { roleHome } from "../components/ProtectedRoute";
 import type { Role } from "../lib/types";
+import { LanguageToggle } from "../i18n/LanguageToggle";
+import { enumLabel } from "../i18n/labels";
+import { t } from "../i18n";
 
 type AuthMode = "login" | "register";
 type SignupRole = Extract<Role, "athlete" | "coach">;
@@ -65,20 +68,18 @@ export function Auth() {
           // Auto-confirmed project → go straight to onboarding.
           navigate("/onboard", { replace: true });
         } else {
-          setInfo(
-            "Account created. Confirm your email, then sign in to continue.",
-          );
+          setInfo(t("Account created. Confirm your email, then sign in to continue."));
           setMode("login");
         }
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Authentication failed.");
+      setError(err instanceof Error ? err.message : t("Authentication failed."));
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading && !error && !info) return <LoadingState label="Authenticating…" />;
+  if (loading && !error && !info) return <LoadingState label={t("Authenticating…")} />;
 
   return (
     <div className="grid min-h-screen bg-ada-navy lg:grid-cols-[1.05fr_1fr]">
@@ -86,18 +87,18 @@ export function Auth() {
       <aside className="relative hidden overflow-hidden lg:block">
         <Photo
           name="incline-press-tracking"
-          alt="Athlete on the incline dumbbell press with AI form-tracking overlay"
+          alt={t("Athlete on the incline dumbbell press with AI form-tracking overlay")}
           position="50% 30%"
           priority
           sizes="55vw"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ada-navy via-ada-navy/20 to-ada-navy/40" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-ada-navy" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-ada-navy rtl:bg-gradient-to-l" />
         <div className="absolute inset-x-10 bottom-12 max-w-md">
-          <span className="ada-eyebrow !text-ada-teal">AI-assisted · Coach-led</span>
+          <span className="ada-eyebrow !text-ada-teal">{t("AI-assisted · Coach-led")}</span>
           <p className="mt-3 text-[2rem] font-semibold leading-tight tracking-[-0.03em] text-ada-text">
-            Every rep measured. Every decision yours.
+            {t("Every rep measured. Every decision yours.")}
           </p>
         </div>
       </aside>
@@ -111,18 +112,21 @@ export function Auth() {
           className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30 lg:hidden"
         />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-ada-navy/70 via-ada-navy/90 to-ada-navy lg:hidden" />
-        <div aria-hidden className="absolute -right-24 top-10 -z-10 h-80 w-80 rounded-full bg-ada-teal/10 blur-3xl" />
+        <div aria-hidden className="absolute -end-24 top-10 -z-10 h-80 w-80 rounded-full bg-ada-teal/10 blur-3xl" />
       <div className="ada-glass w-full max-w-md rounded-[var(--radius-panel)] p-7 sm:p-9">
-        <Link to="/" className="font-display text-xl font-black tracking-tight text-ada-teal">
-          Ada2<span className="text-ada-text">Physique</span>
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/" className="font-display text-xl font-black tracking-tight text-ada-teal">
+            Ada2<span className="text-ada-text">Physique</span>
+          </Link>
+          <LanguageToggle />
+        </div>
         <h1 className="mt-5 text-2xl font-bold">
-          {mode === "login" ? "Welcome back" : "Create your account"}
+          {mode === "login" ? t("Welcome back") : t("Create your account")}
         </h1>
         <p className="mt-1 text-sm text-ada-muted">
           {mode === "login"
-            ? "Sign in to your coaching platform."
-            : "Join as an athlete or coach. Admins are provisioned separately."}
+            ? t("Sign in to your coaching platform.")
+            : t("Join as an athlete or coach. Admins are provisioned separately.")}
         </p>
 
         {error ? <div className="mt-4"><ErrorState message={error} /></div> : null}
@@ -134,7 +138,7 @@ export function Auth() {
 
         {mode === "register" && (
           <div className="mt-5">
-            <span className="ada-label">I am a…</span>
+            <span className="ada-label">{t("I am a…")}</span>
             <div className="grid grid-cols-2 gap-2">
               {(["athlete", "coach"] as SignupRole[]).map((r) => (
                 <button
@@ -147,7 +151,7 @@ export function Auth() {
                       : "border-ada-teal/20 bg-ada-surface text-ada-muted hover:text-ada-text"
                   }`}
                 >
-                  {r}
+                  {enumLabel(r)}
                 </button>
               ))}
             </div>
@@ -156,7 +160,7 @@ export function Auth() {
 
         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
           <div>
-            <label className="ada-label" htmlFor="auth-email">Email</label>
+            <label className="ada-label" htmlFor="auth-email">{t("Email")}</label>
             <input
               id="auth-email"
               type="email"
@@ -166,10 +170,11 @@ export function Auth() {
               required
               className="ada-input"
               placeholder="you@example.com"
+              dir="ltr"
             />
           </div>
           <div>
-            <label className="ada-label" htmlFor="auth-password">Password</label>
+            <label className="ada-label" htmlFor="auth-password">{t("Password")}</label>
             <input
               id="auth-password"
               type="password"
@@ -179,11 +184,11 @@ export function Auth() {
               required
               minLength={6}
               className="ada-input"
-              placeholder="At least 6 characters"
+              placeholder={t("At least 6 characters")}
             />
           </div>
           <Button type="submit" loading={loading} className="mt-1 w-full py-3">
-            {mode === "login" ? "Sign in" : "Create account"}
+            {mode === "login" ? t("Sign in") : t("Create account")}
           </Button>
         </form>
 
@@ -197,7 +202,7 @@ export function Auth() {
             }}
             className="font-semibold text-ada-teal hover:underline"
           >
-            {mode === "login" ? "No account? Sign up" : "Already have an account? Sign in"}
+            {mode === "login" ? t("No account? Sign up") : t("Already have an account? Sign in")}
           </button>
         </div>
       </div>

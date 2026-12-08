@@ -30,7 +30,9 @@ const tCall = /\bt\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`([^`$]*)`)/g;
 // Text between a tag end and the next tag/brace, containing a Latin word of 2+ letters.
 const jsxText = />\s*([^<>{}`;=()]*[A-Za-z]{2,}[^<>{}`;=()]*?)\s*(?=<|\{)/g;
 const attr = /\b(placeholder|title|aria-label|alt)="([^"]*[A-Za-z]{2,}[^"]*)"/g;
-const BRAND = /^(Ada2Physique|Ada2AI|Sport ID|AI|SID|kg|cm|RPE|RIR|kcal|English|PRO|Ada|Physique|·|—)$/;
+const BRAND = /^(Ada2Physique|Ada2AI|Sport ID( ·)?|AI|SID|kg|cm|RPE|RIR|kcal|English|PRO|Ada|Physique|·|—)$/;
+// lowercase technical samples (emails, URLs, tag lists) are the same in both languages
+const TECHNICAL = /^[a-z0-9@.:\/, _+-]+$/;
 
 for (const file of files) {
   const rel = relative(root, file);
@@ -56,7 +58,7 @@ for (const file of files) {
       problems.push(`${rel}:${i + 1}: raw text ${JSON.stringify(text)}`);
     }
     for (const m of line.matchAll(attr)) {
-      if (BRAND.test(m[2])) continue;
+      if (BRAND.test(m[2]) || TECHNICAL.test(m[2])) continue;
       problems.push(`${rel}:${i + 1}: raw ${m[1]}="${m[2]}"`);
     }
   });
