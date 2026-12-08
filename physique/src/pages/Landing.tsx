@@ -66,16 +66,17 @@ export function Landing() {
   return (
     <div className="min-h-screen bg-ada-navy text-ada-text">
       {/* ── Navbar ── */}
-      <nav className="sticky top-0 z-10 flex items-center justify-between border-b border-ada-teal/10 bg-ada-navy/90 px-5 py-4 backdrop-blur sm:px-8">
-        <span className="font-display text-xl font-black tracking-tight text-ada-teal">
+      <nav className="sticky top-0 z-10 flex items-center justify-between border-b border-ada-teal/10 bg-ada-navy/90 px-4 py-4 backdrop-blur sm:px-8">
+        <span className="font-display text-lg font-black tracking-tight text-ada-teal sm:text-xl">
           Ada2<span className="text-ada-text">Physique</span>
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link to="/injury-prevention" className="hidden text-sm font-semibold text-ada-muted hover:text-ada-text sm:inline">
             {t("Injury prevention & recovery")}
           </Link>
           <LanguageToggle />
-          <Link to="/auth" className="text-sm font-semibold text-ada-muted hover:text-ada-text">
+          {/* Hidden on phones: "Get started" opens the same sign-in page, and both don't fit at 390px. */}
+          <Link to="/auth" className="hidden text-sm font-semibold text-ada-muted hover:text-ada-text sm:inline">
             {t("Sign in")}
           </Link>
           <Link to="/auth">
