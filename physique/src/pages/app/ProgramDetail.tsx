@@ -7,7 +7,9 @@ import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, 
 import { ExerciseDetail } from "../../components/ExerciseDetail";
 import { Icon } from "../../components/Icon";
 import { HeroBanner } from "../../components/Media";
+import { enumLabel, exerciseNames } from "../../i18n/labels";
 import type { ProgramBlockWithExercise, ProgramDay, ExerciseLibrary } from "../../lib/types";
+import { t } from "../../i18n";
 
 interface DayWithBlocks {
   day: ProgramDay;
@@ -90,9 +92,9 @@ export function ProgramDetail() {
   if (profileLoading) return <LoadingState />;
   if (!profile) return <Navigate to="/onboard" replace />;
 
-  if (program.isLoading || days.isLoading) return <LoadingState label="Loading training program · جارٍ التحميل" />;
-  if (program.isError) return <ErrorState message="Could not load the training program. Please try again." />;
-  if (!program.data) return <EmptyState title="Training program not found · البرنامج غير موجود" icon={<Icon name="layers" size={20} />} />;
+  if (program.isLoading || days.isLoading) return <LoadingState label={t("Loading training program…")} />;
+  if (program.isError) return <ErrorState message={t("Could not load the training program. Please try again.")} />;
+  if (!program.data) return <EmptyState title={t("Training program not found")} icon={<Icon name="layers" size={20} />} />;
 
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
@@ -102,18 +104,19 @@ export function ProgramDetail() {
         className="inline-flex items-center gap-1.5 text-sm text-ada-muted transition-colors hover:text-ada-text"
       >
         <Icon name="chevron" size={16} className="rotate-180" />
-        Back to dashboard
+        {t("Back to dashboard")}
       </a>
 
       {/* Program header */}
-      <HeroBanner photo="incline-press-tracking" alt="Incline dumbbell press with elbow and shoulder tracking" position="50% 30%">
+      <HeroBanner photo="incline-press-tracking" alt={t("Incline dumbbell press with elbow and shoulder tracking")} position="50% 30%">
         <PageHeader
-          eyebrow="Training program"
+          eyebrow={t("Training program")}
           title={program.data.name}
           subtitle={
             <>
-              {program.data.goal ?? "-"} · {program.data.duration_weeks ?? "-"} weeks ·{" "}
-              {program.data.days_per_week ?? "-"} days/week
+              {program.data.goal ? enumLabel(program.data.goal) : "-"} ·{" "}
+              {t("{n} weeks", { n: program.data.duration_weeks ?? "-" })} ·{" "}
+              {t("{n} days/week", { n: program.data.days_per_week ?? "-" })}
             </>
           }
         />
@@ -121,14 +124,14 @@ export function ProgramDetail() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={program.data.status === "active" ? "success" : program.data.status === "draft" ? "teal" : "neutral"}>
-          {program.data.status.toUpperCase()}
+          {enumLabel(program.data.status)}
         </Badge>
-        {program.data.is_template ? <Badge>DRAFT TEMPLATE</Badge> : null}
+        {program.data.is_template ? <Badge>{t("Draft template")}</Badge> : null}
         <Link to={`/app/program-builder/${program.data.id}`}>
-          <Button variant="ghost">Edit program</Button>
+          <Button variant="ghost">{t("Edit program")}</Button>
         </Link>
         <Link to={`/app/programs?assign=${program.data.id}`}>
-          <Button variant="subtle">Assign program</Button>
+          <Button variant="subtle">{t("Assign program")}</Button>
         </Link>
       </div>
 
@@ -136,11 +139,11 @@ export function ProgramDetail() {
         to="/app/workout"
         className="block rounded-[var(--radius-card)] border border-ada-teal/20 bg-ada-teal/[0.06] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ada-teal/40"
       >
-        <div className="font-semibold text-ada-text">Today's workout</div>
+        <div className="font-semibold text-ada-text">{t("Today's workout")}</div>
         <p className="mt-1 text-sm text-ada-muted">
-          Log your sets and track exercise completion.
+          {t("Log your sets and track exercise completion.")}
         </p>
-        <span className="mt-2 inline-block text-xs text-ada-teal">Start workout →</span>
+        <span className="mt-2 inline-block text-xs text-ada-teal">{t("Start workout")} <span className="inline-block rtl:-scale-x-100">→</span></span>
       </Link>
 
       {/* Days */}
@@ -148,12 +151,12 @@ export function ProgramDetail() {
         <div className="space-y-4">
           {days.data.map(({ day, blocks }) => (
             <Card key={day.id}>
-              <SectionTitle hint={<Badge tone="teal">Day {day.day_number}</Badge>}>
-                {day.name ?? `Day ${day.day_number}`}
+              <SectionTitle hint={<Badge tone="teal">{t("Day {n}", { n: day.day_number })}</Badge>}>
+                {day.name ?? t("Day {n}", { n: day.day_number })}
               </SectionTitle>
               {day.focus ? (
                 <p className="mb-3 text-xs text-ada-muted capitalize">
-                  Focus: {day.focus.replace(/_/g, " ")}
+                  {t("Focus:")} {enumLabel(day.focus)}
                 </p>
               ) : null}
 
@@ -169,6 +172,7 @@ export function ProgramDetail() {
                        !block.exercise!.common_mistakes ||
                        !block.exercise!.coach_note);
 
+                    const names = exerciseNames(block.exercise_name, block.exercise?.name_ar);
                     return (
                       <li key={block.id}>
                         <button
@@ -176,27 +180,27 @@ export function ProgramDetail() {
                             setSelectedBlock(block);
                             setSelectedExercise(block.exercise);
                           }}
-                          className="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-white/[0.045] -mx-2 px-3 rounded-2xl transition-colors"
+                          className="flex w-full items-center justify-between gap-3 py-3 text-start hover:bg-white/[0.045] -mx-2 px-3 rounded-2xl transition-colors"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="font-semibold text-ada-text">
-                              {block.exercise_name}
+                              {names.primary}
                             </div>
-                            {block.exercise?.name_ar ? (
-                              <div className="text-sm text-ada-teal" dir="rtl">
-                                {block.exercise.name_ar}
+                            {names.secondary ? (
+                              <div className="text-sm text-ada-teal" dir="ltr">
+                                {names.secondary}
                               </div>
                             ) : null}
                             {missingContent ? (
                               <span className="text-xs text-amber-400/70">
-                                Coach content coming soon
+                                {t("Coach content coming soon")}
                               </span>
                             ) : null}
                           </div>
-                          <div className="text-right font-mono-num text-sm text-ada-muted">
-                            <div>{block.sets ?? "-"} × {block.reps ?? "-"}</div>
+                          <div className="text-end font-mono-num text-sm text-ada-muted">
+                            <div dir="ltr">{block.sets ?? "-"} × {block.reps ?? "-"}</div>
                             {block.rest_seconds ? (
-                              <div className="text-xs">{block.rest_seconds}s rest</div>
+                              <div className="text-xs">{t("{n}s rest", { n: block.rest_seconds })}</div>
                             ) : null}
                           </div>
                           <svg
@@ -206,7 +210,7 @@ export function ProgramDetail() {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className="shrink-0 text-ada-muted"
+                            className="shrink-0 text-ada-muted rtl:-scale-x-100"
                           >
                             <path d="M9 18l6-6-6-6" />
                           </svg>
@@ -216,15 +220,15 @@ export function ProgramDetail() {
                   })}
                 </ul>
               ) : (
-                <p className="text-sm text-ada-muted">No exercises assigned · لا توجد تمارين معيّنة</p>
+                <p className="text-sm text-ada-muted">{t("No exercises assigned")}</p>
               )}
             </Card>
           ))}
         </div>
       ) : (
         <EmptyState
-          title="No training days · لا توجد أيام تدريب"
-          description="This training program has no days configured yet."
+          title={t("No training days")}
+          description={t("This training program has no days configured yet.")}
           icon={<Icon name="layers" size={20} />}
         />
       )}

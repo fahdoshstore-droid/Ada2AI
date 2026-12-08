@@ -18,12 +18,14 @@ import {
 } from "../../components/ui";
 import { Icon } from "../../components/Icon";
 import { HeroBanner } from "../../components/Media";
+import { enumLabel, exerciseName } from "../../i18n/labels";
 import type {
   ExperienceLevel,
   GeneratedDay,
   ProgramGenerateResponse,
   ProgramFocus,
 } from "../../lib/types";
+import { t } from "../../i18n";
 
 const GOALS = ["bulk", "cut", "recomp", "prep", "maintain", "offseason"] as const;
 const EXPERIENCE: ExperienceLevel[] = ["beginner", "intermediate", "advanced", "competitor"];
@@ -175,11 +177,11 @@ export function Programs() {
 
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
-      <HeroBanner photo="incline-press-tracking" alt="Incline dumbbell press with elbow and shoulder tracking" position="50% 30%">
+      <HeroBanner photo="incline-press-tracking" alt={t("Incline dumbbell press with elbow and shoulder tracking")} position="50% 30%">
         <PageHeader
-          eyebrow="Programs"
-          title="Program studio"
-          subtitle="Generate a personalized program with the AI Program Generator, then save it to a rostered athlete."
+          eyebrow={t("Programs")}
+          title={t("Program studio")}
+          subtitle={t("Generate a personalized program with the AI Program Generator, then save it to a rostered athlete.")}
         />
       </HeroBanner>
 
@@ -187,8 +189,8 @@ export function Programs() {
         <div className="mb-6 flex items-center gap-3">
           <IconBadge name="sparkle" tone="ai" size={40} />
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">AI Program Generator</h2>
-            <p className="text-sm text-ada-muted">Tuned to goal, experience, equipment and weak points.</p>
+            <h2 className="text-lg font-semibold tracking-tight">{t("AI Program Generator")}</h2>
+            <p className="text-sm text-ada-muted">{t("Tuned to goal, experience, equipment and weak points.")}</p>
           </div>
         </div>
         <form
@@ -199,7 +201,7 @@ export function Programs() {
           className="grid gap-4 sm:grid-cols-2"
         >
           <label className="block sm:col-span-2">
-            <span className="ada-label">Athlete</span>
+            <span className="ada-label">{t("Athlete")}</span>
             <select
               className="ada-input"
               value={athleteId}
@@ -207,7 +209,7 @@ export function Programs() {
               required
             >
               <option value="" disabled>
-                Select an athlete from your roster
+                {t("Select an athlete from your roster")}
               </option>
               {roster.data?.map((r) => (
                 <option key={r.athlete_id} value={r.athlete_id}>
@@ -218,46 +220,46 @@ export function Programs() {
           </label>
 
           <label className="block">
-            <span className="ada-label">Goal</span>
+            <span className="ada-label">{t("Goal")}</span>
             <select className="ada-input" value={goal} onChange={(e) => setGoal(e.target.value as (typeof GOALS)[number])}>
-              {GOALS.map((g) => <option key={g} value={g}>{g}</option>)}
+              {GOALS.map((g) => <option key={g} value={g}>{enumLabel(g)}</option>)}
             </select>
           </label>
 
           <label className="block">
-            <span className="ada-label">Experience</span>
+            <span className="ada-label">{t("Experience")}</span>
             <select className="ada-input" value={experience} onChange={(e) => setExperience(e.target.value as ExperienceLevel)}>
-              {EXPERIENCE.map((x) => <option key={x} value={x}>{x}</option>)}
+              {EXPERIENCE.map((x) => <option key={x} value={x}>{enumLabel(x)}</option>)}
             </select>
           </label>
 
           <label className="block">
-            <span className="ada-label">Training days / week</span>
+            <span className="ada-label">{t("Training days / week")}</span>
             <input type="number" min={2} max={7} className="ada-input" value={freq} onChange={(e) => setFreq(e.target.value)} />
           </label>
 
           <label className="block">
-            <span className="ada-label">Equipment (comma separated)</span>
+            <span className="ada-label">{t("Equipment (comma separated)")}</span>
             <input className="ada-input" value={equipment} onChange={(e) => setEquipment(e.target.value)} />
           </label>
 
           <label className="block">
-            <span className="ada-label">Weak body parts (comma separated)</span>
-            <input className="ada-input" value={weak} onChange={(e) => setWeak(e.target.value)} placeholder="calves, side delts" />
+            <span className="ada-label">{t("Weak body parts (comma separated)")}</span>
+            <input className="ada-input" value={weak} onChange={(e) => setWeak(e.target.value)} placeholder={t("calves, side delts")} />
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="ada-label">Recovery note (optional)</span>
-            <input className="ada-input" value={recovery} onChange={(e) => setRecovery(e.target.value)} placeholder="Sleeping 6h, mild lower-back fatigue" />
+            <span className="ada-label">{t("Recovery note (optional)")}</span>
+            <input className="ada-input" value={recovery} onChange={(e) => setRecovery(e.target.value)} placeholder={t("Sleeping 6h, mild lower-back fatigue")} />
           </label>
 
           <div className="sm:col-span-2">
             <Button type="submit" loading={generate.isPending} disabled={!canGenerate} className="py-3">
-              <Icon name="sparkle" size={16} /> Generate program
+              <Icon name="sparkle" size={16} /> {t("Generate program")}
             </Button>
             {!roster.data?.length ? (
               <p className="mt-2 text-xs text-ada-muted">
-                Assign at least one athlete to your roster before generating.
+                {t("Assign at least one athlete to your roster before generating.")}
               </p>
             ) : null}
           </div>
@@ -268,7 +270,7 @@ export function Programs() {
             <ErrorState
               message={
                 generate.error.status === 503
-                  ? "AI provider unavailable. Try again shortly."
+                  ? t("AI provider unavailable. Try again shortly.")
                   : generate.error.message
               }
             />
@@ -281,11 +283,12 @@ export function Programs() {
         <Card glow className="sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="ada-eyebrow mb-2">Generated program</div>
+              <div className="ada-eyebrow mb-2">{t("Generated program")}</div>
               <h3 className="text-[1.6rem] font-semibold leading-tight tracking-tight text-ada-text">{res.name}</h3>
               <p className="mt-2 text-sm capitalize text-ada-text-2">
-                {res.goal} · {res.duration_weeks} weeks · {res.days.length} training days ·{" "}
-                <span className="text-ada-muted/70">{res.model}</span>
+                {enumLabel(res.goal)} · {t("{n} weeks", { n: res.duration_weeks })} ·{" "}
+                {t("{n} training days", { n: res.days.length })} ·{" "}
+                <span className="text-ada-muted/70" dir="ltr">{res.model}</span>
               </p>
             </div>
             <Button
@@ -293,34 +296,36 @@ export function Programs() {
               loading={saveProgram.isPending}
               onClick={() => saveProgram.mutate(res)}
             >
-              {saveProgram.isSuccess ? "Saved ✓" : "Save as program"}
+              {saveProgram.isSuccess ? t("Saved ✓") : t("Save as program")}
             </Button>
           </div>
 
           {saveProgram.error ? <div className="mt-3"><ErrorState message={saveProgram.error.message} /></div> : null}
 
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ada-text-2">{res.rationale}</p>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ada-text-2" dir="auto">{res.rationale}</p>
 
           <div className="mt-6 grid gap-3 lg:grid-cols-2">
             {res.days.map((day) => (
               <div key={day.day_number} className="ada-inset rounded-2xl p-4">
                 <div className="mb-3 flex items-center gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ada-teal font-mono-num text-xs font-semibold text-ada-navy">
-                    D{day.day_number}
+                    {t("D{n}", { n: day.day_number })}
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate font-semibold">{day.name}</div>
-                    <div className="truncate text-xs text-ada-muted">{day.focus}</div>
+                    <div className="truncate font-semibold" dir="auto">{day.name}</div>
+                    <div className="truncate text-xs text-ada-muted">{enumLabel(day.focus)}</div>
                   </div>
                 </div>
                 <ul className="divide-y divide-white/[0.05] text-sm">
                   {day.blocks.map((b, i) => (
                     <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                      <span className="font-medium text-ada-text">{b.exercise_name}</span>
+                      <span className="font-medium text-ada-text">{exerciseName(b.exercise_name)}</span>
                       <span className="font-mono-num text-xs text-ada-text-2">
-                        {b.sets} × {b.reps}
-                        {b.rpe ? ` @ RPE ${b.rpe}` : ""}
-                        {b.rest_seconds ? ` · ${b.rest_seconds}s rest` : ""}
+                        <bdi dir="ltr">
+                          {b.sets} × {b.reps}
+                          {b.rpe ? ` @ RPE ${b.rpe}` : ""}
+                        </bdi>
+                        {b.rest_seconds ? ` · ${t("{n}s rest", { n: b.rest_seconds })}` : ""}
                       </span>
                     </li>
                   ))}
@@ -333,9 +338,9 @@ export function Programs() {
 
       {/* ── Saved programs ── */}
       <Card>
-        <SectionTitle>Your programs</SectionTitle>
+        <SectionTitle>{t("Your programs")}</SectionTitle>
         {programs.isLoading ? (
-          <LoadingState label="Loading programs…" />
+          <LoadingState label={t("Loading programs…")} />
         ) : programs.data?.length ? (
           <ul className="space-y-2">
             {programs.data.map((p) => (
@@ -347,17 +352,17 @@ export function Programs() {
                   <span className="truncate font-medium text-ada-text">{p.name}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-ada-muted">
-                  <span className="capitalize">{p.goal ?? "—"}</span>
-                  <span className="font-mono-num">· {p.duration_weeks ?? "—"}w</span>
-                  <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status}</Badge>
+                  <span>{p.goal ? enumLabel(p.goal) : "—"}</span>
+                  <span className="font-mono-num">· {t("{n}w", { n: p.duration_weeks ?? "—" })}</span>
+                  <Badge tone={p.status === "active" ? "success" : "neutral"}>{enumLabel(p.status)}</Badge>
                 </span>
               </li>
             ))}
           </ul>
         ) : (
           <EmptyState
-            title="No saved programs yet"
-            description="Generate a program above and save it to build your library."
+            title={t("No saved programs yet")}
+            description={t("Generate a program above and save it to build your library.")}
             icon={<Icon name="layers" size={20} />}
           />
         )}
