@@ -22,6 +22,8 @@ import {
 import { Icon } from "../../components/Icon";
 import { HeroBanner } from "../../components/Media";
 import type { CheckInStatus, CoachAthlete } from "../../lib/types";
+import { t } from "../../i18n";
+import { enumLabel } from "../../i18n/labels";
 
 interface RosterRow extends CoachAthlete {
   athlete: {
@@ -85,7 +87,7 @@ function StatusPill({ status }: { status: AthleteCheckInStatus }) {
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${meta.text}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-      {meta.label}
+      {t(meta.label)}
     </span>
   );
 }
@@ -169,33 +171,33 @@ export function CoachDashboard() {
   );
 
   const kpis: { label: string; value: number | null; sub: string; tone?: "alert" | "teal" }[] = [
-    { label: "Athletes", value: roster.data?.length ?? null, sub: "on your roster", tone: "teal" },
-    { label: "Programs", value: typeof programs.data === "number" ? programs.data : null, sub: "created" },
+    { label: t("Athletes"), value: roster.data?.length ?? null, sub: t("on your roster"), tone: "teal" },
+    { label: t("Programs"), value: typeof programs.data === "number" ? programs.data : null, sub: t("created") },
     {
-      label: "Pending check-ins",
+      label: t("Pending check-ins"),
       value: pendingCount,
-      sub: pendingCount ? "awaiting review" : "all caught up",
+      sub: pendingCount ? t("awaiting review") : t("all caught up"),
       tone: pendingCount ? "alert" : undefined,
     },
   ];
 
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
-      <HeroBanner photo="coach-portrait" alt="Ada2Physique coach portrait in the gym" position="50% 8%">
+      <HeroBanner photo="coach-portrait" alt={t("Ada2Physique coach portrait in the gym")} position="50% 8%">
         <PageHeader
-          eyebrow="Command center"
-          title={profile.display_name ? `Coach ${profile.display_name}` : "Coach dashboard"}
+          eyebrow={t("Command center")}
+          title={profile.display_name ? t("Coach {name}", { name: profile.display_name }) : t("Coach dashboard")}
           subtitle={
             <>
-              {profile.specialties.length ? profile.specialties.join(" · ") : "Set your specialties"} ·{" "}
-              {profile.years_experience ?? "—"} yrs experience
+              {profile.specialties.length ? profile.specialties.join(" · ") : t("Set your specialties")} ·{" "}
+              {t("{n} yrs experience", { n: profile.years_experience ?? "—" })}
             </>
           }
           action={
             <>
               <Link to="/app/checkins">
                 <Button className="py-3">
-                  <Icon name="checkin" size={16} /> Review check-ins
+                  <Icon name="checkin" size={16} /> {t("Review check-ins")}
                   {pendingCount ? (
                     <span className="rounded-full bg-ada-navy/15 px-2 py-0.5 font-mono-num text-xs">{pendingCount}</span>
                   ) : null}
@@ -203,7 +205,7 @@ export function CoachDashboard() {
               </Link>
               <Link to="/app/programs">
                 <Button variant="ghost" className="py-3">
-                  <Icon name="plus" size={15} /> Generate program
+                  <Icon name="plus" size={15} /> {t("Generate program")}
                 </Button>
               </Link>
             </>
@@ -220,25 +222,25 @@ export function CoachDashboard() {
               : undefined
           }
         >
-          طلبات التدريب
+          {t("Coaching requests")}
         </SectionTitle>
         {pendingRequests.isLoading ? (
-          <LoadingState label="جارٍ تحميل الطلبات…" />
+          <LoadingState label={t("Loading requests…")} />
         ) : pendingRequests.data?.length ? (
           <ul className="mt-4 space-y-3">
             {pendingRequests.data.map((req) => (
               <li key={req.id} className="ada-inset rounded-2xl p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-ada-teal-soft to-ada-ocean font-mono-num text-xs font-semibold text-ada-navy">
-                    {(req.athleteName ?? "م").slice(0, 2)}
+                    {(req.athleteName ?? t("Athlete")).slice(0, 2)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-ada-text">
-                      {req.athleteName ?? "متدرب جديد"}
+                      {req.athleteName ?? t("New athlete")}
                     </div>
-                    <div className="text-xs text-ada-muted">طلب تدريب جديد</div>
+                    <div className="text-xs text-ada-muted">{t("New coaching request")}</div>
                     {req.message ? (
-                      <p className="mt-2 rounded-xl bg-white/[0.03] px-3 py-2 text-sm text-ada-text-2">
+                      <p className="mt-2 rounded-xl bg-white/[0.03] px-3 py-2 text-sm text-ada-text-2" dir="auto">
                         {req.message}
                       </p>
                     ) : null}
@@ -248,13 +250,13 @@ export function CoachDashboard() {
                 {rejectingId === req.id ? (
                   <div className="mt-4 rounded-xl bg-ada-navy/40 p-3">
                     <div className="text-sm font-medium text-ada-text">
-                      رفض طلب التدريب؟
+                      {t("Decline this coaching request?")}
                     </div>
                     <input
                       className="ada-input mt-2"
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
-                      placeholder="سبب الرفض (اختياري)"
+                      placeholder={t("Reason (optional)")}
                     />
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Button
@@ -274,7 +276,7 @@ export function CoachDashboard() {
                           setRejectReason("");
                         }}
                       >
-                        رفض الطلب
+                        {t("Decline request")}
                       </Button>
                       <Button
                         variant="ghost"
@@ -284,7 +286,7 @@ export function CoachDashboard() {
                           setRejectReason("");
                         }}
                       >
-                        إلغاء
+                        {t("Cancel")}
                       </Button>
                     </div>
                   </div>
@@ -295,7 +297,7 @@ export function CoachDashboard() {
                       loading={acceptRequest.isPending}
                       onClick={() => acceptRequest.mutate(req.id)}
                     >
-                      قبول الطلب
+                      {t("Accept request")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -305,7 +307,7 @@ export function CoachDashboard() {
                         setRejectReason("");
                       }}
                     >
-                      رفض
+                      {t("Decline")}
                     </Button>
                   </div>
                 )}
@@ -314,8 +316,8 @@ export function CoachDashboard() {
           </ul>
         ) : (
           <EmptyState
-            title="لا توجد طلبات جديدة"
-            description="ستظهر هنا طلبات التدريب التي يرسلها المتدربون."
+            title={t("No new requests")}
+            description={t("Coaching requests from athletes will appear here.")}
             icon={<Icon name="users" size={20} />}
           />
         )}
@@ -323,11 +325,11 @@ export function CoachDashboard() {
 
       {/* ── KPI strip: one surface, not many cards ── */}
       <section className="ada-glass overflow-hidden rounded-[var(--radius-panel)]">
-        <div className="grid grid-cols-2 divide-white/[0.06] sm:grid-cols-4 sm:divide-x">
+        <div className="grid grid-cols-2 divide-white/[0.06] sm:grid-cols-4 sm:divide-x rtl:sm:divide-x-reverse">
           {kpis.map((k) => (
             <div key={k.label} className="relative px-5 py-6 sm:px-7 sm:py-8">
               {k.tone === "alert" ? (
-                <span aria-hidden className="absolute right-5 top-6 h-2 w-2 rounded-full bg-ada-red shadow-[0_0_12px_#FF5A52]" />
+                <span aria-hidden className="absolute end-5 top-6 h-2 w-2 rounded-full bg-ada-red shadow-[0_0_12px_#FF5A52]" />
               ) : null}
               <div className="text-[0.8125rem] text-ada-text-2">{k.label}</div>
               <div className="mt-4">
@@ -341,14 +343,14 @@ export function CoachDashboard() {
             </div>
           ))}
           <div className="relative px-5 py-6 sm:px-7 sm:py-8">
-            <div className="text-[0.8125rem] text-ada-text-2">Status</div>
+            <div className="text-[0.8125rem] text-ada-text-2">{t("Status")}</div>
             <div className="mt-4 flex flex-col gap-2 text-sm">
               <span className={`inline-flex items-center gap-2 ${profile.is_verified ? "text-ada-success" : "text-ada-muted"}`}>
-                <Icon name={profile.is_verified ? "check" : "minus"} size={15} /> {profile.is_verified ? "Verified" : "Not verified"}
+                <Icon name={profile.is_verified ? "check" : "minus"} size={15} /> {profile.is_verified ? t("Verified") : t("Not verified")}
               </span>
               <span className={`inline-flex items-center gap-2 ${profile.is_accepting_athletes ? "text-ada-teal" : "text-ada-muted"}`}>
                 <Icon name={profile.is_accepting_athletes ? "users" : "minus"} size={15} />
-                {profile.is_accepting_athletes ? "Accepting athletes" : "Roster closed"}
+                {profile.is_accepting_athletes ? t("Accepting athletes") : t("Roster closed")}
               </span>
             </div>
           </div>
@@ -358,14 +360,14 @@ export function CoachDashboard() {
       <div className="grid gap-6 xl:grid-cols-[1fr_360px] xl:gap-8">
         {/* ── Roster with check-in status ── */}
         <Card className="sm:p-7">
-          <SectionTitle hint="Pending first">Your athletes</SectionTitle>
+          <SectionTitle hint={t("Pending first")}>{t("Your athletes")}</SectionTitle>
           {roster.isLoading ? (
-            <LoadingState label="Loading roster…" />
+            <LoadingState label={t("Loading roster…")} />
           ) : sortedRoster.length ? (
             <ul className="space-y-2">
               {sortedRoster.map((row) => {
                 const status = athleteStatus(latestByAthlete.get(row.athlete_id));
-                const name = row.athlete?.display_name ?? "Unnamed athlete";
+                const name = row.athlete?.display_name ?? t("Unnamed athlete");
                 return (
                   <li key={row.id}>
                     <Link
@@ -378,15 +380,16 @@ export function CoachDashboard() {
                         </span>
                         <div className="min-w-0">
                           <div className="truncate font-semibold text-ada-text">{name}</div>
-                          <div className="truncate text-xs capitalize text-ada-muted">
-                            {(row.athlete?.competition_category ?? "none").replace(/_/g, " ")} ·{" "}
-                            {row.athlete?.experience_level ?? "—"} · {row.athlete?.goal ?? "—"}
+                          <div className="truncate text-xs text-ada-muted">
+                            {enumLabel(row.athlete?.competition_category ?? "none")} ·{" "}
+                            {row.athlete?.experience_level ? enumLabel(row.athlete.experience_level) : "—"} ·{" "}
+                            {row.athlete?.goal ? enumLabel(row.athlete.goal) : "—"}
                           </div>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
                         {checkinsLoading ? <span className="text-xs text-ada-muted">…</span> : <StatusPill status={status} />}
-                        <Icon name="chevron" size={16} className="text-ada-muted transition-transform group-hover:translate-x-0.5" />
+                        <Icon name="chevron" size={16} className="text-ada-muted transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                       </div>
                     </Link>
                   </li>
@@ -395,12 +398,12 @@ export function CoachDashboard() {
             </ul>
           ) : (
             <EmptyState
-              title="لا يوجد متدربون حالياً"
-              description="سيظهر المتدربون هنا فور قبول طلبات التدريب الخاصة بهم."
+              title={t("No athletes yet")}
+              description={t("Athletes will appear here as soon as you accept their coaching requests.")}
               icon={<Icon name="users" size={20} />}
               action={
                 <Link to="/coaches">
-                  <Button variant="ghost">عرض ملفك العام</Button>
+                  <Button variant="ghost">{t("View your public profile")}</Button>
                 </Link>
               }
             />
@@ -410,9 +413,9 @@ export function CoachDashboard() {
         <div className="space-y-6">
           {/* ── Latest check-in ── */}
           <Card>
-            <SectionTitle hint="Latest">Latest check-in</SectionTitle>
+            <SectionTitle hint={t("Latest")}>{t("Latest check-in")}</SectionTitle>
             {checkinsLoading ? (
-              <LoadingState label="Loading latest check-in…" />
+              <LoadingState label={t("Loading latest check-in…")} />
             ) : latestOverall ? (
               <Link
                 to={`/app/checkins?athlete=${latestOverall.athlete_id}`}
@@ -423,24 +426,24 @@ export function CoachDashboard() {
                     <IconBadge name="checkin" />
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-ada-text">
-                        {latestOverall.athlete?.display_name ?? "Athlete"}
+                        {latestOverall.athlete?.display_name ?? t("Athlete")}
                       </div>
                       <div className="font-mono-num text-xs text-ada-muted">
                         {latestOverall.check_in_date}
-                        {latestOverall.bodyweight_kg != null ? ` · ${latestOverall.bodyweight_kg} kg` : ""}
+                        {latestOverall.bodyweight_kg != null ? ` · ${t("{n} kg", { n: latestOverall.bodyweight_kg })}` : ""}
                       </div>
                     </div>
                   </div>
                   <StatusPill status={athleteStatus(latestOverall)} />
                 </div>
                 <div className="mt-3 inline-flex items-center gap-1 text-xs text-ada-teal">
-                  Open <Icon name="arrow" size={13} />
+                  {t("Open")} <Icon name="arrow" size={13} />
                 </div>
               </Link>
             ) : (
               <EmptyState
-                title="No check-ins yet"
-                description="Athletes will appear here once they submit a weekly check-in."
+                title={t("No check-ins yet")}
+                description={t("Athletes will appear here once they submit a weekly check-in.")}
                 icon={<Icon name="checkin" size={20} />}
               />
             )}
