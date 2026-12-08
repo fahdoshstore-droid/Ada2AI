@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ProgramBlock, WorkoutLog } from "../lib/types";
 import { Button } from "./ui";
+import { t } from "../i18n";
 
 export interface SetLogValues {
   setNumber: number;
@@ -100,6 +101,7 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
               key={setNumber}
               type="button"
               onClick={() => selectSet(setNumber)}
+              aria-label={t("Set {n}", { n: setNumber })}
               className={`min-h-11 min-w-11 rounded-lg border px-3 text-sm font-semibold transition ${
                 activeSet === setNumber
                   ? "border-ada-teal bg-ada-teal/15 text-ada-teal"
@@ -116,7 +118,7 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="ada-label">Weight (kg)</span>
+          <span className="ada-label">{t("Weight (kg)")}</span>
           <input
             type="number"
             inputMode="decimal"
@@ -129,17 +131,18 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
           />
         </label>
         <label className="col-span-2 block">
-          <span className="ada-label">Video URL (optional)</span>
+          <span className="ada-label">{t("Video URL (optional)")}</span>
           <input
             type="url"
             className="ada-input h-12 text-base"
             value={videoUrl}
             onChange={(event) => setVideoUrl(event.target.value)}
             placeholder="https://"
+            dir="ltr"
           />
         </label>
         <label className="block">
-          <span className="ada-label">Reps</span>
+          <span className="ada-label">{t("Reps")}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -151,7 +154,7 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
           />
         </label>
         <label className="block">
-          <span className="ada-label">RPE (optional)</span>
+          <span className="ada-label">{t("RPE (optional)")}</span>
           <input
             type="number"
             inputMode="decimal"
@@ -165,13 +168,13 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
           />
         </label>
         <label className="block">
-          <span className="ada-label">Notes (optional)</span>
+          <span className="ada-label">{t("Notes (optional)")}</span>
           <input
             type="text"
             className="ada-input h-12 text-base"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
-            placeholder="Felt strong"
+            placeholder={t("Felt strong")}
           />
         </label>
       </div>
@@ -184,7 +187,7 @@ export function SetLogForm({ block, logs, saving = false, onSave }: SetLogFormPr
           disabled={!weight.trim() || !reps.trim()}
           onClick={() => void saveSet()}
         >
-          {activeSet < prescribedSets ? "Save set & next" : "Save set"}
+          {activeSet < prescribedSets ? t("Save set & next") : t("Save set")}
         </Button>
       </div>
     </div>

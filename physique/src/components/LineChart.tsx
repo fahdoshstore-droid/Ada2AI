@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { t } from "../i18n";
 
 interface Point {
   label: string;
@@ -103,7 +104,7 @@ export function LineChart({
         <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden>
           <path d="M2 16 C10 16 12 6 20 8 S30 4 38 4" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="2" strokeLinecap="round" strokeDasharray="3 4" />
         </svg>
-        No data yet
+        {t("No data yet")}
       </div>
     );
   }
@@ -131,13 +132,14 @@ export function LineChart({
   const labelEvery = Math.max(1, Math.ceil(data.length / 7));
 
   return (
-    <div ref={wrap} className="relative">
+    // a time axis reads left-to-right in both languages
+    <div ref={wrap} className="relative" dir="ltr">
       <div className="mb-3 flex items-center justify-between font-mono-num text-xs text-ada-muted">
         <span>
-          min <span className="text-ada-text-2">{min.toFixed(1)}{unit}</span>
+          {t("min")} <span className="text-ada-text-2">{min.toFixed(1)}{unit}</span>
         </span>
         <span>
-          max <span className="text-ada-text-2">{max.toFixed(1)}{unit}</span>
+          {t("max")} <span className="text-ada-text-2">{max.toFixed(1)}{unit}</span>
         </span>
       </div>
       <svg

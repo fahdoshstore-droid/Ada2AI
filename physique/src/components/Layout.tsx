@@ -3,9 +3,11 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useMySportIdentity } from "../hooks/useProfile";
 import { NotificationBell } from "./NotificationBell";
+import { LanguageToggle } from "../i18n/LanguageToggle";
 import type { Role } from "../lib/types";
 import { AnimatedBackground, type BackgroundVariant } from "./AnimatedBackground";
 import { Icon, type IconName } from "./Icon";
+import { t } from "../i18n";
 
 interface NavItem {
   to: string;
@@ -98,7 +100,7 @@ export function Layout() {
       <AnimatedBackground variant={variantFor(pathname, role)} />
 
       {/* ── Desktop side rail ── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.05] bg-ada-navy/40 px-4 py-6 backdrop-blur-xl md:flex">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-white/[0.05] bg-ada-navy/40 px-4 py-6 backdrop-blur-xl md:flex">
         <div className="mb-10 px-2">
           <BrandMark />
         </div>
@@ -120,9 +122,9 @@ export function Layout() {
                 return (
                 <>
                   <Icon name={item.icon} size={20} className={isActive ? "text-ada-teal" : ""} />
-                  {item.label}
+                  {t(item.label)}
                   {isActive ? (
-                    <span className="absolute inset-y-2.5 -left-4 w-[3px] rounded-r-full bg-ada-teal shadow-[0_0_12px_#00DCC8]" />
+                    <span className="absolute inset-y-2.5 -start-4 w-[3px] rounded-e-full bg-ada-teal shadow-[0_0_12px_#00DCC8]" />
                   ) : null}
                 </>
                 );
@@ -132,8 +134,9 @@ export function Layout() {
         </nav>
 
         <div className="ada-inset rounded-2xl p-3">
-          <div className="mb-3 flex items-center justify-center">
+          <div className="mb-3 flex items-center justify-center gap-2">
             <NotificationBell />
+            <LanguageToggle />
           </div>
           <div className="flex items-center gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-ada-teal-soft to-ada-ocean font-mono-num text-xs font-semibold text-ada-navy">
@@ -141,14 +144,14 @@ export function Layout() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-xs text-ada-text">{email}</div>
-              {role ? <div className="text-[11px] text-ada-muted">{ROLE_LABEL[role]}</div> : null}
+              {role ? <div className="text-[11px] text-ada-muted">{t(ROLE_LABEL[role])}</div> : null}
             </div>
           </div>
           {sportIdentity?.sport_id ? (
             <button
               type="button"
               onClick={copySportId}
-              title="Copy Sport ID"
+              title={t("Copy Sport ID")}
               className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-ada-muted transition hover:bg-white/[0.06]"
             >
               <span className="truncate font-mono-num">Sport ID · {sportIdentity.sport_id}</span>
@@ -161,7 +164,7 @@ export function Layout() {
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/[0.03] px-3 py-2 text-xs font-medium text-ada-muted transition hover:bg-ada-red/10 hover:text-ada-red disabled:opacity-50"
           >
             <Icon name="logout" size={14} />
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? t("Signing out…") : t("Sign out")}
           </button>
         </div>
       </aside>
@@ -173,11 +176,12 @@ export function Layout() {
       >
         <BrandMark />
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <NotificationBell />
           <button
             onClick={handleSignOut}
             disabled={signingOut}
-            aria-label="Sign out"
+            aria-label={t("Sign out")}
             className="ada-hairline grid h-10 w-10 place-items-center rounded-full bg-white/[0.04] text-ada-muted disabled:opacity-50"
           >
             <Icon name="logout" size={17} />
@@ -186,14 +190,14 @@ export function Layout() {
       </header>
 
       {/* ── Main content ── */}
-      <main className="w-full px-4 pb-32 pt-4 md:pl-64 md:pb-16 md:pt-10">
+      <main className="w-full px-4 pb-32 pt-4 md:ps-64 md:pb-16 md:pt-10">
         <div key={pathname} className="mx-auto w-full max-w-6xl animate-fade md:px-8">
           <Outlet />
         </div>
       </main>
 
       {/* ── Mobile floating bottom nav ── */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden" aria-label="Primary">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden" aria-label={t("Primary navigation")}>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ada-navy via-ada-navy/80 to-transparent" />
         <div className="ada-glass relative mx-auto flex max-w-md items-stretch rounded-[1.75rem] p-1.5" style={{ background: "rgba(15,21,25,0.75)" }}>
           {items.length ? (
@@ -202,7 +206,7 @@ export function Layout() {
               className="absolute inset-y-1.5 rounded-[1.35rem] bg-white/[0.08] transition-all duration-500 ease-[var(--ease-premium)]"
               style={{
                 width: `calc((100% - 0.75rem) / ${items.length})`,
-                left: `calc(0.375rem + (100% - 0.75rem) / ${items.length} * ${activeIndex})`,
+                insetInlineStart: `calc(0.375rem + (100% - 0.75rem) / ${items.length} * ${activeIndex})`,
               }}
             />
           ) : null}
@@ -211,7 +215,7 @@ export function Layout() {
             return (
               <NavLink key={item.to} to={item.to} end className="relative flex flex-1 flex-col items-center gap-1 py-2 text-[10.5px] font-medium">
                 <Icon name={item.icon} size={21} className={active ? "text-ada-teal" : "text-ada-muted"} />
-                <span className={active ? "text-ada-text" : "text-ada-muted"}>{item.label}</span>
+                <span className={active ? "text-ada-text" : "text-ada-muted"}>{t(item.label)}</span>
               </NavLink>
             );
           })}
