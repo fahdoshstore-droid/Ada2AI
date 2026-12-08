@@ -59,8 +59,8 @@ export function InjuryPrevention() {
 
         <section className="mt-12 rounded-[var(--radius-card)] border border-ada-teal/15 bg-ada-card p-3 shadow-elev-2 sm:p-5" aria-labelledby="infographic-title">
           <h2 id="infographic-title" className="sr-only">{t("Infographic on neck and upper-back pain, stretching exercises and injury prevention")}</h2>
-          <a href="/images/injury-prevention-recovery.png" target="_blank" rel="noreferrer" title={t("Open the infographic at full size")}>
-            <img src="/images/injury-prevention-recovery.png" alt={t("Arabic infographic showing where neck and upper-back pain occurs, warm-up, stretching and mobility exercises, and injury-prevention tips")} className="h-auto w-full rounded-xl" />
+          <a href={`${import.meta.env.BASE_URL}images/injury-prevention-recovery.png`} target="_blank" rel="noreferrer" title={t("Open the infographic at full size")}>
+            <img src={`${import.meta.env.BASE_URL}images/injury-prevention-recovery.png`} alt={t("Arabic infographic showing where neck and upper-back pain occurs, warm-up, stretching and mobility exercises, and injury-prevention tips")} className="h-auto w-full rounded-xl" />
           </a>
           <p className="mt-3 text-center text-xs text-ada-muted">{t("Tap the image to open it larger. The infographic is in Arabic.")}</p>
         </section>

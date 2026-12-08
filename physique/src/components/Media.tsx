@@ -37,8 +37,8 @@ export function Photo({
   const { w, h } = PHOTOS[name];
   return (
     <img
-      src={`/images/physique/${name}.webp`}
-      srcSet={`/images/physique/${name}-800.webp 800w, /images/physique/${name}.webp ${w}w`}
+      src={`${import.meta.env.BASE_URL}images/physique/${name}.webp`}
+      srcSet={`${import.meta.env.BASE_URL}images/physique/${name}-800.webp 800w, ${import.meta.env.BASE_URL}images/physique/${name}.webp ${w}w`}
       sizes={sizes}
       width={w}
       height={h}

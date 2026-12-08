@@ -18,7 +18,8 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
+    {/* basename follows Vite's base: "/" on Vercel, "/physique/" on ada2ai.com */}
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
       <AuthProvider>
         {/* Re-mount the app on a language change so every t() call re-runs. */}
         <LanguageProvider>{(lang) => <App key={lang} />}</LanguageProvider>

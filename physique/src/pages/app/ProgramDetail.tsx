@@ -99,13 +99,13 @@ export function ProgramDetail() {
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
       {/* Back link */}
-      <a
-        href="/app/athlete"
+      <Link
+        to="/app/athlete"
         className="inline-flex items-center gap-1.5 text-sm text-ada-muted transition-colors hover:text-ada-text"
       >
         <Icon name="chevron" size={16} className="rotate-180" />
         {t("Back to dashboard")}
-      </a>
+      </Link>
 
       {/* Program header */}
       <HeroBanner photo="incline-press-tracking" alt={t("Incline dumbbell press with elbow and shoulder tracking")} position="50% 30%">
