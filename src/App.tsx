@@ -10,7 +10,6 @@
  */
 import React, { Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { Analytics } from '@vercel/analytics/react'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
@@ -71,7 +70,6 @@ const RouteErrorFallback = () => (
 export default function App() {
   return (
     <>
-      <Analytics />
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>
           <Route element={<Layout />}>

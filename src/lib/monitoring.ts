@@ -68,6 +68,13 @@ if (POSTHOG_ENABLED) {
 // ── Exported Instrumentation API ──────────────────────────────
 // These are safe no-ops when monitoring is not configured.
 
+/** Product event (e.g. evaluation_created). No-op when PostHog is not configured. */
+export function captureEvent(eventName: string, properties?: Record<string, string | number | boolean>) {
+  if (POSTHOG_ENABLED) {
+    posthog.capture(eventName, properties)
+  }
+}
+
 export function captureError(error: Error, context?: Record<string, string>) {
   if (SENTRY_ENABLED) {
     Sentry.captureException(error, { extra: context })
