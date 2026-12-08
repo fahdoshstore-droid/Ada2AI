@@ -17,8 +17,11 @@ import {
 } from "../../components/ui";
 import { Icon } from "../../components/Icon";
 import { HeroBanner } from "../../components/Media";
+import { exerciseName } from "../../i18n/labels";
 import type { Bodyweight, Measurement, SleepLog, WorkoutLog } from "../../lib/types";
+import { t } from "../../i18n";
 
+// short day label for chart axes; month/day order is kept in both languages (the chart is left-to-right)
 const fmtDay = (iso: string): string => {
   const d = new Date(iso);
   return `${d.getMonth() + 1}/${d.getDate()}`;
@@ -112,11 +115,11 @@ export function Progress() {
 
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
-      <HeroBanner photo="squat-tracking" alt="Athlete squatting with joint-angle tracking overlay" position="60% 10%">
+      <HeroBanner photo="squat-tracking" alt={t("Athlete squatting with joint-angle tracking overlay")} position="60% 10%">
         <PageHeader
-          eyebrow="Progress"
-          title="Progress intelligence"
-          subtitle="Real trends from your logs — no estimates, no mock data."
+          eyebrow={t("Progress")}
+          title={t("Progress intelligence")}
+          subtitle={t("Real trends from your logs — no estimates, no mock data.")}
         />
       </HeroBanner>
 
@@ -124,40 +127,40 @@ export function Progress() {
       <Card className="sm:p-8">
         <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="ada-eyebrow mb-3">Bodyweight trend</div>
+            <div className="ada-eyebrow mb-3">{t("Bodyweight trend")}</div>
             <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
               {bwLatest != null ? (
-                <StatNumber value={bwLatest} decimals={1} unit="kg" size="lg" />
+                <StatNumber value={bwLatest} decimals={1} unit={t("kg")} size="lg" />
               ) : (
                 <span className="font-mono-num text-[3rem] leading-none text-ada-faint">—</span>
               )}
               {bwChange != null ? (
                 <span className="pb-1.5">
-                  <Delta value={bwChange} unit=" kg" goodWhen="neutral" />
+                  <Delta value={bwChange} unit={` ${t("kg")}`} goodWhen="neutral" />
                 </span>
               ) : null}
             </div>
           </div>
-          <span className="text-sm text-ada-muted">last 14 entries</span>
+          <span className="text-sm text-ada-muted">{t("last 14 entries")}</span>
         </div>
-        <LineChart data={bwPoints} unit="kg" height={220} />
+        <LineChart data={bwPoints} unit={t("kg")} height={220} />
       </Card>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Stat label="Bodyweight" value={bwLatest != null ? bwLatest.toFixed(1) : "—"} unit="kg" />
-        <Stat label="Weigh-ins" value={bwList.length} />
-        <Stat label="PRs (recent)" value={prCount} accent />
-        <Stat label="Avg sleep" value={avgSleep != null ? avgSleep.toFixed(1) : "—"} unit="h" />
+        <Stat label={t("Bodyweight")} value={bwLatest != null ? bwLatest.toFixed(1) : "—"} unit={t("kg")} />
+        <Stat label={t("Weigh-ins")} value={bwList.length} />
+        <Stat label={t("PRs (recent)")} value={prCount} accent />
+        <Stat label={t("Avg sleep")} value={avgSleep != null ? avgSleep.toFixed(1) : "—"} unit={t("h")} />
       </div>
 
       <Card className="sm:p-8">
-        <SectionTitle hint="last 14 nights">Sleep duration</SectionTitle>
-        <LineChart data={sleepPoints} unit="h" color="#5CC8FF" />
+        <SectionTitle hint={t("last 14 nights")}>{t("Sleep duration")}</SectionTitle>
+        <LineChart data={sleepPoints} unit={t("h")} color="#5CC8FF" />
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <Card>
-          <SectionTitle>Recent lifts</SectionTitle>
+          <SectionTitle>{t("Recent lifts")}</SectionTitle>
           {workouts.data?.length ? (
             <ul className="space-y-2">
               {workouts.data.map((w) => (
@@ -166,23 +169,25 @@ export function Progress() {
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-ada-muted">
                       <Icon name="dumbbell" size={15} />
                     </span>
-                    <span className="truncate font-medium text-ada-text">{w.exercise_name}</span>
+                    <span className="truncate font-medium text-ada-text">{exerciseName(w.exercise_name)}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 font-mono-num text-ada-text-2">
-                    {w.weight_kg != null ? `${w.weight_kg} kg × ` : ""}
-                    {w.reps ?? "—"}
-                    {w.is_pr ? <Badge tone="amber">PR</Badge> : null}
+                    <bdi dir="ltr">
+                      {w.weight_kg != null ? `${w.weight_kg} ${t("kg")} × ` : ""}
+                      {w.reps ?? "—"}
+                    </bdi>
+                    {w.is_pr ? <Badge tone="amber">{t("PR")}</Badge> : null}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState title="No lifts logged" icon={<Icon name="dumbbell" size={20} />} />
+            <EmptyState title={t("No lifts logged")} icon={<Icon name="dumbbell" size={20} />} />
           )}
         </Card>
 
         <Card>
-          <SectionTitle hint={m ? fmtDay(m.measured_on) : undefined}>Latest measurements</SectionTitle>
+          <SectionTitle hint={m ? fmtDay(m.measured_on) : undefined}>{t("Latest measurements")}</SectionTitle>
           {m ? (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {([
@@ -199,16 +204,16 @@ export function Progress() {
                 .filter(([, v]) => v != null)
                 .map(([label, v]) => (
                   <div key={label} className="ada-inset rounded-2xl px-4 py-3">
-                    <div className="text-xs text-ada-muted">{label}</div>
+                    <div className="text-xs text-ada-muted">{t(label)}</div>
                     <div className="mt-1 font-mono-num text-xl text-ada-text">
                       {Number(v!).toFixed(1)}
-                      <span className="ml-1 text-xs text-ada-muted">cm</span>
+                      <span className="ms-1 text-xs text-ada-muted">{t("cm")}</span>
                     </div>
                   </div>
                 ))}
             </div>
           ) : (
-            <EmptyState title="No measurements logged" icon={<Icon name="target" size={20} />} />
+            <EmptyState title={t("No measurements logged")} icon={<Icon name="target" size={20} />} />
           )}
         </Card>
       </div>

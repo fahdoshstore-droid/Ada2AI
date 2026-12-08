@@ -7,7 +7,9 @@ import { useAuth } from "../../hooks/useAuth";
 import { useAthleteProfile } from "../../hooks/useProfile";
 import { Button, ErrorState, LoadingState } from "../../components/ui";
 import { Icon } from "../../components/Icon";
+import { getLang } from "../../i18n";
 
+// English source; Arabic in i18n/ar.ts. The chosen text is sent in the reader's language.
 const SUGGESTIONS = [
   "How should I adjust volume this week?",
   "Am I losing weight at the right rate?",
@@ -29,6 +31,7 @@ function AIOrb({ size = 44 }: { size?: number }) {
   );
 }
 import type { CoachChatResponse, Message } from "../../lib/types";
+import { t } from "../../i18n";
 
 export function CoachChat() {
   const { userId } = useAuth();
@@ -62,7 +65,7 @@ export function CoachChat() {
       api.post<CoachChatResponse>("/coach/chat", {
         message,
         context_hint: profile
-          ? `goal=${profile.goal}, category=${profile.competition_category}, experience=${profile.experience_level}, freq=${profile.training_frequency}d/wk, weak=${profile.weak_body_parts.join(",")}`
+          ? `goal=${profile.goal}, category=${profile.competition_category}, experience=${profile.experience_level}, freq=${profile.training_frequency}d/wk, weak=${profile.weak_body_parts.join(",")}, reply_language=${getLang() === "ar" ? "Arabic" : "English"}`
           : undefined,
       }),
     onSuccess: () => {
@@ -73,9 +76,9 @@ export function CoachChat() {
     onError: (err) =>
       setError(
         err.status === 404
-          ? "Complete your athlete profile before chatting with the AI Coach."
+          ? t("Complete your athlete profile before chatting with the AI Coach.")
           : err.status === 503
-            ? "AI provider is unavailable right now. Try again shortly."
+            ? t("AI provider is unavailable right now. Try again shortly.")
             : err.message,
       ),
   });
@@ -95,16 +98,16 @@ export function CoachChat() {
       <div className="mb-5 flex items-center gap-4">
         <AIOrb size={52} />
         <div className="min-w-0">
-          <h1 className="ada-text-gradient text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">AI Coach</h1>
+          <h1 className="ada-text-gradient text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">{t("AI Coach")}</h1>
           <p className="mt-0.5 text-sm text-ada-muted">
-            Elite Classic Physique coaching knowledge, on demand. Not medical advice.
+            {t("Elite Classic Physique coaching knowledge, on demand. Not medical advice.")}
           </p>
         </div>
       </div>
 
       <div className="ada-glass relative flex-1 overflow-y-auto rounded-[var(--radius-panel)] p-4 sm:p-6">
         {thread.isLoading ? (
-          <LoadingState label="Loading conversation…" />
+          <LoadingState label={t("Loading conversation…")} />
         ) : thread.data?.length ? (
           <div className="flex flex-col gap-4">
             {thread.data.map((m) => (
@@ -112,16 +115,16 @@ export function CoachChat() {
                 key={m.id}
                 className={`max-w-[85%] animate-rise rounded-[1.25rem] px-4 py-3 text-sm leading-relaxed ${
                   m.sender_type === "athlete"
-                    ? "self-end rounded-br-md ada-gradient font-medium text-ada-navy"
-                    : "ada-inset self-start rounded-bl-md text-ada-text"
+                    ? "self-end rounded-ee-md ada-gradient font-medium text-ada-navy"
+                    : "ada-inset self-start rounded-es-md text-ada-text"
                 }`}
               >
                 {m.sender_type === "ai" ? (
                   <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#B7AEFF]">
-                    <Icon name="sparkle" size={12} /> AI Coach
+                    <Icon name="sparkle" size={12} /> {t("AI Coach")}
                   </div>
                 ) : null}
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                <div className="whitespace-pre-wrap" dir="auto">{m.content}</div>
               </div>
             ))}
             <div ref={bottomRef} />
@@ -130,18 +133,17 @@ export function CoachChat() {
           <div className="flex h-full flex-col items-center justify-center text-center text-ada-muted">
             <AIOrb size={88} />
             <p className="mt-5 max-w-sm text-sm">
-              Ask about training, nutrition, recovery, posing or prep. Your profile context is
-              attached automatically.
+              {t("Ask about training, nutrition, recovery, posing or prep. Your profile context is attached automatically.")}
             </p>
             <div className="mt-6 flex max-w-lg flex-wrap justify-center gap-2">
               {SUGGESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
-                  onClick={() => setInput(q)}
+                  onClick={() => setInput(t(q))}
                   className="ada-hairline rounded-full bg-white/[0.03] px-3.5 py-2 text-xs text-ada-text-2 transition-colors hover:bg-white/[0.07] hover:text-ada-text"
                 >
-                  {q}
+                  {t(q)}
                 </button>
               ))}
             </div>
@@ -153,21 +155,22 @@ export function CoachChat() {
 
       <form
         onSubmit={handleSubmit}
-        className="ada-glass mt-4 flex items-center gap-2 rounded-full p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_1px_rgba(0,220,200,0.45),0_10px_40px_-10px_rgba(0,220,200,0.45)]"
+        className="ada-glass mt-4 flex items-center gap-2 rounded-full p-1.5 ps-5 transition-shadow focus-within:shadow-[0_0_0_1px_rgba(0,220,200,0.45),0_10px_40px_-10px_rgba(0,220,200,0.45)]"
       >
         <Icon name="sparkle" size={18} className="shrink-0 text-ada-teal" />
         <input
           className="min-w-0 flex-1 bg-transparent py-2.5 text-[0.95rem] text-ada-text outline-none placeholder:text-ada-faint"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask your AI coach…"
+          placeholder={t("Ask your AI coach…")}
+          dir="auto"
           maxLength={4000}
           disabled={send.isPending}
-          aria-label="Message the AI coach"
+          aria-label={t("Message the AI coach")}
         />
-        <Button type="submit" loading={send.isPending} className="shrink-0 px-4" aria-label="Send">
+        <Button type="submit" loading={send.isPending} className="shrink-0 px-4" aria-label={t("Send")}>
           {send.isPending ? null : <Icon name="send" size={16} />}
-          <span className="hidden sm:inline">Send</span>
+          <span className="hidden sm:inline">{t("Send")}</span>
         </Button>
       </form>
     </div>
