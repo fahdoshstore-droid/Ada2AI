@@ -86,7 +86,6 @@
     background-color: var(--color-ada-navy);
     color: var(--color-ada-text);
     font-family: var(--font-body);
-    direction: ltr;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv11", "ss01", "ss03";
@@ -219,7 +218,21 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237A8891' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
-    padding-right: 2.25rem;
+    padding-inline-end: 2.25rem;
+  }
+  [dir="rtl"] select.ada-input {
+    background-position: left 0.9rem center;
+  }
+
+  /* Arabic: Cairo first, no Latin tracking (it breaks joined Arabic letters). */
+  html[lang="ar"] {
+    --font-heading: "Cairo", "Inter", system-ui, sans-serif;
+    --font-body: "Cairo", "Inter", system-ui, sans-serif;
+    --font-display: "Orbitron", "Cairo", sans-serif;
+  }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4,
+  html[lang="ar"] .ada-label, html[lang="ar"] .ada-eyebrow {
+    letter-spacing: normal;
   }
 
   .ada-label {

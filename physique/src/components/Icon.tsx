@@ -46,6 +46,9 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+/** Icons that point along the reading direction; mirrored in right-to-left layouts. */
+const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>(['arrow', 'chevron', 'send', 'logout']);
+
 export function Icon({ name, size = 20, className, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
   const filled = name === 'play';
   return (
@@ -59,7 +62,7 @@ export function Icon({ name, size = 20, className, ...rest }: { name: IconName; 
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={className}
+      className={DIRECTIONAL.has(name) ? `rtl:-scale-x-100 ${className ?? ''}` : className}
       {...rest}
     >
       <path d={paths[name]} />
