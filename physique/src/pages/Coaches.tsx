@@ -4,9 +4,11 @@ import { useAuth } from "../hooks/useAuth";
 import { Badge, Button, EmptyState, LoadingState } from "../components/ui";
 import { Icon } from "../components/Icon";
 import type { CoachCard } from "../lib/types";
+import { LanguageToggle } from "../i18n/LanguageToggle";
+import { t } from "../i18n";
 
 function CoachCardView({ coach }: { coach: CoachCard }) {
-  const name = coach.display_name?.trim() || "مدرب";
+  const name = coach.display_name?.trim() || t("Coach");
   return (
     <Link
       to={`/coaches/${coach.coach_id}`}
@@ -27,12 +29,12 @@ function CoachCardView({ coach }: { coach: CoachCard }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate text-lg font-semibold text-ada-text">{name}</h3>
-            {coach.is_verified ? <Badge tone="teal">موثّق</Badge> : null}
+            {coach.is_verified ? <Badge tone="teal">{t("Verified")}</Badge> : null}
           </div>
           <p className="mt-0.5 text-sm text-ada-muted">
             {coach.years_experience
-              ? `${coach.years_experience} سنوات خبرة`
-              : "مدرب جديد"}
+              ? t("{n} years of experience", { n: coach.years_experience })
+              : t("New coach")}
           </p>
         </div>
       </div>
@@ -56,11 +58,11 @@ function CoachCardView({ coach }: { coach: CoachCard }) {
 
       <div className="mt-auto flex items-center justify-between pt-5">
         <span className="inline-flex items-center gap-1 text-sm font-medium text-ada-teal">
-          عرض المدرب
+          {t("View coach")}
           <Icon
             name="arrow"
             size={15}
-            className="transition-transform group-hover:translate-x-0.5"
+            className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
           />
         </span>
       </div>
@@ -81,40 +83,43 @@ export function Coaches() {
         >
           Ada2<span className="text-ada-text">Physique</span>
         </Link>
-        {userId ? (
-          <Link to="/app">
-            <Button variant="ghost">لوحة التحكم</Button>
-          </Link>
-        ) : (
-          <Link to="/auth">
-            <Button>تسجيل الدخول</Button>
-          </Link>
-        )}
+        <div className="flex items-center gap-3">
+          <LanguageToggle />
+          {userId ? (
+            <Link to="/app">
+              <Button variant="ghost">{t("Dashboard")}</Button>
+            </Link>
+          ) : (
+            <Link to="/auth">
+              <Button>{t("Sign in")}</Button>
+            </Link>
+          )}
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14">
         <div className="max-w-2xl">
           <div className="ada-eyebrow mb-3 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-ada-teal" />
-            المدربون
+            {t("Coaches")}
           </div>
           <h1 className="ada-text-gradient text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[3rem]">
-            اختر مدربك
+            {t("Choose your coach")}
           </h1>
           <p className="mt-4 text-[0.9375rem] text-ada-text-2">
-            تصفّح المدربين المتاحين، وشاهد ملفاتهم، ثم أرسل طلب تدريب للبدء.
+            {t("Browse the available coaches, view their profiles, then send a coaching request to get started.")}
           </p>
         </div>
 
         {isLoading ? (
           <div className="mt-16">
-            <LoadingState label="جارٍ تحميل المدربين…" />
+            <LoadingState label={t("Loading coaches…")} />
           </div>
         ) : error ? (
           <div className="mt-16">
             <EmptyState
-              title="تعذر تحميل المدربين"
-              description="حاول مرة أخرى بعد لحظات."
+              title={t("Couldn't load coaches")}
+              description={t("Please try again in a moment.")}
               icon={<Icon name="alert" size={20} />}
             />
           </div>
@@ -127,8 +132,8 @@ export function Coaches() {
         ) : (
           <div className="mt-16">
             <EmptyState
-              title="لا يوجد مدربون متاحون حالياً"
-              description="سيظهر المدربون هنا فور نشر ملفاتهم."
+              title={t("No coaches available yet")}
+              description={t("Coaches will appear here as soon as they publish their profiles.")}
               icon={<Icon name="users" size={20} />}
             />
           </div>

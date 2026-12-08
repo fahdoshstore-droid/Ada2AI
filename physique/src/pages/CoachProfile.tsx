@@ -9,6 +9,8 @@ import {
 import { useAuth } from "../hooks/useAuth";
 import { Badge, Button, EmptyState, LoadingState } from "../components/ui";
 import { Icon } from "../components/Icon";
+import { LanguageToggle } from "../i18n/LanguageToggle";
+import { t } from "../i18n";
 
 export function CoachProfile() {
   const { coachId } = useParams<{ coachId: string }>();
@@ -27,7 +29,7 @@ export function CoachProfile() {
     coaching?.state === "PENDING_REQUEST" &&
     coaching.request?.coach_id === coachId;
 
-  const name = coach?.display_name?.trim() || "المدرب";
+  const name = coach?.display_name?.trim() || t("The coach");
 
   async function handleSend() {
     setFeedback(null);
@@ -38,7 +40,7 @@ export function CoachProfile() {
       });
       setMessage("");
     } catch {
-      setFeedback("تعذر إرسال الطلب حالياً. حاول مرة أخرى.");
+      setFeedback(t("Couldn't send the request right now. Please try again."));
     }
   }
 
@@ -48,7 +50,7 @@ export function CoachProfile() {
     try {
       await cancelRequest.mutateAsync(coaching.request.id);
     } catch {
-      setFeedback("تعذر إلغاء الطلب حالياً. حاول مرة أخرى.");
+      setFeedback(t("Couldn't cancel the request right now. Please try again."));
     }
   }
 
@@ -56,7 +58,7 @@ export function CoachProfile() {
     return (
       <div className="min-h-screen bg-ada-navy">
         <div className="mx-auto max-w-3xl px-4 py-16">
-          <LoadingState label="جارٍ تحميل الملف…" />
+          <LoadingState label={t("Loading profile…")} />
         </div>
       </div>
     );
@@ -67,12 +69,12 @@ export function CoachProfile() {
       <div className="min-h-screen bg-ada-navy">
         <div className="mx-auto max-w-3xl px-4 py-16">
           <EmptyState
-            title="المدرب غير متاح"
-            description="هذا الملف غير موجود أو تم إيقافه."
+            title={t("Coach unavailable")}
+            description={t("This profile doesn't exist or has been deactivated.")}
             icon={<Icon name="alert" size={20} />}
             action={
               <Link to="/coaches">
-                <Button>عرض المدربين</Button>
+                <Button>{t("View coaches")}</Button>
               </Link>
             }
           />
@@ -90,9 +92,14 @@ export function CoachProfile() {
         >
           Ada2<span className="text-ada-text">Physique</span>
         </Link>
-        <Link to="/coaches">
-          <Button variant="ghost">← المدربون</Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <LanguageToggle />
+          <Link to="/coaches">
+            <Button variant="ghost">
+              <Icon name="arrow" size={15} className="-scale-x-100 rtl:scale-x-100" /> {t("Coaches")}
+            </Button>
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
@@ -113,12 +120,12 @@ export function CoachProfile() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-semibold text-ada-text">{name}</h1>
-                {coach.is_verified ? <Badge tone="teal">موثّق</Badge> : null}
+                {coach.is_verified ? <Badge tone="teal">{t("Verified")}</Badge> : null}
               </div>
               <p className="mt-1 text-sm text-ada-muted">
                 {coach.years_experience
-                  ? `${coach.years_experience} سنوات خبرة`
-                  : "مدرب جديد"}
+                  ? t("{n} years of experience", { n: coach.years_experience })
+                  : t("New coach")}
               </p>
             </div>
           </div>
@@ -144,7 +151,7 @@ export function CoachProfile() {
 
           {coach.competition_background ? (
             <div className="mt-5">
-              <h2 className="text-sm font-semibold text-ada-text">الخبرة التنافسية</h2>
+              <h2 className="text-sm font-semibold text-ada-text">{t("Competition background")}</h2>
               <p className="mt-1 text-sm text-ada-muted">
                 {coach.competition_background}
               </p>
@@ -155,7 +162,7 @@ export function CoachProfile() {
         {/* Offers (informational — request is the action, payment not live yet) */}
         {coach.offers.length ? (
           <div className="ada-glass mt-5 rounded-[var(--radius-panel)] p-6">
-            <h2 className="text-lg font-semibold text-ada-text">الباقات المتاحة</h2>
+            <h2 className="text-lg font-semibold text-ada-text">{t("Available packages")}</h2>
             <div className="mt-4 space-y-3">
               {coach.offers.map((o) => (
                 <div
@@ -182,37 +189,37 @@ export function CoachProfile() {
                 <Icon name="trend" size={22} className="text-ada-teal" />
               </div>
               <h2 className="mt-4 text-xl font-semibold text-ada-text">
-                طلبك قيد المراجعة
+                {t("Your request is under review")}
               </h2>
               <p className="mt-2 text-sm text-ada-muted">
-                أرسلت طلب التدريب إلى <span className="text-ada-text">{name}</span>.
+                {t("You sent a coaching request to")} <span className="text-ada-text">{name}</span>.
               </p>
-              <p className="mt-1 text-sm text-ada-muted">بانتظار موافقة المدرب.</p>
+              <p className="mt-1 text-sm text-ada-muted">{t("Waiting for the coach to accept.")}</p>
               {feedback ? (
                 <p className="mt-3 text-sm text-ada-danger">{feedback}</p>
               ) : null}
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Button variant="ghost" onClick={handleCancel} loading={cancelRequest.isPending}>
-                  إلغاء الطلب
+                  {t("Cancel request")}
                 </Button>
               </div>
             </div>
           ) : role === "athlete" ? (
             <div>
-              <h2 className="text-xl font-semibold text-ada-text">ابدأ مع هذا المدرب</h2>
+              <h2 className="text-xl font-semibold text-ada-text">{t("Start with this coach")}</h2>
               <p className="mt-2 text-sm text-ada-muted">
-                أرسل طلبك للمدرب، وبمجرد الموافقة تقدر تبدأ التدريب معه.
+                {t("Send your request to the coach. Once they accept, you can start training with them.")}
               </p>
 
               <div className="mt-5">
                 <label className="mb-2 block text-sm font-medium text-ada-text-2">
-                  وش هدفك؟ (اختياري)
+                  {t("What's your goal? (optional)")}
                 </label>
                 <textarea
                   className="ada-input min-h-20"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="اكتب هدفك التدريبي باختصار…"
+                  placeholder={t("Briefly describe your training goal…")}
                 />
               </div>
 
@@ -225,22 +232,22 @@ export function CoachProfile() {
                 onClick={handleSend}
                 loading={sendRequest.isPending}
               >
-                إرسال طلب التدريب
+                {t("Send coaching request")}
               </Button>
             </div>
           ) : userId ? (
             <div className="text-center">
               <p className="text-sm text-ada-muted">
-                هذه الميزة متاحة للمتدربين. سجّل الدخول كمتدرب لإرسال طلب التدريب.
+                {t("This feature is for athletes. Sign in as an athlete to send a coaching request.")}
               </p>
             </div>
           ) : (
             <div className="text-center">
               <p className="text-sm text-ada-muted">
-                سجّل الدخول كمتدرب لإرسال طلب التدريب.
+                {t("Sign in as an athlete to send a coaching request.")}
               </p>
               <Link to="/auth" className="mt-4 inline-block">
-                <Button>تسجيل الدخول</Button>
+                <Button>{t("Sign in")}</Button>
               </Link>
             </div>
           )}

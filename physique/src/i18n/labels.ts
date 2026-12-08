@@ -16,6 +16,9 @@ const EN: Record<string, string> = {
   hypertrophy: "Hypertrophy", strength: "Strength", fat_loss: "Fat loss", cut: "Cut", bulk: "Bulk",
   recomp: "Recomposition", maintenance: "Maintenance", contest_prep: "Contest prep", general_fitness: "General fitness",
   beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", elite: "Elite",
+  competitor: "Competitor", maintain: "Maintain", prep: "Contest prep", offseason: "Off-season",
+  none: "None", classic_physique: "Classic Physique", mens_open: "Men's Open", mens_physique: "Men's Physique",
+  "212": "212", bikini: "Bikini", figure: "Figure", womens_physique: "Women's Physique", wellness: "Wellness",
   athlete: "Athlete", coach: "Coach", admin: "Admin", male: "Male", female: "Female",
   // assignment types / billing
   program: "Program", workout: "Workout", nutrition: "Nutrition", exercise: "Exercise",

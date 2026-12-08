@@ -5,12 +5,15 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
 import { roleHome } from "../components/ProtectedRoute";
 import { Button, ErrorState, LoadingState } from "../components/ui";
+import { LanguageToggle } from "../i18n/LanguageToggle";
+import { enumLabel } from "../i18n/labels";
 import type {
   CompetitionCategory,
   ExperienceLevel,
   Goal,
   Sex,
 } from "../lib/types";
+import { t } from "../i18n";
 
 const CATEGORIES: CompetitionCategory[] = [
   "none",
@@ -42,7 +45,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="ada-label">{label}</span>
+      <span className="ada-label">{t(label)}</span>
       {children}
     </label>
   );
@@ -117,7 +120,7 @@ export function Onboard() {
   }, [profileCheck.data, navigate]);
 
   if (!userId || !role) return <LoadingState />;
-  if (profileCheck.isLoading) return <LoadingState label="Checking profile…" />;
+  if (profileCheck.isLoading) return <LoadingState label={t("Checking profile…")} />;
   if (role === "admin") {
     // Admins need no physique onboarding.
     return <Navigate to={roleHome(role)} replace />;
@@ -189,8 +192,8 @@ export function Onboard() {
     } catch (err: unknown) {
       setError(
         (err as { code?: string }).code === "23505"
-          ? "Profile already exists — redirecting…"
-          : (err instanceof Error ? err.message : "Onboarding failed."),
+          ? t("Profile already exists — redirecting…")
+          : (err instanceof Error ? err.message : t("Onboarding failed.")),
       );
       setSubmitting(false);
       return;
@@ -203,11 +206,14 @@ export function Onboard() {
   return (
     <div className="min-h-screen bg-ada-navy px-4 py-10">
       <div className="mx-auto max-w-lg">
-        <h1 className="text-2xl font-bold">Complete your profile</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">{t("Complete your profile")}</h1>
+          <LanguageToggle />
+        </div>
         <p className="mt-1 text-sm text-ada-muted">
           {role === "athlete"
-            ? "Tell us about your training so AI can personalize your coaching."
-            : "Set up your coach profile to start managing athletes."}
+            ? t("Tell us about your training so AI can personalize your coaching.")
+            : t("Set up your coach profile to start managing athletes.")}
         </p>
 
         {error ? <div className="mt-4"><ErrorState message={error} /></div> : null}
@@ -216,12 +222,12 @@ export function Onboard() {
           {role === "athlete" ? (
             <>
               <Field label="Display name">
-                <input className="ada-input" value={aName} onChange={(e) => setAName(e.target.value)} placeholder="Your name" />
+                <input className="ada-input" value={aName} onChange={(e) => setAName(e.target.value)} placeholder={t("Your name")} />
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Sex">
                   <select className="ada-input" value={aSex} onChange={(e) => setASex(e.target.value as Sex)}>
-                    {SEXES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    {SEXES.map((s) => <option key={s} value={s}>{enumLabel(s)}</option>)}
                   </select>
                 </Field>
                 <Field label="Date of birth">
@@ -238,38 +244,38 @@ export function Onboard() {
               </div>
               <Field label="Competition category">
                 <select className="ada-input" value={aCategory} onChange={(e) => setACategory(e.target.value as CompetitionCategory)}>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{enumLabel(c)}</option>)}
                 </select>
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Experience">
                   <select className="ada-input" value={aExperience} onChange={(e) => setAExperience(e.target.value as ExperienceLevel)}>
-                    {EXPERIENCE.map((x) => <option key={x} value={x}>{x}</option>)}
+                    {EXPERIENCE.map((x) => <option key={x} value={x}>{enumLabel(x)}</option>)}
                   </select>
                 </Field>
                 <Field label="Goal">
                   <select className="ada-input" value={aGoal} onChange={(e) => setAGoal(e.target.value as Goal)}>
-                    {GOALS.map((g) => <option key={g} value={g}>{g}</option>)}
+                    {GOALS.map((g) => <option key={g} value={g}>{enumLabel(g)}</option>)}
                   </select>
                 </Field>
               </div>
               <Field label="Equipment (comma separated)">
-                <input className="ada-input" value={aEquipment} onChange={(e) => setAEquipment(e.target.value)} placeholder="gym, dumbbells, bands" />
+                <input className="ada-input" value={aEquipment} onChange={(e) => setAEquipment(e.target.value)} placeholder={t("gym, dumbbells, bands")} />
               </Field>
               <Field label="Weak body parts (comma separated)">
-                <input className="ada-input" value={aWeak} onChange={(e) => setAWeak(e.target.value)} placeholder="calves, side delts" />
+                <input className="ada-input" value={aWeak} onChange={(e) => setAWeak(e.target.value)} placeholder={t("calves, side delts")} />
               </Field>
             </>
           ) : (
             <>
               <Field label="Display name">
-                <input className="ada-input" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Coach name" />
+                <input className="ada-input" value={cName} onChange={(e) => setCName(e.target.value)} placeholder={t("Coach name")} />
               </Field>
               <Field label="Bio">
-                <textarea className="ada-input min-h-24" value={cBio} onChange={(e) => setCBio(e.target.value)} placeholder="Your coaching philosophy and credentials" />
+                <textarea className="ada-input min-h-24" value={cBio} onChange={(e) => setCBio(e.target.value)} placeholder={t("Your coaching philosophy and credentials")} />
               </Field>
               <Field label="Specialties (comma separated)">
-                <input className="ada-input" value={cSpecialties} onChange={(e) => setCSpecialties(e.target.value)} placeholder="classic physique, prep, posing" />
+                <input className="ada-input" value={cSpecialties} onChange={(e) => setCSpecialties(e.target.value)} placeholder={t("classic physique, prep, posing")} />
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Years experience">
@@ -277,28 +283,28 @@ export function Onboard() {
                 </Field>
               </div>
               <Field label="Competition background">
-                <textarea className="ada-input min-h-20" value={cBackground} onChange={(e) => setCBackground(e.target.value)} placeholder="Your competitive history" />
+                <textarea className="ada-input min-h-20" value={cBackground} onChange={(e) => setCBackground(e.target.value)} placeholder={t("Your competitive history")} />
               </Field>
 
               {/* ── First package (optional, can be added later) ── */}
               <div className="my-2 rounded-[var(--radius-control)] border border-white/[0.06] bg-white/[0.02] p-4">
-                <div className="mb-3 text-sm font-semibold text-ada-text">Your first package</div>
+                <div className="mb-3 text-sm font-semibold text-ada-text">{t("Your first package")}</div>
                 <div className="flex flex-col gap-4">
                   <Field label="Package name">
-                    <input className="ada-input" value={oName} onChange={(e) => setOName(e.target.value)} placeholder="e.g. 12-week transformation" />
+                    <input className="ada-input" value={oName} onChange={(e) => setOName(e.target.value)} placeholder={t("e.g. 12-week transformation")} />
                   </Field>
                   <Field label="Description">
-                    <textarea className="ada-input min-h-20" value={oDescription} onChange={(e) => setODescription(e.target.value)} placeholder="What's included — training, nutrition, check-ins" />
+                    <textarea className="ada-input min-h-20" value={oDescription} onChange={(e) => setODescription(e.target.value)} placeholder={t("What's included — training, nutrition, check-ins")} />
                   </Field>
                   <div className="grid grid-cols-2 gap-4">
                     <Field label="Price (SAR)">
-                      <input type="number" min={0} className="ada-input" value={oPrice} onChange={(e) => setOPrice(e.target.value)} placeholder="e.g. 1200" />
+                      <input type="number" min={0} className="ada-input" value={oPrice} onChange={(e) => setOPrice(e.target.value)} placeholder={t("e.g. 1200")} />
                     </Field>
                     <Field label="Billing interval">
                       <select className="ada-input" value={oInterval} onChange={(e) => setOInterval(e.target.value as "month" | "quarter" | "year")}>
-                        <option value="month">Monthly</option>
-                        <option value="quarter">Quarterly</option>
-                        <option value="year">Yearly</option>
+                        <option value="month">{t("Monthly")}</option>
+                        <option value="quarter">{t("Quarterly")}</option>
+                        <option value="year">{t("Yearly")}</option>
                       </select>
                     </Field>
                   </div>
@@ -308,7 +314,7 @@ export function Onboard() {
           )}
 
           <Button type="submit" loading={submitting} className="mt-2 w-full py-3">
-            Save & continue
+            {t("Save & continue")}
           </Button>
         </form>
       </div>
