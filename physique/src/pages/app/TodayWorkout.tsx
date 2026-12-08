@@ -9,6 +9,7 @@ import { Badge, Card, EmptyState, ErrorState, LoadingState, PageHeader, Progress
 import { Icon } from "../../components/Icon";
 import { ExerciseDetail } from "../../components/ExerciseDetail";
 import { SetLogForm, type SetLogValues } from "../../components/SetLogForm";
+import { exerciseName, exerciseNames } from "../../i18n/labels";
 import {
   activeProgramAssignment,
   dateKeyFromIso,
@@ -27,6 +28,7 @@ import type {
   ProgramDay,
   WorkoutLog,
 } from "../../lib/types";
+import { t } from "../../i18n";
 
 interface AssignmentWithProgram extends Assignment {
   program: {
@@ -45,6 +47,7 @@ interface TodayWorkoutData {
   logs: WorkoutLog[];
 }
 
+// labels are English source text, rendered through t()
 const STATUS_META: Record<string, { label: string; pill: string; dot: string }> = {
   NOT_STARTED: { label: "Not started", pill: "bg-white/[0.05] text-ada-text-2", dot: "bg-white/30" },
   IN_PROGRESS: { label: "In progress", pill: "bg-ada-teal/12 text-ada-teal", dot: "bg-ada-teal" },
@@ -183,7 +186,7 @@ export function TodayWorkout() {
           log.set_number === values.setNumber,
       );
       const videoPath = values.videoUrl ? ownedPhysiqueMediaPath(values.videoUrl, "physique-videos", userId, import.meta.env.VITE_SUPABASE_URL) : null;
-      if (values.videoUrl && !videoPath) throw new Error("Use your own private workout video from Physique storage.");
+      if (values.videoUrl && !videoPath) throw new Error(t("Use your own private workout video from Physique storage."));
       const payload = {
         athlete_id: userId,
         program_id: activeAssignment.program_id,
@@ -222,7 +225,7 @@ export function TodayWorkout() {
       void queryClient.invalidateQueries({ queryKey: ["athlete-workouts", userId] });
     },
     onError: (error: unknown) => {
-      setSaveError(error instanceof Error ? error.message : "Could not save the set. Please try again.");
+      setSaveError(error instanceof Error ? error.message : t("Could not save the set. Please try again."));
     },
   });
 
@@ -232,7 +235,7 @@ export function TodayWorkout() {
   const exerciseList: WorkoutExerciseView[] = workout.data?.exercises ?? [];
   const nextExercise = exerciseList.find((exercise: WorkoutExerciseView) => exercise.status !== "COMPLETED") ?? null;
   const dayLabel = workout.data?.day
-    ? workout.data.day.name ?? `Day ${workout.data.day.day_number}`
+    ? workout.data.day.name ?? t("Day {n}", { n: workout.data.day.day_number })
     : null;
 
   return (
@@ -242,37 +245,37 @@ export function TodayWorkout() {
         className="inline-flex items-center gap-1.5 text-sm text-ada-muted transition-colors hover:text-ada-text"
       >
         <Icon name="chevron" size={16} className="rotate-180" />
-        Back to dashboard
+        {t("Back to dashboard")}
       </Link>
 
       <PageHeader
-        eyebrow="Today's workout · تمرين اليوم"
-        title={dayLabel ?? activeAssignment?.program?.name ?? "Today's workout"}
-        subtitle={activeAssignment?.program?.name ?? "No active training program"}
+        eyebrow={t("Today's workout")}
+        title={dayLabel ?? activeAssignment?.program?.name ?? t("Today's workout")}
+        subtitle={activeAssignment?.program?.name ?? t("No active training program")}
       />
 
       {assignments.isLoading || workout.isLoading ? (
-        <LoadingState label="Loading today's workout · جارٍ التحميل" />
+        <LoadingState label={t("Loading today's workout…")} />
       ) : assignments.isError || workout.isError ? (
-        <ErrorState message="Could not load today's workout." />
+        <ErrorState message={t("Could not load today's workout.")} />
       ) : !activeAssignment?.program ? (
         <EmptyState
-          title="No training program assigned · لا يوجد برنامج تدريبي معيّن"
-          description="Your coach will assign your training program."
+          title={t("No training program assigned")}
+          description={t("Your coach will assign your training program.")}
           icon={<Icon name="dumbbell" size={20} />}
         />
       ) : workout.data?.restDay ? (
         <Card glow className="sm:p-8">
-          <SectionTitle hint={<Badge tone="success">Rest</Badge>}>Rest day · يوم راحة</SectionTitle>
+          <SectionTitle hint={<Badge tone="success">{t("Rest")}</Badge>}>{t("Rest day")}</SectionTitle>
           <p className="text-sm text-ada-text-2">
-            Today is scheduled as a rest or cardio day. No lifting checklist is required.
+            {t("Today is scheduled as a rest or cardio day. No lifting checklist is required.")}
           </p>
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:gap-8">
           {/* ── Exercise checklist ── */}
           <div className="min-w-0">
-            <SectionTitle hint="Tap an exercise to log sets">Exercise checklist · قائمة التمارين</SectionTitle>
+            <SectionTitle hint={t("Tap an exercise to log sets")}>{t("Exercise checklist")}</SectionTitle>
             {exerciseList.length ? (
               <ul className="space-y-3">
                 {exerciseList.map((exercise: WorkoutExerciseView, index: number) => {
@@ -281,6 +284,7 @@ export function TodayWorkout() {
                   const complete = exercise.status === "COMPLETED";
                   const selected = selectedExerciseId === exercise.block.id;
                   const segments = Math.max(1, Number(exercise.prescribedSets) || 0);
+                  const names = exerciseNames(exercise.exercise?.name ?? exercise.block.exercise_name, exercise.exercise?.name_ar);
                   return (
                     <li key={exercise.block.id}>
                       <button
@@ -288,7 +292,7 @@ export function TodayWorkout() {
                         onClick={() => setSelectedExerciseId(exercise.block.id)}
                         aria-pressed={selected}
                         className={[
-                          "group relative w-full overflow-hidden rounded-[var(--radius-card)] p-4 text-left transition-all duration-300 ease-[var(--ease-premium)] sm:p-5",
+                          "group relative w-full overflow-hidden rounded-[var(--radius-card)] p-4 text-start transition-all duration-300 ease-[var(--ease-premium)] sm:p-5",
                           selected
                             ? "ada-glass shadow-[var(--shadow-teal)]"
                             : "ada-inset hover:-translate-y-0.5 hover:bg-white/[0.045]",
@@ -312,32 +316,32 @@ export function TodayWorkout() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className={`truncate font-semibold ${complete ? "text-ada-text-2" : "text-ada-text"}`}>
-                              {exercise.exercise?.name ?? exercise.block.exercise_name}
+                              {names.primary}
                             </div>
-                            {exercise.exercise?.name_ar ? (
-                              <div className="truncate text-sm text-ada-teal" dir="rtl">
-                                {exercise.exercise.name_ar}
+                            {names.secondary ? (
+                              <div className="truncate text-sm text-ada-teal" dir="ltr">
+                                {names.secondary}
                               </div>
                             ) : null}
                             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono-num text-xs text-ada-muted">
-                              <span className="text-ada-text-2">
+                              <span className="text-ada-text-2" dir="ltr">
                                 {exercise.prescribedSets} × {exercise.block.reps ?? "—"}
                               </span>
-                              {exercise.block.rpe != null ? <span>RPE {exercise.block.rpe}</span> : null}
-                              {exercise.block.rest_seconds != null ? <span>Rest {exercise.block.rest_seconds}s</span> : null}
-                              {last ? <span className="font-sans">Last: {last}</span> : null}
+                              {exercise.block.rpe != null ? <span dir="ltr">RPE {exercise.block.rpe}</span> : null}
+                              {exercise.block.rest_seconds != null ? <span>{t("Rest {n}s", { n: exercise.block.rest_seconds })}</span> : null}
+                              {last ? <span className="font-sans">{t("Last:")} <bdi dir="ltr">{last}</bdi></span> : null}
                             </div>
                           </div>
                           <div className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
                             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${meta.pill}`}>
                               <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                              {meta.label}
+                              {t(meta.label)}
                             </span>
-                            <span className="font-mono-num text-sm text-ada-text">
+                            <span className="font-mono-num text-sm text-ada-text" dir="ltr">
                               {exercise.completedSets}/{exercise.prescribedSets}
                             </span>
                           </div>
-                          <Icon name="chevron" size={18} className="shrink-0 text-ada-muted transition-transform group-hover:translate-x-0.5" />
+                          <Icon name="chevron" size={18} className="shrink-0 text-ada-muted transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                         </div>
                         {/* set progress segments */}
                         <div className="relative mt-4 flex gap-1.5">
@@ -361,7 +365,7 @@ export function TodayWorkout() {
                 })}
               </ul>
             ) : (
-              <EmptyState title="No exercises today · لا توجد تمارين اليوم" icon={<Icon name="layers" size={20} />} />
+              <EmptyState title={t("No exercises today")} icon={<Icon name="layers" size={20} />} />
             )}
 
             {saveError ? <div className="mt-4"><ErrorState message={saveError} /></div> : null}
@@ -381,7 +385,7 @@ export function TodayWorkout() {
                       saveSet.mutateAsync({ exercise: selectedExercise, values }).then((result) => {
                         restTimer.start(
                           selectedExercise.block.rest_seconds,
-                          selectedExercise.exercise?.name ?? selectedExercise.block.exercise_name,
+                          exerciseName(selectedExercise.exercise?.name ?? selectedExercise.block.exercise_name, selectedExercise.exercise?.name_ar),
                         );
                         return result;
                       })
@@ -401,23 +405,23 @@ export function TodayWorkout() {
                 </ProgressRing>
                 <div className="flex-1 space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="ada-eyebrow">Workout progress · تقدم التمرين</span>
+                    <span className="ada-eyebrow">{t("Workout progress")}</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-ada-muted">Exercises</span>
-                    <span className="font-mono-num text-sm font-semibold text-ada-text">
+                    <span className="text-xs text-ada-muted">{t("Exercises")}</span>
+                    <span className="font-mono-num text-sm font-semibold text-ada-text" dir="ltr">
                       {progress.completed} / {progress.total}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-ada-muted">Status</span>
+                    <span className="text-xs text-ada-muted">{t("Status")}</span>
                     <Badge tone={progress.status === "COMPLETED" ? "success" : "teal"}>
-                      {String(progress.status).replace(/_/g, " ")}
+                      {t(statusMeta(String(progress.status)).label)}
                     </Badge>
                   </div>
                   {progress.status === "COMPLETED" ? (
                     <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ada-success">
-                      <Icon name="check" size={15} /> Workout complete · اكتمل التمرين
+                      <Icon name="check" size={15} /> {t("Workout complete")}
                     </p>
                   ) : null}
                 </div>
@@ -429,15 +433,15 @@ export function TodayWorkout() {
                     <Icon name="timer" size={17} className="text-ada-info" />
                   </ProgressRing>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs text-ada-muted">Rest · {restTimer.rest.label}</div>
-                    <div className="font-mono-num text-2xl text-ada-text">{fmtClock(restTimer.left)}</div>
+                    <div className="truncate text-xs text-ada-muted">{t("Rest")} · {restTimer.rest.label}</div>
+                    <div className="font-mono-num text-2xl text-ada-text" dir="ltr">{fmtClock(restTimer.left)}</div>
                   </div>
                   <button
                     type="button"
                     onClick={restTimer.skip}
                     className="ada-hairline rounded-full bg-white/[0.04] px-4 py-2 text-xs font-medium text-ada-text transition-colors hover:bg-white/[0.08]"
                   >
-                    Skip
+                    {t("Skip")}
                   </button>
                 </div>
               ) : null}
@@ -451,13 +455,13 @@ export function TodayWorkout() {
                         key={exercise.block.id}
                         type="button"
                         onClick={() => setSelectedExerciseId(exercise.block.id)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start text-xs transition-colors ${
                           selectedExerciseId === exercise.block.id ? "bg-white/[0.06] text-ada-text" : "text-ada-muted hover:text-ada-text"
                         }`}
                       >
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
-                        <span className="flex-1 truncate">{exercise.exercise?.name ?? exercise.block.exercise_name}</span>
-                        <span className="font-mono-num">{exercise.completedSets}/{exercise.prescribedSets}</span>
+                        <span className="flex-1 truncate">{exerciseName(exercise.exercise?.name ?? exercise.block.exercise_name, exercise.exercise?.name_ar)}</span>
+                        <span className="font-mono-num" dir="ltr">{exercise.completedSets}/{exercise.prescribedSets}</span>
                       </button>
                     );
                   })}
@@ -475,7 +479,7 @@ export function TodayWorkout() {
                 className="ada-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-4 text-sm font-semibold text-ada-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_30px_-10px_rgba(0,220,200,0.6)]"
               >
                 <Icon name="play" size={14} />
-                <span className="truncate">Continue · {nextExercise.exercise?.name ?? nextExercise.block.exercise_name}</span>
+                <span className="truncate">{t("Continue")} · {exerciseName(nextExercise.exercise?.name ?? nextExercise.block.exercise_name, nextExercise.exercise?.name_ar)}</span>
               </button>
             </div>
           ) : null}
