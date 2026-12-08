@@ -49,7 +49,7 @@ export function AdminDashboard() {
           <Card>
             <p className="text-sm text-ada-muted">
               {t("All figures are computed server-side by the trusted Ada2Physique enforcer and reflect real rows across the")}{" "}
-              <code className="text-ada-teal">physique_*</code>{" "}
+              <code className="text-ada-teal">physique_*</code>{" "}{/* i18n-ignore: table prefix */}
               {t("namespace. No mock data.")}
             </p>
           </Card>

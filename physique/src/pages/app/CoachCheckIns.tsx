@@ -17,6 +17,8 @@ import {
 import { Icon } from "../../components/Icon";
 import type { CheckIn, CheckInStatus, SignedUrlResponse } from "../../lib/types";
 import { photoLabelFromPath } from "../../lib/types";
+import { enumLabel, photoLabel } from "../../i18n/labels";
+import { t } from "../../i18n";
 
 const STATUS_TONE: Record<CheckInStatus, "neutral" | "teal" | "success"> = {
   draft: "neutral",
@@ -56,11 +58,11 @@ function CheckInPhoto({ path }: { path: string }) {
     <figure className="flex flex-col items-center gap-1">
       <img
         src={data}
-        alt={photoLabelFromPath(path)}
+        alt={photoLabel(photoLabelFromPath(path))}
         className="h-28 w-24 rounded-2xl object-cover ring-1 ring-white/10"
       />
       <figcaption className="text-xs text-ada-muted">
-        {photoLabelFromPath(path)}
+        {photoLabel(photoLabelFromPath(path))}
       </figcaption>
     </figure>
   );
@@ -124,20 +126,20 @@ export function CoachCheckIns() {
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
       <PageHeader
-        eyebrow="Weekly review"
-        title="Athlete check-ins"
-        subtitle="Review weight, photos and notes, then send feedback to close the loop."
+        eyebrow={t("Weekly review")}
+        title={t("Athlete check-ins")}
+        subtitle={t("Review weight, photos and notes, then send feedback to close the loop.")}
       />
 
       {checkins.isLoading ? (
-        <LoadingState label="Loading check-ins…" />
+        <LoadingState label={t("Loading check-ins…")} />
       ) : checkins.error ? (
         <ErrorState message={checkins.error.message} />
       ) : !checkins.data?.length ? (
         <Card>
           <EmptyState
-            title="No check-ins"
-            description="Athletes you coach will appear here once they submit a weekly check-in."
+            title={t("No check-ins")}
+            description={t("Athletes you coach will appear here once they submit a weekly check-in.")}
             icon={<Icon name="checkin" size={20} />}
           />
         </Card>
@@ -152,25 +154,25 @@ export function CoachCheckIns() {
                   setFeedback("");
                 }}
               >
-                <Icon name="chevron" size={14} className="rotate-180" /> Back to list
+                <Icon name="chevron" size={14} className="rotate-180" /> {t("Back to list")}
               </button>
               <h3 className="mt-2 text-[1.5rem] font-semibold tracking-tight text-ada-text">
-                {selected.athlete?.display_name ?? "Athlete"} ·{" "}
-                {selected.check_in_date}
+                <bdi>{selected.athlete?.display_name ?? t("Athlete")}</bdi> ·{" "}
+                <bdi dir="ltr">{selected.check_in_date}</bdi>
               </h3>
             </div>
-            <Badge tone={STATUS_TONE[selected.status]}>{selected.status}</Badge>
+            <Badge tone={STATUS_TONE[selected.status]}>{enumLabel(selected.status)}</Badge>
           </div>
 
           {selected.bodyweight_kg != null ? (
             <div className="ada-inset inline-flex items-baseline gap-2 rounded-2xl px-4 py-3">
-              <span className="text-xs text-ada-muted">Bodyweight</span>
+              <span className="text-xs text-ada-muted">{t("Bodyweight")}</span>
               <span className="font-mono-num text-2xl text-ada-text">{selected.bodyweight_kg}</span>
-              <span className="text-xs text-ada-muted">kg</span>
+              <span className="text-xs text-ada-muted">{t("kg")}</span>
             </div>
           ) : null}
           {selected.athlete_notes ? (
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ada-text-2">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ada-text-2" dir="auto">
               {selected.athlete_notes}
             </p>
           ) : null}
@@ -186,9 +188,9 @@ export function CoachCheckIns() {
           {selected.coach_notes ? (
             <div className="mt-5 rounded-2xl border border-ada-teal/20 bg-ada-teal/[0.06] p-4">
               <span className="ada-eyebrow !text-ada-teal">
-                Your previous feedback
+                {t("Your previous feedback")}
               </span>
-              <p className="mt-1 text-sm text-ada-text/90">{selected.coach_notes}</p>
+              <p className="mt-1 text-sm text-ada-text/90" dir="auto">{selected.coach_notes}</p>
             </div>
           ) : null}
 
@@ -200,22 +202,23 @@ export function CoachCheckIns() {
             }}
           >
             <label className="block">
-              <span className="ada-label">Feedback</span>
+              <span className="ada-label">{t("Feedback")}</span>
               <textarea
                 rows={3}
                 className="ada-input"
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
-                placeholder="Coach notes for the athlete…"
+                placeholder={t("Coach notes for the athlete…")}
+                dir="auto"
               />
             </label>
             <div className="flex items-center gap-3">
               <Button type="submit" loading={review.isPending} className="py-3">
-                <Icon name="check" size={15} /> Mark reviewed
+                <Icon name="check" size={15} /> {t("Mark reviewed")}
               </Button>
               {review.isSuccess ? (
                 <span className="inline-flex items-center gap-1.5 text-sm text-ada-success">
-                  <Icon name="check" size={15} /> Reviewed
+                  <Icon name="check" size={15} /> {t("Reviewed")}
                 </span>
               ) : null}
             </div>
@@ -228,7 +231,7 @@ export function CoachCheckIns() {
             {checkins.data.map((ci) => (
               <li key={ci.id}>
                 <button
-                  className="ada-inset group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.05]"
+                  className="ada-inset group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-start transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.05]"
                   onClick={() => {
                     setSelectedId(ci.id);
                     setFeedback(ci.coach_notes ?? "");
@@ -240,21 +243,21 @@ export function CoachCheckIns() {
                     </span>
                     <span className="min-w-0">
                     <span className="block truncate font-semibold text-ada-text">
-                      {ci.athlete?.display_name ?? "Athlete"}
+                      {ci.athlete?.display_name ?? t("Athlete")}
                     </span>
-                    <span className="font-mono-num text-xs text-ada-muted">
+                    <span className="font-mono-num text-xs text-ada-muted" dir="ltr">
                       {ci.check_in_date}
                     </span>
                     {ci.bodyweight_kg != null ? (
-                      <span className="ml-2 font-mono-num text-xs text-ada-muted">
-                        · {ci.bodyweight_kg} kg
+                      <span className="ms-2 font-mono-num text-xs text-ada-muted">
+                        · <bdi dir="ltr">{ci.bodyweight_kg}</bdi> {t("kg")}
                       </span>
                     ) : null}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-3">
-                    <Badge tone={STATUS_TONE[ci.status]}>{ci.status}</Badge>
-                    <Icon name="chevron" size={16} className="text-ada-muted transition-transform group-hover:translate-x-0.5" />
+                    <Badge tone={STATUS_TONE[ci.status]}>{enumLabel(ci.status)}</Badge>
+                    <Icon name="chevron" size={16} className="text-ada-muted transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </span>
                 </button>
               </li>

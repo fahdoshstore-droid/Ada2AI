@@ -1,12 +1,12 @@
 /**
  * Ada2Physique i18n — Arabic (default) and English.
  *
- * English text is the key. `t("Save")` returns the Arabic entry from ./ar.ts when the
+ * English text is the key. `t(englishText)` returns the Arabic entry from ./ar.ts when the
  * language is Arabic, and the English text otherwise. `t` is a plain function, so it
  * works in components, hooks and module helpers alike; on a language change the app
  * is re-mounted (see main.tsx) so every call re-runs.
  *
- * Adding text: wrap it in t("…") and add the Arabic entry to ar.ts.
+ * Adding text: wrap it in t() and add the Arabic entry to ar.ts.
  * `npm run check:i18n` fails when an entry is missing or raw text is left in JSX.
  */
 import { useEffect, useState, type ReactNode } from "react";

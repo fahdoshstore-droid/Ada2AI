@@ -9,6 +9,8 @@ import { NUTRITION_FOODS, type Meal, type MealItem } from "../../lib/nutrition";
 import { localDateKey } from "../../lib/workout";
 import { Icon } from "../../components/Icon";
 import { HeroBanner } from "../../components/Media";
+import { enumLabel, foodName } from "../../i18n/labels";
+import { t } from "../../i18n";
 
 interface RosterItem { athlete_id: string; athlete: { display_name: string | null } | null }
 
@@ -18,19 +20,17 @@ export function CoachNutrition() {
   const { data: profile, isLoading } = useCoachProfile();
 
   const [athleteId, setAthleteId] = useState("");
-  const [name, setName] = useState("Hypertrophy Nutrition");
+  const [name, setName] = useState(() => t("Hypertrophy Nutrition"));
   const [goal, setGoal] = useState<"bulk" | "cut" | "recomp" | "maintain" | "prep">("bulk");
   const [calories, setCalories] = useState("2800");
   const [protein, setProtein] = useState("220");
   const [carbs, setCarbs] = useState("300");
   const [fat, setFat] = useState("80");
   const [startsOn, setStartsOn] = useState(localDateKey());
-  const [meals, setMeals] = useState<Meal[]>([
-    { name: "Meal 1", items: [] },
-    { name: "Meal 2", items: [] },
-    { name: "Meal 3", items: [] },
-    { name: "Meal 4", items: [] },
-  ]);
+  // Meal names are saved with the plan, in the coach's language.
+  const [meals, setMeals] = useState<Meal[]>(() =>
+    [1, 2, 3, 4].map((n) => ({ name: t("Meal {n}", { n }), items: [] })),
+  );
 
   const roster = useQuery<RosterItem[]>({
     queryKey: ["nutrition-roster", userId],
@@ -132,16 +132,16 @@ export function CoachNutrition() {
 
   return (
     <div className="ada-stagger space-y-8 sm:space-y-10">
-      <HeroBanner photo="nutrition-prep" alt="Meal prep with grilled chicken, rice, vegetables and the Ada2Physique app" position="55% 55%">
+      <HeroBanner photo="nutrition-prep" alt={t("Meal prep with grilled chicken, rice, vegetables and the Ada2Physique app")} position="55% 55%">
         <PageHeader
-          eyebrow="Coach · Nutrition"
-          title="Nutrition plans · الخطط الغذائية"
-          subtitle="Create and assign a coach-defined daily meal structure to a rostered athlete."
+          eyebrow={t("Coach · Nutrition")}
+          title={t("Nutrition plans")}
+          subtitle={t("Create and assign a coach-defined daily meal structure to a rostered athlete.")}
         />
       </HeroBanner>
 
       <Card>
-        <SectionTitle>New nutrition plan · خطة غذائية جديدة</SectionTitle>
+        <SectionTitle>{t("New nutrition plan")}</SectionTitle>
         <form
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(event) => {
@@ -150,9 +150,9 @@ export function CoachNutrition() {
           }}
         >
           <label className="block">
-            <span className="ada-label">Athlete</span>
+            <span className="ada-label">{t("Athlete")}</span>
             <select className="ada-input" value={athleteId} onChange={(e) => setAthleteId(e.target.value)} required>
-              <option value="" disabled>Select athlete</option>
+              <option value="" disabled>{t("Select athlete")}</option>
               {roster.data?.map((row) => (
                 <option key={row.athlete_id} value={row.athlete_id}>
                   {row.athlete?.display_name ?? row.athlete_id}
@@ -161,55 +161,55 @@ export function CoachNutrition() {
             </select>
           </label>
           <label className="block">
-            <span className="ada-label">Plan name</span>
+            <span className="ada-label">{t("Plan name")}</span>
             <input className="ada-input" value={name} onChange={(e) => setName(e.target.value)} required />
           </label>
           <label className="block">
-            <span className="ada-label">Goal</span>
+            <span className="ada-label">{t("Goal")}</span>
             <select className="ada-input" value={goal} onChange={(e) => setGoal(e.target.value as typeof goal)}>
               {["bulk", "cut", "recomp", "maintain", "prep"].map((value) => (
-                <option key={value} value={value}>{value}</option>
+                <option key={value} value={value}>{enumLabel(value)}</option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="ada-label">Effective from</span>
+            <span className="ada-label">{t("Effective from")}</span>
             <input type="date" className="ada-input" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} required />
           </label>
           <div className="grid grid-cols-4 gap-2">
             <label className="block">
-              <span className="ada-label">Calories</span>
+              <span className="ada-label">{t("Calories")}</span>
               <input type="number" className="ada-input" value={calories} onChange={(e) => setCalories(e.target.value)} />
             </label>
             <label className="block">
-              <span className="ada-label">Protein</span>
+              <span className="ada-label">{t("Protein")}</span>
               <input type="number" className="ada-input" value={protein} onChange={(e) => setProtein(e.target.value)} />
             </label>
             <label className="block">
-              <span className="ada-label">Carbs</span>
+              <span className="ada-label">{t("Carbs")}</span>
               <input type="number" className="ada-input" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
             </label>
             <label className="block">
-              <span className="ada-label">Fat</span>
+              <span className="ada-label">{t("Fat")}</span>
               <input type="number" className="ada-input" value={fat} onChange={(e) => setFat(e.target.value)} />
             </label>
           </div>
 
           {meals.map((meal, mealIndex) => (
-            <div key={meal.name} className="ada-inset rounded-2xl p-4 sm:col-span-2">
-              <div className="text-sm font-semibold text-ada-text">{meal.name}</div>
+            <div key={mealIndex} className="ada-inset rounded-2xl p-4 sm:col-span-2">
+              <div className="text-sm font-semibold text-ada-text" dir="auto">{meal.name}</div>
               <ul className="mt-2 space-y-2">
                 {meal.items.map((item, itemIndex) => {
                   const food = NUTRITION_FOODS.find((f) => f.id === item.foodId);
                   return (
                     <li key={`${item.foodId}-${itemIndex}`} className="flex items-center justify-between gap-2 text-sm">
-                      <span>{food?.name} · {item.quantity} {item.unit}</span>
+                      <span>{food ? foodName(food) : null} · <bdi dir="ltr">{item.quantity}</bdi> {enumLabel(item.unit)}</span>
                       <button
                         type="button"
                         className="text-xs text-ada-red"
                         onClick={() => updateMeal(mealIndex, { ...meal, items: meal.items.filter((_, i) => i !== itemIndex) })}
                       >
-                        Remove
+                        {t("Remove")}
                       </button>
                     </li>
                   );
@@ -223,7 +223,7 @@ export function CoachNutrition() {
                     className="rounded-full bg-ada-teal/10 px-3 py-1 text-xs font-medium text-ada-teal transition-colors hover:bg-ada-teal/20"
                     onClick={() => addItem(mealIndex, { foodId: food.id, quantity: 200, unit: food.defaultUnit })}
                   >
-                    + {food.name}
+                    + {foodName(food)}
                   </button>
                 ))}
               </div>
@@ -232,7 +232,7 @@ export function CoachNutrition() {
 
           <div className="sm:col-span-2">
             <Button type="submit" loading={createAndAssign.isPending} disabled={!athleteId}>
-              Save & assign · حفظ وتعيين
+              {t("Save & assign")}
             </Button>
           </div>
         </form>
@@ -240,8 +240,8 @@ export function CoachNutrition() {
       </Card>
 
       <Card>
-        <SectionTitle>Saved nutrition plans · الخطط الغذائية المحفوظة</SectionTitle>
-        {plans.isLoading ? <LoadingState label="Loading plans…" /> : plans.data?.length ? (
+        <SectionTitle>{t("Saved nutrition plans")}</SectionTitle>
+        {plans.isLoading ? <LoadingState label={t("Loading plans…")} /> : plans.data?.length ? (
           <ul className="space-y-2">
             {plans.data.map((plan) => (
               <li key={plan.id} className="ada-inset flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm">
@@ -249,13 +249,13 @@ export function CoachNutrition() {
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-ada-amber/10 text-ada-amber">
                     <Icon name="nutrition" size={15} />
                   </span>
-                  <span className="truncate font-medium text-ada-text">{plan.name}</span>
+                  <span className="truncate font-medium text-ada-text" dir="auto">{plan.name}</span>
                 </span>
-                <span className="shrink-0 capitalize text-ada-muted">{plan.goal} · {plan.status}</span>
+                <span className="shrink-0 text-ada-muted">{enumLabel(plan.goal)} · {enumLabel(plan.status)}</span>
               </li>
             ))}
           </ul>
-        ) : <EmptyState title="No nutrition plans yet · لا توجد خطط غذائية بعد" icon={<Icon name="nutrition" size={20} />} />}
+        ) : <EmptyState title={t("No nutrition plans yet")} icon={<Icon name="nutrition" size={20} />} />}
       </Card>
     </div>
   );
