@@ -24,21 +24,22 @@ import featureScoutNotebook from '../assets/cinema/feature-scout-notebook.jpg';
 import featureCoachMentoring from '../assets/cinema/feature-coach-mentoring.jpg';
 
 // ─── Product Data ───
+import { t } from '@/i18n'
 const mainProducts = [
   {
     id: 'sport-identity',
     image: sportIdBoots,
     imagePosition: '20% 78%',
     icon: Badge,
-    title: 'الهوية الرياضية',
-    desc: 'بطاقة رقمية لكل لاعب بأسلوب بطاقات اللاعبين، مع تقييم مدربه وتحليل أدائه',
+    title: t('الهوية الرياضية'),
+    desc: t('بطاقة رقمية لكل لاعب بأسلوب بطاقات اللاعبين، مع تقييم مدربه وتحليل أدائه'),
     path: '/sport-id',
     color: 'from-teal-prime to-teal-glow',
     accent: 'teal-prime',
     addons: [
-      { title: 'تقييم المدرب', icon: Star, desc: 'أربعة محاور' },
-      { title: 'ترتيب المواهب', icon: Award, desc: 'حسب المركز' },
-      { title: 'بطاقة قابلة للمشاركة', icon: Share2, desc: 'رابط واحد' },
+      { title: t('تقييم المدرب'), icon: Star, desc: t('أربعة محاور') },
+      { title: t('ترتيب المواهب'), icon: Award, desc: t('حسب المركز') },
+      { title: t('بطاقة قابلة للمشاركة'), icon: Share2, desc: t('رابط واحد') },
     ]
   },
   {
@@ -46,15 +47,15 @@ const mainProducts = [
     image: scoutStands,
     imagePosition: '20% 40%',
     icon: UserSearch,
-    title: 'لوحة الكشافين',
-    desc: 'اكتشاف ومقارنة المواهب مع تقارير احترافية وتتبع الأداء',
+    title: t('لوحة الكشافين'),
+    desc: t('اكتشاف ومقارنة المواهب مع تقارير احترافية وتتبع الأداء'),
     path: '/scout',
     color: 'from-scout-blue to-scout-light',
     accent: 'scout-blue',
     addons: [
-      { title: 'تصفية متقدمة', icon: Filter, desc: 'الاسم والعمر والمركز' },
-      { title: 'مقارنة لاعبين', icon: BarChart3, desc: 'جنباً إلى جنب' },
-      { title: 'مشاركة ملف اللاعب', icon: Share2, desc: 'رابط مباشر' },
+      { title: t('تصفية متقدمة'), icon: Filter, desc: t('الاسم والعمر والمركز') },
+      { title: t('مقارنة لاعبين'), icon: BarChart3, desc: t('جنباً إلى جنب') },
+      { title: t('مشاركة ملف اللاعب'), icon: Share2, desc: t('رابط مباشر') },
     ]
   },
   {
@@ -62,15 +63,15 @@ const mainProducts = [
     image: coachTouchline,
     imagePosition: '30% 50%',
     icon: Dumbbell,
-    title: 'لوحة المدربين',
-    desc: 'تشكيل الفريق وتقييم اللاعبين، مع تحليل المباريات بالفيديو ورصد اللاعبين تلقائياً',
+    title: t('لوحة المدربين'),
+    desc: t('تشكيل الفريق وتقييم اللاعبين، مع تحليل المباريات بالفيديو ورصد اللاعبين تلقائياً'),
     path: '/coach',
     color: 'from-scout-blue to-teal-prime',
     accent: 'teal-prime',
     addons: [
-      { title: 'تشكيل الفريق', icon: LayoutGrid, desc: 'ست خطط وحفظ' },
-      { title: 'تقييم اللاعبين', icon: Star, desc: 'أربعة محاور' },
-      { title: 'تحليل المباراة بالفيديو', icon: Film, desc: 'رصد اللاعبين' },
+      { title: t('تشكيل الفريق'), icon: LayoutGrid, desc: t('ست خطط وحفظ') },
+      { title: t('تقييم اللاعبين'), icon: Star, desc: t('أربعة محاور') },
+      { title: t('تحليل المباراة بالفيديو'), icon: Film, desc: t('رصد اللاعبين') },
     ]
   },
   {
@@ -78,8 +79,8 @@ const mainProducts = [
     image: stadiumBlueHour,
     imagePosition: '50% 50%',
     icon: Users,
-    title: 'لوحة المنشآت',
-    desc: 'إدارة شاملة للاعبين والمؤسسات الرياضية مع تقارير مفصلة',
+    title: t('لوحة المنشآت'),
+    desc: t('إدارة شاملة للاعبين والمؤسسات الرياضية مع تقارير مفصلة'),
     path: '/organizations',
     color: 'from-scout-blue to-teal-prime',
     accent: 'scout-blue',
@@ -88,19 +89,19 @@ const mainProducts = [
 ];
 
 const features = [
-  { title: 'تحليل بالذكاء الاصطناعي', image: featureAiTracking, imagePosition: '50% 50%', desc: 'تحليل مباريات فيديو متقدم عبر الرؤية الحاسوبية ونماذج التعلم العميق', wide: true },
-  { title: 'هوية رقمية موثقة', image: featureDigitalId, imagePosition: '35% 50%', desc: 'بطاقة رقمية لكل لاعب تتضمن جميع البيانات والإحصائيات والإنجازات' },
-  { title: 'إحصائيات متقدمة', image: featureStatsBall, imagePosition: '80% 60%', desc: 'مؤشرات أداء دقيقة ومقارنات تفصيلية بين اللاعبين' },
-  { title: 'عربية بالكامل', image: featureArabicDusk, imagePosition: '30% 55%', desc: 'واجهة عربية من اليمين لليسار، بمصطلحات المدربين والكشافين' },
-  { title: 'اكتشاف المواهب', image: featureScoutNotebook, imagePosition: '60% 50%', desc: 'تصفية ومقارنة اللاعبين حسب المركز والعمر والتقييم في مكان واحد', wide: true },
-  { title: 'تقييم احترافي', image: featureCoachMentoring, imagePosition: '50% 45%', desc: 'تقييم المدرب على أربعة محاور: فني، تكتيكي، بدني، وذهني' },
+  { title: t('تحليل بالذكاء الاصطناعي'), image: featureAiTracking, imagePosition: '50% 50%', desc: t('تحليل مباريات فيديو متقدم عبر الرؤية الحاسوبية ونماذج التعلم العميق'), wide: true },
+  { title: t('هوية رقمية موثقة'), image: featureDigitalId, imagePosition: '35% 50%', desc: t('بطاقة رقمية لكل لاعب تتضمن جميع البيانات والإحصائيات والإنجازات') },
+  { title: t('إحصائيات متقدمة'), image: featureStatsBall, imagePosition: '80% 60%', desc: t('مؤشرات أداء دقيقة ومقارنات تفصيلية بين اللاعبين') },
+  { title: t('عربية بالكامل'), image: featureArabicDusk, imagePosition: '30% 55%', desc: t('واجهة عربية من اليمين لليسار، بمصطلحات المدربين والكشافين') },
+  { title: t('اكتشاف المواهب'), image: featureScoutNotebook, imagePosition: '60% 50%', desc: t('تصفية ومقارنة اللاعبين حسب المركز والعمر والتقييم في مكان واحد'), wide: true },
+  { title: t('تقييم احترافي'), image: featureCoachMentoring, imagePosition: '50% 45%', desc: t('تقييم المدرب على أربعة محاور: فني، تكتيكي، بدني، وذهني') },
 ];
 
 const stats = [
-  { value: 'اكتشف المواهب', label: 'بالذكاء الاصطناعي', suffix: '' },
-  { value: 'تحليل فيديو', label: 'تلقائي بالذكاء الاصطناعي', suffix: '' },
-  { value: 'هوية رقمية', label: 'لكل لاعب رياضي', suffix: '' },
-  { value: 'منصة سعودية', label: 'متكاملة وموثوقة', suffix: '' },
+  { value: t('اكتشف المواهب'), label: t('بالذكاء الاصطناعي'), suffix: '' },
+  { value: t('تحليل فيديو'), label: t('تلقائي بالذكاء الاصطناعي'), suffix: '' },
+  { value: t('هوية رقمية'), label: t('لكل لاعب رياضي'), suffix: '' },
+  { value: t('منصة سعودية'), label: t('متكاملة وموثوقة'), suffix: '' },
 ];
 
 // The telestrator sequence sits below the fold: load it as its own chunk so it never delays the hero.
@@ -116,7 +117,7 @@ function HeroSection() {
   const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
 
   return (
-    <section ref={ref} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#000A0F]" aria-label="الواجهة الرئيسية">
+    <section ref={ref} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#000A0F]" aria-label={t('الواجهة الرئيسية')}>
       {/* photograph — slow scale + scroll parallax */}
       <motion.div style={reduced ? undefined : { y: imgY }} className="absolute inset-x-0 top-[9svh] -bottom-[4%]">
         <motion.img
@@ -155,12 +156,12 @@ function HeroSection() {
             className="mb-5 flex items-center gap-3 text-sm font-semibold text-teal-prime"
           >
             <span className="h-px w-10 bg-teal-prime" />
-            <span className="arabic-text">الجيل القادم من تحليل المواهب الرياضية</span>
+            <span className="arabic-text">{t('الجيل القادم من تحليل المواهب الرياضية')}</span>
           </motion.div>
 
           <h1 className="text-[2.6rem] font-black leading-[1.22] tracking-tightest [text-shadow:0_2px_28px_rgba(0,10,15,0.65)] sm:text-6xl md:text-7xl lg:text-[5.75rem]">
-            <SplitReveal text="نبني المواهب" immediate delay={0.7} className="block text-ice-white arabic-text" />
-            <SplitReveal text="بالذكاء الاصطناعي" immediate delay={1.05} className="block text-teal-prime arabic-text" />
+            <SplitReveal text={t('نبني المواهب')} immediate delay={0.7} className="block text-ice-white arabic-text" />
+            <SplitReveal text={t('بالذكاء الاصطناعي')} immediate delay={1.05} className="block text-teal-prime arabic-text" />
           </h1>
 
           <motion.p
@@ -169,8 +170,7 @@ function HeroSection() {
             transition={{ duration: 0.9, ease: EASE, delay: 1.6 }}
             className="mt-6 max-w-xl text-base leading-relaxed text-ice-white/90 [text-shadow:0_1px_16px_rgba(0,10,15,0.8)] md:text-lg arabic-text"
           >
-            منصة Ada2AI هي المنصة السعودية الرائعة في اكتشاف وتحليل المواهب الرياضية.
-            نقدم حلولاً ذكية للكشافين والمدربين والأندية لاكتشاف النجوم قبل الجميع.
+            {t('منصة Ada2AI هي المنصة السعودية الرائعة في اكتشاف وتحليل المواهب الرياضية. نقدم حلولاً ذكية للكشافين والمدربين والأندية لاكتشاف النجوم قبل الجميع.')}
           </motion.p>
 
           <motion.div
@@ -180,14 +180,14 @@ function HeroSection() {
             className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center"
           >
             <Link to="/sport-id" className="btn-primary rounded-xl px-10 py-4 text-lg btn-magnetic">
-              <span className="arabic-text">استكشف المنصة</span>
+              <span className="arabic-text">{t('استكشف المنصة')}</span>
               <ArrowLeft className="h-5 w-5" />
             </Link>
             <Link to="/video-analysis" className="btn-ghost group rounded-xl px-10 py-4 text-lg">
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-prime/15 transition-colors group-hover:bg-teal-prime/25">
                 <Play className="ml-0.5 h-5 w-5 text-teal-prime" />
               </div>
-              <span className="arabic-text">شاهد كيف تعمل</span>
+              <span className="arabic-text">{t('شاهد كيف تعمل')}</span>
             </Link>
           </motion.div>
         </div>
@@ -231,13 +231,13 @@ function ProductsSection() {
       <GhostNumber n="01" className="-top-6 start-[-3%]" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-14 max-w-3xl md:mb-24">
-          <span className="text-label-caps mb-4 inline-block">منتجاتنا الرئيسية</span>
+          <span className="text-label-caps mb-4 inline-block">{t('منتجاتنا الرئيسية')}</span>
           <h2 className="text-4xl font-black leading-[1.25] tracking-tightest md:text-6xl lg:text-7xl">
-            <SplitReveal text="حلول متكاملة" className="block text-teal-prime arabic-text" />
-            <SplitReveal text="للعالم الرياضي" delay={0.2} className="block text-ice-white arabic-text" />
+            <SplitReveal text={t('حلول متكاملة')} className="block text-teal-prime arabic-text" />
+            <SplitReveal text={t('للعالم الرياضي')} delay={0.2} className="block text-ice-white arabic-text" />
           </h2>
           <p className="mt-5 max-w-2xl text-lg text-ice-muted arabic-text">
-            أربع منتجات رئيسية مصممة خصيصاً لتلبية احتياجات جميع الأطراف في النظام الرياضي
+            {t('أربع منتجات رئيسية مصممة خصيصاً لتلبية احتياجات جميع الأطراف في النظام الرياضي')}
           </p>
         </div>
 
@@ -346,13 +346,13 @@ function FeaturesSection() {
         <div className="absolute inset-x-0 top-0 h-[7svh] bg-[#000A0F]" aria-hidden="true" />
         <GhostNumber n="03" className="top-[8svh] end-[-2%]" />
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-[9svh] sm:px-6 lg:px-8">
-          <span className="text-label-caps mb-4 inline-block">لماذا Ada2AI؟</span>
+          <span className="text-label-caps mb-4 inline-block">{t('لماذا Ada2AI؟')}</span>
           <h2 className="max-w-3xl text-4xl font-black leading-[1.25] tracking-tightest [text-shadow:0_2px_26px_rgba(0,10,15,0.7)] md:text-6xl lg:text-7xl">
-            <SplitReveal text="تقنية متقدمة" className="block text-teal-prime arabic-text" />
-            <SplitReveal text="لعالم رياضي أفضل" delay={0.2} className="block text-ice-white arabic-text" />
+            <SplitReveal text={t('تقنية متقدمة')} className="block text-teal-prime arabic-text" />
+            <SplitReveal text={t('لعالم رياضي أفضل')} delay={0.2} className="block text-ice-white arabic-text" />
           </h2>
           <p className="mt-4 max-w-xl text-base text-ice-white/70 md:text-lg arabic-text">
-            نستخدم أحدث تقنيات الذكاء الاصطناعي لتحليل الأداء الرياضي بدقة غير مسبوقة
+            {t('نستخدم أحدث تقنيات الذكاء الاصطناعي لتحليل الأداء الرياضي بدقة غير مسبوقة')}
           </p>
         </div>
       </div>
@@ -395,7 +395,7 @@ function CTASection() {
   const inView = useInView(ref, { once: false, margin: '-10% 0px -10% 0px' });
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-[#000A0F] py-36 md:py-56" aria-label="ابدأ الآن">
+    <section ref={ref} className="relative overflow-hidden bg-[#000A0F] py-36 md:py-56" aria-label={t('ابدأ الآن')}>
       <ImageReveal src={aerialPitch} className="absolute inset-0" imgClassName="grayscale opacity-80" parallax={6} />
       <div className="absolute inset-0 bg-gradient-to-b from-[#000A0F]/90 via-[#000A0F]/30 to-[#000A0F]/85" />
       {/* teal lighting accent */}
@@ -409,10 +409,10 @@ function CTASection() {
       <div className="grain-overlay" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <span className="text-label-caps mb-6 inline-block">ابدأ الآن</span>
+        <span className="text-label-caps mb-6 inline-block">{t('ابدأ الآن')}</span>
         <h2 className="max-w-4xl text-5xl font-black leading-[1.22] tracking-tightest md:text-7xl lg:text-8xl">
-          <SplitReveal text="اكتشف النجوم" className="block text-ice-white arabic-text" />
-          <SplitReveal text="قبل الجميع" delay={0.22} className="block text-teal-prime arabic-text" />
+          <SplitReveal text={t('اكتشف النجوم')} className="block text-ice-white arabic-text" />
+          <SplitReveal text={t('قبل الجميع')} delay={0.22} className="block text-teal-prime arabic-text" />
         </h2>
         <motion.p
           initial={reduced ? false : { opacity: 0, y: 18 }}
@@ -421,7 +421,7 @@ function CTASection() {
           transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}
           className="mt-8 max-w-xl text-lg leading-relaxed text-ice-white/75 arabic-text"
         >
-          انضم إلى المنصة الرائدة في اكتشاف المواهب الرياضية وتطوير الأداء بالمملكة العربية السعودية
+          {t('انضم إلى المنصة الرائدة في اكتشاف المواهب الرياضية وتطوير الأداء بالمملكة العربية السعودية')}
         </motion.p>
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 18 }}
@@ -431,10 +431,10 @@ function CTASection() {
           className="mt-10 flex flex-col gap-4 sm:flex-row"
         >
           <Link to="/login" className="btn-primary rounded-xl px-12 py-4 text-lg btn-magnetic">
-            <span className="arabic-text">ابدأ رحلتك المجانية</span>
+            <span className="arabic-text">{t('ابدأ رحلتك المجانية')}</span>
           </Link>
           <Link to="/rankings" className="btn-ghost rounded-xl px-12 py-4 text-lg">
-            <span className="arabic-text">استكشف الترتيب</span>
+            <span className="arabic-text">{t('استكشف الترتيب')}</span>
           </Link>
         </motion.div>
       </div>

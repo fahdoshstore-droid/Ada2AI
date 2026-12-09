@@ -7,6 +7,7 @@
  */
 import { type AnalysisResults } from '../../services/analysis'
 import { StatBar } from './StatBar'
+import { t } from '@/i18n'
 
 interface Props {
   results: AnalysisResults | null | undefined
@@ -19,7 +20,7 @@ function HeatmapGrid({ heatmap }: { heatmap: number[][] }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-ice-muted arabic-text">خريطة حرارية</p>
+      <p className="text-xs text-ice-muted arabic-text">{t('خريطة حرارية')}</p>
       <div
         className="grid gap-1"
         style={{ gridTemplateColumns: `repeat(${heatmap[0]?.length ?? 5}, 1fr)` }}
@@ -44,9 +45,9 @@ function HeatmapGrid({ heatmap }: { heatmap: number[][] }) {
         })}
       </div>
       <div className="flex items-center justify-between text-[9px] arabic-text" style={{ color: 'rgba(255,255,255,0.35)' }}>
-        <span>دفاعي</span>
-        <span>وسط</span>
-        <span>هجومي</span>
+        <span>{t('دفاعي')}</span>
+        <span>{t('وسط')}</span>
+        <span>{t('هجومي')}</span>
       </div>
     </div>
   )
@@ -56,7 +57,7 @@ export function AnalysisResultsView({ results, playerName }: Props) {
   if (!results) {
     return (
       <div className="text-center py-6">
-        <p className="text-ice-muted text-sm arabic-text">لا توجد نتائج تحليل بعد</p>
+        <p className="text-ice-muted text-sm arabic-text">{t('لا توجد نتائج تحليل بعد')}</p>
       </div>
     )
   }
@@ -86,25 +87,25 @@ export function AnalysisResultsView({ results, playerName }: Props) {
         {results.touches_estimate != null && (
           <div className="bg-white/5 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-ice-white">{results.touches_estimate}</div>
-            <div className="text-xs text-ice-muted arabic-text">لمسات</div>
+            <div className="text-xs text-ice-muted arabic-text">{t('لمسات')}</div>
           </div>
         )}
         {results.speed_estimate_kmh != null && (
           <div className="bg-white/5 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-ice-white">{results.speed_estimate_kmh}</div>
-            <div className="text-xs text-ice-muted arabic-text">كم/س</div>
+            <div className="text-xs text-ice-muted arabic-text">{t('كم/س')}</div>
           </div>
         )}
         {results.total_detections != null && (
           <div className="bg-white/5 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-ice-white">{results.total_detections}</div>
-            <div className="text-xs text-ice-muted arabic-text">اكتشافات</div>
+            <div className="text-xs text-ice-muted arabic-text">{t('اكتشافات')}</div>
           </div>
         )}
         {results.duration_seconds != null && (
           <div className="bg-white/5 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-ice-white">{results.duration_seconds}s</div>
-            <div className="text-xs text-ice-muted arabic-text">مدة الفيديو</div>
+            <div className="text-xs text-ice-muted arabic-text">{t('مدة الفيديو')}</div>
           </div>
         )}
       </div>
@@ -112,17 +113,17 @@ export function AnalysisResultsView({ results, playerName }: Props) {
       {/* Progress bars */}
       <div className="space-y-3">
         {results.activity_score != null && (
-          <StatBar label="نشاط اللاعب" value={results.activity_score} color="#00DCC8" />
+          <StatBar label={t('نشاط اللاعب')} value={results.activity_score} color="#00DCC8" />
         )}
         {results.possession_involvement != null && (
-          <StatBar label="مشاركة في الاستحواذ" value={results.possession_involvement} color="#00D4FF" />
+          <StatBar label={t('مشاركة في الاستحواذ')} value={results.possession_involvement} color="#00D4FF" />
         )}
       </div>
 
       {/* Movement zones */}
       {results.movement_zones && results.movement_zones.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs text-ice-muted arabic-text">مناطق التحرك</p>
+          <p className="text-xs text-ice-muted arabic-text">{t('مناطق التحرك')}</p>
           {results.movement_zones.map(zone => (
             <StatBar
               key={zone.zone}
@@ -142,7 +143,7 @@ export function AnalysisResultsView({ results, playerName }: Props) {
       {/* Notes */}
       {results.notes && (
         <div className="bg-white/5 rounded-lg p-3">
-          <p className="text-xs text-ice-muted arabic-text mb-1">ملاحظات المدرب</p>
+          <p className="text-xs text-ice-muted arabic-text mb-1">{t('ملاحظات المدرب')}</p>
           <p className="text-sm text-ice-white arabic-text">{results.notes}</p>
         </div>
       )}

@@ -23,6 +23,7 @@ import {
   PITCH_LENGTH, PITCH_WIDTH,
   type PositionSample, type Homography,
 } from '../../services/calibration'
+import { t } from '@/i18n'
 
 interface Props {
   history: PositionSample[]
@@ -69,8 +70,7 @@ export default function PositionHeatmap({ history, homography, calibrationValida
     return (
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-xs text-gold arabic-text">
         <AlertTriangle className="me-1 inline h-3.5 w-3.5" />
-        لم يُضبط الملعب لهذه المباراة بعد. المواقع المحفوظة مأخوذة من الصورة لا من الملعب، فرسمها الآن يضلّل.
-        اضبط الملعب في القسم 03 أولاً.
+        {t('لم يُضبط الملعب لهذه المباراة بعد. المواقع المحفوظة مأخوذة من الصورة لا من الملعب، فرسمها الآن يضلّل. اضبط الملعب في القسم 03 أولاً.')}
       </div>
     )
   }
@@ -85,8 +85,8 @@ export default function PositionHeatmap({ history, homography, calibrationValida
       <div role="alert" className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-xs leading-relaxed text-gold arabic-text">
         <AlertTriangle className="me-1 inline h-3.5 w-3.5" />
         {reprojectionErrorMeters == null || !Number.isFinite(reprojectionErrorMeters)
-          ? 'دقة ضبط الملعب غير معروفة، فلا يمكن رسم الخريطة بثقة.'
-          : <>هامش خطأ ضبط الملعب <bdi className="font-display">{reprojectionErrorMeters.toFixed(1)}</bdi> م، أكثر من الحد المسموح للرسم (<bdi className="font-display">{MAX_HEATMAP_ERROR_METERS}</bdi> م)، فستظهر المواقع في غير مكانها.</>}
+          ? t('دقة ضبط الملعب غير معروفة، فلا يمكن رسم الخريطة بثقة.')
+          : <>{t('هامش خطأ ضبط الملعب')}<bdi className="font-display">{reprojectionErrorMeters.toFixed(1)}</bdi>{t('م، أكثر من الحد المسموح للرسم (')}<bdi className="font-display">{MAX_HEATMAP_ERROR_METERS}</bdi>{t('م)، فستظهر المواقع في غير مكانها.')}</>}
         {' '}أعد ضبط الملعب في القسم 03 بسبع نقاط على الأقل موزّعة عليه.
       </div>
     )
@@ -104,7 +104,7 @@ export default function PositionHeatmap({ history, homography, calibrationValida
           <span className="arabic-text">خريطة التمركز — {label}</span>
         </h4>
         {!calibrationValidated && (
-          <span className="rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold arabic-text">دقة الضبط غير كافية</span>
+          <span className="rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold arabic-text">{t('دقة الضبط غير كافية')}</span>
         )}
       </div>
 

@@ -6,6 +6,7 @@
  * underneath. Only values that exist are passed in — nothing is estimated.
  */
 import { useId, type ReactNode } from 'react'
+import { t } from '@/i18n'
 
 export interface RadarAxis { label: string; value: number }
 
@@ -96,18 +97,18 @@ export default function RadarCard({ eyebrow, headline, headlineCaption, color, a
 
       {compare && (
         <p className="mt-1 flex items-center justify-center gap-4 text-[11px] text-ice-muted arabic-text">
-          <span className="flex items-center gap-1.5"><span className="h-0.5 w-4" style={{ background: color }} /> الحالي</span>
+          <span className="flex items-center gap-1.5"><span className="h-0.5 w-4" style={{ background: color }} />{t('الحالي')}</span>
           <span className="flex items-center gap-1.5"><span className="h-0 w-4 border-t border-dashed border-ice-white/60" /> {compare.label}</span>
         </p>
       )}
 
       <div className="mt-4 grid grid-cols-2 border-t border-white/10 pt-4 text-center">
         <div>
-          <p className="text-[10px] font-bold tracking-widest text-ice-muted arabic-text">الأقوى</p>
+          <p className="text-[10px] font-bold tracking-widest text-ice-muted arabic-text">{t('الأقوى')}</p>
           <p className="mt-1 text-base font-black text-ice-white arabic-text">{best.label} <span className="font-display text-teal-prime">{best.value}</span></p>
         </div>
         <div>
-          <p className="text-[10px] font-bold tracking-widest text-ice-muted arabic-text">يحتاج تطوير</p>
+          <p className="text-[10px] font-bold tracking-widest text-ice-muted arabic-text">{t('يحتاج تطوير')}</p>
           <p className="mt-1 text-base font-black text-ice-white arabic-text">{worst.label} <span className="font-display text-gold">{worst.value}</span></p>
         </div>
       </div>

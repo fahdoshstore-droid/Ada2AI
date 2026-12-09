@@ -1,6 +1,7 @@
+import { t } from '@/i18n'
 const SPORT_LABELS: Record<string, string> = {
-  football: 'كرة القدم', soccer: 'كرة القدم', basketball: 'كرة السلة', volleyball: 'كرة الطائرة',
-  swimming: 'سباحة', athletics: 'ألعاب القوى', other: 'أخرى',
+  football: t('كرة القدم'), soccer: t('كرة القدم'), basketball: t('كرة السلة'), volleyball: t('كرة الطائرة'),
+  swimming: t('سباحة'), athletics: t('ألعاب القوى'), other: t('أخرى'),
 }
 
 /** Stored sport values are sometimes English keys; show them in Arabic. */

@@ -11,6 +11,7 @@ import type { Player } from '../../lib/supabase'
 import type { AnalysisResults } from '../../services/analysis'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { StatusKey } from '../../lib/tokens'
+import { t } from '@/i18n'
 
 type Tab = 'players' | 'analyses' | 'stats' | 'workspace' | 'add-player'
 
@@ -46,7 +47,7 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
       await updatePlayerMutation.mutateAsync({ id: player.id, updates })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'فشل الحفظ')
+      setError(err instanceof Error ? err.message : t('فشل الحفظ'))
     }
   }
 
@@ -58,7 +59,7 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
         className="glass-card rounded-2xl p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-ice-white arabic-text">تعديل بيانات اللاعب</h3>
+          <h3 className="text-lg font-bold text-ice-white arabic-text">{t('تعديل بيانات اللاعب')}</h3>
           <button onClick={onClose} className="text-ice-muted hover:text-ice-white"><X className="w-5 h-5" /></button>
         </div>
 
@@ -68,14 +69,14 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
 
         <div className="space-y-4">
           {[
-            { key: 'name', label: 'الاسم' },
-            { key: 'position', label: 'المركز' },
-            { key: 'sport', label: 'الرياضة' },
-            { key: 'age', label: 'العمر' },
-            { key: 'height_cm', label: 'الطول (سم)' },
-            { key: 'weight_kg', label: 'الوزن (كغ)' },
-            { key: 'dominant_foot', label: 'القدم المفضلة' },
-            { key: 'jersey_number', label: 'رقم القميص' },
+            { key: 'name', label: t('الاسم') },
+            { key: 'position', label: t('المركز') },
+            { key: 'sport', label: t('الرياضة') },
+            { key: 'age', label: t('العمر') },
+            { key: 'height_cm', label: t('الطول (سم)') },
+            { key: 'weight_kg', label: t('الوزن (كغ)') },
+            { key: 'dominant_foot', label: t('القدم المفضلة') },
+            { key: 'jersey_number', label: t('رقم القميص') },
           ].map(field => (
             <div key={field.key}>
               <label className="text-xs text-ice-muted arabic-text block mb-1">{field.label}</label>
@@ -88,7 +89,7 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
             </div>
           ))}
           <div>
-            <label className="text-xs text-ice-muted arabic-text block mb-1">الإنجازات</label>
+            <label className="text-xs text-ice-muted arabic-text block mb-1">{t('الإنجازات')}</label>
             <textarea
               value={form.achievements}
               onChange={e => setForm(prev => ({ ...prev, achievements: e.target.value }))}
@@ -104,9 +105,9 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
             disabled={updatePlayerMutation.isPending}
             className="flex-1 px-4 py-2.5 rounded-xl btn-primary text-sm arabic-text disabled:opacity-50 transition-all"
           >
-            {updatePlayerMutation.isPending ? 'جارٍ الحفظ...' : 'حفظ'}
+            {updatePlayerMutation.isPending ? t('جارٍ الحفظ...') : t('حفظ')}
           </button>
-          <button onClick={onClose} className="px-4 py-2.5 rounded-xl bg-white/5 text-ice-muted text-sm arabic-text hover:bg-white/10">إلغاء</button>
+          <button onClick={onClose} className="px-4 py-2.5 rounded-xl bg-white/5 text-ice-muted text-sm arabic-text hover:bg-white/10">{t('إلغاء')}</button>
         </div>
       </motion.div>
     </div>
@@ -134,11 +135,11 @@ export default function AdminDashboard() {
   const createPlayer = useCreatePlayer()
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'players', label: 'اللاعبون', icon: <Users className="w-4 h-4" /> },
-    { id: 'add-player', label: 'إضافة لاعب', icon: <UserPlus className="w-4 h-4" /> },
-    { id: 'analyses', label: 'التحليلات', icon: <Video className="w-4 h-4" /> },
-    { id: 'stats', label: 'الإحصائيات', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'workspace', label: 'مساحة العمل', icon: <Briefcase className="w-4 h-4" /> },
+    { id: 'players', label: t('اللاعبون'), icon: <Users className="w-4 h-4" /> },
+    { id: 'add-player', label: t('إضافة لاعب'), icon: <UserPlus className="w-4 h-4" /> },
+    { id: 'analyses', label: t('التحليلات'), icon: <Video className="w-4 h-4" /> },
+    { id: 'stats', label: t('الإحصائيات'), icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'workspace', label: t('مساحة العمل'), icon: <Briefcase className="w-4 h-4" /> },
   ]
 
   const displayedPlayers = searchQuery.length > 1 ? searchResults : players
@@ -149,11 +150,11 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="tracking-tightest text-3xl font-black text-gradient-teal arabic-text">لوحة إدارة نادي الروضة</h1>
-            <p className="text-ice-muted text-sm arabic-text mt-1">إدارة اللاعبين والتحليلات والإحصائيات</p>
+            <h1 className="tracking-tightest text-3xl font-black text-gradient-teal arabic-text">{t('لوحة إدارة نادي الروضة')}</h1>
+            <p className="text-ice-muted text-sm arabic-text mt-1">{t('إدارة اللاعبين والتحليلات والإحصائيات')}</p>
           </div>
           <button onClick={() => navigate('/coach')} className="px-4 py-2 rounded-xl bg-white/5 text-ice-muted text-sm arabic-text hover:bg-white/10 transition-colors">
-            العودة للوحة المدرب
+            {t('العودة للوحة المدرب')}
           </button>
         </div>
       </div>
@@ -197,7 +198,7 @@ export default function AdminDashboard() {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="ابحث عن لاعب..."
+                placeholder={t('ابحث عن لاعب...')}
                 className="w-full bg-white/5 border border-white/10 rounded-xl pr-11 pl-4 py-3 text-ice-white text-sm arabic-text focus:outline-none focus:border-teal-prime"
               />
             </div>
@@ -214,7 +215,7 @@ export default function AdminDashboard() {
             ) : displayedPlayers.length === 0 ? (
               <div className="text-center py-20">
                 <Users className="w-16 h-16 text-ice-muted mx-auto mb-4" />
-                <p className="text-ice-muted arabic-text">{searchQuery ? 'لا توجد نتائج بحث' : 'لا يوجد لاعبون مسجلون'}</p>
+                <p className="text-ice-muted arabic-text">{searchQuery ? t('لا توجد نتائج بحث') : t('لا يوجد لاعبون مسجلون')}</p>
               </div>
             ) : (
               <div className="glass-card rounded-2xl overflow-hidden">
@@ -222,11 +223,11 @@ export default function AdminDashboard() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-white/10">
-                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">الاسم</th>
-                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">المركز</th>
-                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">الرياضة</th>
-                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">العمر</th>
-                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">حالة</th>
+                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">{t('الاسم')}</th>
+                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">{t('المركز')}</th>
+                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">{t('الرياضة')}</th>
+                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">{t('العمر')}</th>
+                        <th className="text-right px-4 py-3 text-ice-muted arabic-text font-medium">{t('حالة')}</th>
                         <th className="px-4 py-3"></th>
                       </tr>
                     </thead>
@@ -236,9 +237,9 @@ export default function AdminDashboard() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-prime to-scout-blue flex items-center justify-center text-white font-bold text-xs">
-                                {(player.name || '؟').charAt(0)}
+                                {(player.name || t('؟')).charAt(0)}
                               </div>
-                              <span className="text-ice-white arabic-text">{player.name || 'غير معروف'}</span>
+                              <span className="text-ice-white arabic-text">{player.name || t('غير معروف')}</span>
                             </div>
                           </td>
                           <td className="px-4 py-3 text-ice-muted arabic-text">{player.position || '-'}</td>
@@ -246,7 +247,7 @@ export default function AdminDashboard() {
                           <td className="px-4 py-3 text-ice-white">{player.age ?? '-'}</td>
                           <td className="px-4 py-3">
                             <span className={`text-xs px-2 py-1 rounded-lg arabic-text ${player.is_verified ? 'bg-teal-400/10 text-teal-400' : 'bg-scout-blue/10 text-scout-blue'}`}>
-                              {player.is_verified ? 'مؤكد' : 'معلّق'}
+                              {player.is_verified ? t('مؤكد') : t('معلّق')}
                             </span>
                           </td>
                           <td className="px-4 py-3">
@@ -255,7 +256,7 @@ export default function AdminDashboard() {
                               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-prime/10 text-teal-prime text-xs arabic-text hover:bg-teal-prime/20 transition-colors"
                             >
                               <Edit3 className="w-3 h-3" />
-                              تعديل
+                              {t('تعديل')}
                             </button>
                           </td>
                         </tr>
@@ -278,7 +279,7 @@ export default function AdminDashboard() {
             ) : analyses.length === 0 ? (
               <div className="text-center py-20">
                 <Video className="w-16 h-16 text-ice-muted mx-auto mb-4" />
-                <p className="text-ice-muted arabic-text">لا توجد تحليلات بعد</p>
+                <p className="text-ice-muted arabic-text">{t('لا توجد تحليلات بعد')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -291,7 +292,7 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-3">
                           <StatusBadge status={(analysis.status ?? 'queued') as StatusKey} />
                           <div>
-                            <p className="text-ice-white text-sm arabic-text">{analysis.title || 'تحليل فيديو'}</p>
+                            <p className="text-ice-white text-sm arabic-text">{analysis.title || t('تحليل فيديو')}</p>
                             <p className="text-ice-muted text-xs arabic-text">{analysis.created_at ? new Date(analysis.created_at).toLocaleDateString('ar-SA') : '-'}</p>
                           </div>
                         </div>
@@ -304,7 +305,7 @@ export default function AdminDashboard() {
                               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-scout-blue/10 text-scout-blue text-xs arabic-text hover:bg-scout-blue/20 transition-colors disabled:opacity-50"
                             >
                               <RefreshCw className="w-3 h-3" />
-                              إعادة المحاولة
+                              {t('إعادة المحاولة')}
                             </button>
                           )}
                           {analysis.status === 'completed' && (
@@ -313,7 +314,7 @@ export default function AdminDashboard() {
                               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-prime/10 text-teal-prime text-xs arabic-text hover:bg-teal-prime/20 transition-colors"
                             >
                               <Eye className="w-3 h-3" />
-                              عرض النتائج
+                              {t('عرض النتائج')}
                             </button>
                           )}
                         </div>
@@ -324,15 +325,15 @@ export default function AdminDashboard() {
                         <div className="mt-3 pt-3 border-t border-white/5 grid grid-cols-3 gap-3">
                           <div className="text-center">
                             <div className="text-lg font-bold text-ice-white">{results.activity_score}</div>
-                            <div className="text-xs text-ice-muted arabic-text">نشاط</div>
+                            <div className="text-xs text-ice-muted arabic-text">{t('نشاط')}</div>
                           </div>
                           <div className="text-center">
                             <div className="text-lg font-bold text-ice-white">{results.touches_estimate ?? '-'}</div>
-                            <div className="text-xs text-ice-muted arabic-text">لمسات</div>
+                            <div className="text-xs text-ice-muted arabic-text">{t('لمسات')}</div>
                           </div>
                           <div className="text-center">
                             <div className="text-lg font-bold text-ice-white">{results.speed_estimate_kmh ?? '-'}</div>
-                            <div className="text-xs text-ice-muted arabic-text">كم/س</div>
+                            <div className="text-xs text-ice-muted arabic-text">{t('كم/س')}</div>
                           </div>
                         </div>
                       )}
@@ -356,16 +357,16 @@ export default function AdminDashboard() {
           <div className="max-w-lg mx-auto" dir="rtl">
             <div className="glass-card rounded-2xl p-6">
               <h2 className="text-lg font-black text-ice-white arabic-text mb-6">
-                إضافة لاعب جديد — نادي الروضة
+                {t('إضافة لاعب جديد — نادي الروضة')}
               </h2>
 
               <div className="flex flex-col gap-4">
                 {[
-                  { key: 'firstName', label: 'الاسم الأول*', type: 'text', placeholder: 'اسم اللاعب' },
-                  { key: 'email', label: 'البريد الإلكتروني*', type: 'email', placeholder: 'player@email.com' },
-                  { key: 'position', label: 'المركز', type: 'text', placeholder: 'مهاجم، مدافع...' },
-                  { key: 'age', label: 'العمر', type: 'number', placeholder: '16' },
-                  { key: 'jerseyNumber', label: 'رقم القميص', type: 'number', placeholder: '10' },
+                  { key: 'firstName', label: t('الاسم الأول*'), type: 'text', placeholder: t('اسم اللاعب') },
+                  { key: 'email', label: t('البريد الإلكتروني*'), type: 'email', placeholder: 'player@email.com' },
+                  { key: 'position', label: t('المركز'), type: 'text', placeholder: t('مهاجم، مدافع...') },
+                  { key: 'age', label: t('العمر'), type: 'number', placeholder: '16' },
+                  { key: 'jerseyNumber', label: t('رقم القميص'), type: 'number', placeholder: '10' },
                 ].map(field => (
                   <div key={field.key}>
                     <label className="text-sm text-ice-muted arabic-text mb-1 block">
@@ -385,7 +386,7 @@ export default function AdminDashboard() {
 
                 <div>
                   <label className="text-sm text-ice-muted arabic-text mb-1 block">
-                    القدم المفضلة
+                    {t('القدم المفضلة')}
                   </label>
                   <select
                     value={newPlayer.dominantFoot}
@@ -394,9 +395,9 @@ export default function AdminDashboard() {
                     }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none"
                   >
-                    <option value="right">اليمنى</option>
-                    <option value="left">اليسرى</option>
-                    <option value="both">كلتاهما</option>
+                    <option value="right">{t('اليمنى')}</option>
+                    <option value="left">{t('اليسرى')}</option>
+                    <option value="both">{t('كلتاهما')}</option>
                   </select>
                 </div>
 
@@ -411,34 +412,34 @@ export default function AdminDashboard() {
                         age: '', dominantFoot: 'right', jerseyNumber: '',
                       })
                     } catch (err) {
-                      alert(err instanceof Error ? err.message : 'فشل إنشاء الحساب')
+                      alert(err instanceof Error ? err.message : t('فشل إنشاء الحساب'))
                     }
                   }}
                   disabled={createPlayer.isPending || !newPlayer.firstName || !newPlayer.email}
                   className="w-full py-3 rounded-xl btn-primary arabic-text disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-xl hover:shadow-teal-prime/25 transition-all"
                 >
-                  {createPlayer.isPending ? 'جارٍ الإنشاء...' : 'إنشاء حساب اللاعب'}
+                  {createPlayer.isPending ? t('جارٍ الإنشاء...') : t('إنشاء حساب اللاعب')}
                 </button>
               </div>
 
               {createPlayer.isError && (
                 <div className="mt-4 p-3 rounded-lg bg-red-400/10 text-red-400 text-sm arabic-text">
-                  {createPlayer.error instanceof Error ? createPlayer.error.message : 'فشل إنشاء الحساب'}
+                  {createPlayer.error instanceof Error ? createPlayer.error.message : t('فشل إنشاء الحساب')}
                 </div>
               )}
 
               {createdPlayer && (
                 <div className="mt-6 p-4 rounded-xl border border-teal-prime/30 bg-teal-prime/5">
                   <p className="text-green-400 font-bold arabic-text mb-3">
-                    ✅ تم إنشاء الحساب بنجاح
+                    {t('✅ تم إنشاء الحساب بنجاح')}
                   </p>
                   <div className="flex flex-col gap-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-ice-muted arabic-text">البريد:</span>
+                      <span className="text-ice-muted arabic-text">{t('البريد:')}</span>
                       <span className="text-ice-white font-mono">{createdPlayer.email}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ice-muted arabic-text">كلمة المرور المؤقتة:</span>
+                      <span className="text-ice-muted arabic-text">{t('كلمة المرور المؤقتة:')}</span>
                       <span className="text-teal-prime font-mono font-bold">
                         {createdPlayer.tempPassword}
                       </span>
@@ -454,10 +455,10 @@ export default function AdminDashboard() {
                     }}
                     className="mt-3 w-full py-2 rounded-lg border border-teal-prime/30 text-teal-prime text-sm arabic-text hover:bg-teal-prime/10 transition-colors flex items-center justify-center gap-2"
                   >
-                    {copied ? <><Check className="w-4 h-4" /> تم النسخ</> : <><Copy className="w-4 h-4" /> نسخ البيانات</>}
+                    {copied ? <><Check className="w-4 h-4" />{t('تم النسخ')}</> : <><Copy className="w-4 h-4" />{t('نسخ البيانات')}</>}
                   </button>
                   <p className="text-ice-muted text-xs arabic-text mt-2 text-center">
-                    أرسل هذه البيانات للاعب — سيغير كلمة المرور عند أول دخول
+                    {t('أرسل هذه البيانات للاعب — سيغير كلمة المرور عند أول دخول')}
                   </p>
                 </div>
               )}
@@ -469,11 +470,11 @@ export default function AdminDashboard() {
         {activeTab === 'stats' && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {[
-              { label: 'اللاعبون المسجلون', value: stats.playersCount, icon: <Users className="w-5 h-5" />, color: 'text-teal-prime' },
-              { label: 'فيديوهات مرفوعة', value: stats.videosCount, icon: <Video className="w-5 h-5" />, color: 'text-blue-400' },
-              { label: 'تحليلات مكتملة', value: stats.completedCount, icon: <CheckCircle2 className="w-5 h-5" />, color: 'text-green-400' },
-              { label: 'تحليلات فاشلة', value: stats.failedCount, icon: <AlertCircle className="w-5 h-5" />, color: 'text-red-400' },
-              { label: 'التقييمات', value: stats.ratingsCount, icon: <BarChart3 className="w-5 h-5" />, color: 'text-teal-prime' },
+              { label: t('اللاعبون المسجلون'), value: stats.playersCount, icon: <Users className="w-5 h-5" />, color: 'text-teal-prime' },
+              { label: t('فيديوهات مرفوعة'), value: stats.videosCount, icon: <Video className="w-5 h-5" />, color: 'text-blue-400' },
+              { label: t('تحليلات مكتملة'), value: stats.completedCount, icon: <CheckCircle2 className="w-5 h-5" />, color: 'text-green-400' },
+              { label: t('تحليلات فاشلة'), value: stats.failedCount, icon: <AlertCircle className="w-5 h-5" />, color: 'text-red-400' },
+              { label: t('التقييمات'), value: stats.ratingsCount, icon: <BarChart3 className="w-5 h-5" />, color: 'text-teal-prime' },
             ].map(stat => (
               <div key={stat.label} className="glass-card rounded-2xl p-5">
                 <div className="flex items-center gap-3 mb-3">
@@ -492,13 +493,13 @@ export default function AdminDashboard() {
         {activeTab === 'workspace' && (
           <div className="text-center py-12">
             <Briefcase className="w-16 h-16 text-teal-prime mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-ice-white arabic-text mb-2">مساحة عمل المدرب</h3>
-            <p className="text-ice-muted arabic-text mb-6">تحليلات الفيديو والتشكيلات التكتيكية</p>
+            <h3 className="text-xl font-bold text-ice-white arabic-text mb-2">{t('مساحة عمل المدرب')}</h3>
+            <p className="text-ice-muted arabic-text mb-6">{t('تحليلات الفيديو والتشكيلات التكتيكية')}</p>
             <button
               onClick={() => navigate('/coach/workspace')}
               className="px-8 py-3 rounded-xl btn-primary text-sm arabic-text hover:shadow-xl hover:shadow-teal-prime/25 transition-all"
             >
-              فتح مساحة العمل
+              {t('فتح مساحة العمل')}
             </button>
           </div>
         )}

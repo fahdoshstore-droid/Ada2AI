@@ -11,6 +11,7 @@ import { Loader2, Play, Pause, Activity, AlertTriangle } from "lucide-react";
 import ReportMotion from './ReportMotion';
 import type { MotionReport } from './motionModel';
 import { yoloEndpoint, yoloFetch } from "@/lib/yoloApi";
+import { t } from '@/i18n'
 
 interface ReplayObservation {
   timestamp_sec: number;
@@ -151,7 +152,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
       if (!response.ok || !Array.isArray(payload.observations)) {
         throw new Error(payload?.error || `Replay fetch failed (${response.status})`);
       }
-      if (payload.match_id !== match.id || (savedReport?.run_id && payload.run_id !== savedReport.run_id)) throw new Error("البيانات المحفوظة لا تخص هذه المباراة");
+      if (payload.match_id !== match.id || (savedReport?.run_id && payload.run_id !== savedReport.run_id)) throw new Error(t('البيانات المحفوظة لا تخص هذه المباراة'));
       const timestamps = payload.observations?.map((o: ReplayObservation) => Number(o.timestamp_sec)) || [];
       const maxTime = timestamps.length ? Math.max(...timestamps) : 0;
       const minTime = timestamps.length ? Math.min(...timestamps) : 0;
@@ -331,8 +332,8 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
                 : "ready";
 
   if (savedReport) {
-    if (replayLoading || selectedMatch?.id !== savedReport.match_id) return <p role="status" className="text-ice-muted">جارٍ تحميل حركة اللاعبين…</p>;
-    if (replayError && !['no_replay_data', 'insufficient_observations'].includes(replayError)) return <p role="alert" className="text-red-400">تعذّر تحميل حركة اللاعبين. حاول مرة أخرى.</p>;
+    if (replayLoading || selectedMatch?.id !== savedReport.match_id) return <p role="status" className="text-ice-muted">{t('جارٍ تحميل حركة اللاعبين…')}</p>;
+    if (replayError && !['no_replay_data', 'insufficient_observations'].includes(replayError)) return <p role="alert" className="text-red-400">{t('تعذّر تحميل حركة اللاعبين. حاول مرة أخرى.')}</p>;
     if (!savedReport.run_id || !calibrationValid || usableObservations.length < 2) return <ReportMotion report={savedReport} />;
   }
 
@@ -391,7 +392,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
           <AlertTriangle size={14} className="inline me-2" />{labels.calibrationRequired}
           <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
             {isRTL
-              ? "لا تُعرض مواقع اللاعبين على الملعب قبل ضبطه. بقية التقرير لا تتأثر."
+              ? t('لا تُعرض مواقع اللاعبين على الملعب قبل ضبطه. بقية التقرير لا تتأثر.')
               : "No tactical coordinates are shown without valid calibration. Existing stats and reports are unchanged."}
           </p>
         </div>
@@ -429,14 +430,14 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
                 if (!b || b.x == null || b.y == null) return null;
                 return (
                   <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${(b.x * 100).toFixed(3)}%`, top: `${(b.y * 100).toFixed(3)}%` }}
-                    title="رُصدت الكرة هنا">
+                    title={t('رُصدت الكرة هنا')}>
                     <div className="rounded-full" style={{ width: 14, height: 14, background: "#FFF", border: "1.5px solid #FF6B6B", boxShadow: "0 0 6px rgba(255,107,107,0.8)" }} />
                   </div>
                 );
               })()}
             </div>
             <div className="absolute top-2 start-2 text-xs px-2 py-1 rounded-lg" style={{ background: "rgba(0,0,0,0.65)", color: "#FFB800" }}>
-              مواقع تقريبية على الصورة — بدون سرعات أو مسافات
+              {t('مواقع تقريبية على الصورة — بدون سرعات أو مسافات')}
             </div>
             <div className="absolute bottom-2 start-2 text-xs" style={{ color: "rgba(255,255,255,0.7)", fontFamily: font }}>
               {formatTime(currentTime)}
@@ -448,7 +449,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
               {replayStats.players} لاعباً ظهروا في الفيديو
             </span>
             <span className="px-2 py-1 rounded-lg" style={{ background: "rgba(255,184,0,0.12)", color: "#FFB800" }}>
-              لم يُحدَّد فريق كل لاعب بدقة
+              {t('لم يُحدَّد فريق كل لاعب بدقة')}
             </span>
             <span className="px-2 py-1 rounded-lg" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)" }}>
               {replayStats.ball > 0 ? `ظهرت الكرة في ${replayStats.ball} لقطة فقط، فلا يُتتبَّع مسارها` : "لم تُرصد الكرة في هذا المقطع"}

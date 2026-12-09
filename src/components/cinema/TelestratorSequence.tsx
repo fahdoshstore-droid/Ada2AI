@@ -24,6 +24,7 @@ import { EASE } from './Cinema'
 
 // Palette (ADA2AI only). The reference's yellow / cyan / red roles map to:
 //   followed team + ball + main lines → teal · opponents → scout-blue · space → ice (hatched)
+import { t } from '@/i18n'
 const TEAL = '#00DCC8'
 const BLUE = '#007ABA'
 const NAVY = '#000A0F'
@@ -75,20 +76,20 @@ function endAngle(pts: P[], map: Mapper): { x: number; y: number; a: number } {
 }
 
 const STEPS = [
-  { key: 'scene', ar: 'المشهد', title: 'المشهد أولاً', body: 'تُعرض اللقطة قبل أي تفسير، فنراها كما هي.' },
-  { key: 'freeze', ar: 'تجميد', title: 'تجميد الإطار', body: 'تتوقف الصورة عند لحظة واحدة لنقرأها بتمهّل.' },
-  { key: 'track', ar: 'تتبّع', title: 'رموز التتبّع', body: 'حلقة ورمز تحت كل لاعب: الفريق بالـ teal والخصم بالأزرق.' },
-  { key: 'draw', ar: 'مسارات', title: 'الرسم التكتيكي', body: 'مسار الكرة وحركة اللاعب والمساحة، مرسومة فوق الصورة نفسها.' },
-  { key: 'insight', ar: 'ملاحظات', title: 'الملاحظات', body: 'ملاحظة واحدة لكل لون، بجملة واضحة.' },
-  { key: 'board', ar: 'اللوحة', title: 'اللوحة التكتيكية', body: 'تُسطَّح الصورة إلى لوحة علوية نظيفة تلخّص ما رأيناه.' },
+  { key: 'scene', ar: t('المشهد'), title: t('المشهد أولاً'), body: t('تُعرض اللقطة قبل أي تفسير، فنراها كما هي.') },
+  { key: 'freeze', ar: t('تجميد'), title: t('تجميد الإطار'), body: t('تتوقف الصورة عند لحظة واحدة لنقرأها بتمهّل.') },
+  { key: 'track', ar: t('تتبّع'), title: t('رموز التتبّع'), body: t('حلقة ورمز تحت كل لاعب: الفريق بالـ teal والخصم بالأزرق.') },
+  { key: 'draw', ar: t('مسارات'), title: t('الرسم التكتيكي'), body: t('مسار الكرة وحركة اللاعب والمساحة، مرسومة فوق الصورة نفسها.') },
+  { key: 'insight', ar: t('ملاحظات'), title: t('الملاحظات'), body: t('ملاحظة واحدة لكل لون، بجملة واضحة.') },
+  { key: 'board', ar: t('اللوحة'), title: t('اللوحة التكتيكية'), body: t('تُسطَّح الصورة إلى لوحة علوية نظيفة تلخّص ما رأيناه.') },
 ] as const
 const DURATIONS = [2600, 1900, 2600, 3600, 3800] // ms for steps 0‥4; step 5 is the resting state
-const MODE = ['REPLAY · إعادة', 'ANALYSIS · تحليل', 'ANALYSIS · تحليل', 'ANALYSIS · تحليل', 'ANALYSIS · تحليل', 'BOARD · لوحة']
+const MODE = ['REPLAY · إعادة', t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('BOARD · لوحة')]
 
 const OBSERVATIONS: { color: string; ar: string; en: string }[] = [
-  { color: TEAL, ar: 'حامل الكرة تحت ضغط لاعبَين', en: 'BALL CARRIER · PRESSURE' },
-  { color: BLUE, ar: 'الخصم يتجمّع حول الكرة', en: 'OPPONENTS · COMPACT' },
-  { color: ICE, ar: 'مساحة مفتوحة في وسط الملعب', en: 'SPACE · CENTRE' },
+  { color: TEAL, ar: t('حامل الكرة تحت ضغط لاعبَين'), en: 'BALL CARRIER · PRESSURE' },
+  { color: BLUE, ar: t('الخصم يتجمّع حول الكرة'), en: 'OPPONENTS · COMPACT' },
+  { color: ICE, ar: t('مساحة مفتوحة في وسط الملعب'), en: 'SPACE · CENTRE' },
 ]
 
 /* ───────────── marker line: dark outline + glowing core + thin highlight, drawn along its length ───────────── */
@@ -167,7 +168,7 @@ function Board({ reduced }: { reduced: boolean }) {
   const hatch = useId().replace(/:/g, '') + 'bh'
   const lineProps = { fill: 'none', stroke: ICE, strokeOpacity: 0.5, strokeWidth: 3 } as const
   return (
-    <div className="absolute inset-0" role="img" aria-label="لوحة تكتيكية علوية توضيحية">
+    <div className="absolute inset-0" role="img" aria-label={t('لوحة تكتيكية علوية توضيحية')}>
       <svg viewBox={`0 0 ${BW} ${BH}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <pattern id={hatch} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -223,7 +224,7 @@ function Board({ reduced }: { reduced: boolean }) {
         )
       })}
       <p className="absolute inset-x-0 bottom-1 text-center text-[8px] text-[#EEEFEE]/75 sm:text-[10px] md:bottom-2 md:text-xs arabic-text">
-        رسم توضيحي — ليس قياساً حقيقياً لمواقع اللاعبين
+        {t('رسم توضيحي — ليس قياساً حقيقياً لمواقع اللاعبين')}
       </p>
     </div>
   )
@@ -286,7 +287,7 @@ export default function TelestratorSequence() {
         <div
           className="relative aspect-video overflow-hidden border border-white/10 bg-[#000A0F]"
           role="img"
-          aria-label="عرض توضيحي لتحليل لقطة مباراة: تجميد الإطار ثم رموز تتبّع ومسارات ومساحة مفتوحة ثم لوحة تكتيكية"
+          aria-label={t('عرض توضيحي لتحليل لقطة مباراة: تجميد الإطار ثم رموز تتبّع ومسارات ومساحة مفتوحة ثم لوحة تكتيكية')}
           style={{ perspective: 1400 }}
         >
           <motion.div className="absolute inset-0" style={{ transformOrigin: '50% 100%' }} initial={false} animate={stageAnim}>
@@ -392,12 +393,12 @@ export default function TelestratorSequence() {
 
           {/* illustrative badge — always visible */}
           <div className="absolute end-2 top-2 z-10 border border-[#00DCC8]/60 bg-[#000A0F]/85 px-2 py-1 text-[9px] font-bold text-[#00DCC8] backdrop-blur-sm md:end-3 md:top-3 md:px-3 md:py-1.5 md:text-[11px] arabic-text">
-            توضيحي — ليس تحليلاً آلياً
+            {t('توضيحي — ليس تحليلاً آلياً')}
           </div>
         </div>
 
         {/* step controls */}
-        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="خطوات العرض التوضيحي">
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t('خطوات العرض التوضيحي')}>
           <ol className="flex flex-1 flex-wrap gap-1.5">
             {STEPS.map((s, i) => {
               const active = i === step
@@ -432,7 +433,7 @@ export default function TelestratorSequence() {
             onClick={() => (isPlaying ? setPlaying(false) : step >= 5 ? replay() : setPlaying(!reduced))}
             className="border border-white/20 px-3 py-1.5 text-xs font-bold text-ice-white transition-colors hover:border-teal-prime hover:text-teal-prime arabic-text md:text-sm"
           >
-            {isPlaying ? '❚❚ إيقاف' : step >= 5 ? '↻ إعادة' : '▶ تشغيل'}
+            {isPlaying ? t('❚❚ إيقاف') : step >= 5 ? t('↻ إعادة') : t('▶ تشغيل')}
           </button>
         </div>
       </div>
@@ -441,8 +442,8 @@ export default function TelestratorSequence() {
       <div className="lg:col-span-4">
         <div className="border border-white/10 bg-white/[0.03] p-6 md:p-8">
           <div className="mb-5 flex items-center justify-between gap-3">
-            <h3 className="text-xl font-bold text-ice-white arabic-text">كيف تُقرأ اللقطة</h3>
-            <span className="border border-teal-prime/50 px-2 py-0.5 text-[10px] font-bold text-teal-prime arabic-text">توضيحي</span>
+            <h3 className="text-xl font-bold text-ice-white arabic-text">{t('كيف تُقرأ اللقطة')}</h3>
+            <span className="border border-teal-prime/50 px-2 py-0.5 text-[10px] font-bold text-teal-prime arabic-text">{t('توضيحي')}</span>
           </div>
 
           <div className="min-h-[5.5rem]" aria-live="polite">
@@ -480,14 +481,14 @@ export default function TelestratorSequence() {
             })}
           </ul>
 
-          <ul className="mt-4 space-y-1.5 text-[11px] text-ice-muted arabic-text" aria-label="دليل الألوان">
-            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 bg-teal-prime" />الفريق والكرة والمسارات الرئيسية</li>
-            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 bg-scout-blue" />الخصم</li>
-            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 border border-dashed border-ice-white" />المساحة المفتوحة</li>
+          <ul className="mt-4 space-y-1.5 text-[11px] text-ice-muted arabic-text" aria-label={t('دليل الألوان')}>
+            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 bg-teal-prime" />{t('الفريق والكرة والمسارات الرئيسية')}</li>
+            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 bg-scout-blue" />{t('الخصم')}</li>
+            <li className="flex items-center gap-2"><i className="h-2 w-2 flex-shrink-0 border border-dashed border-ice-white" />{t('المساحة المفتوحة')}</li>
           </ul>
 
           <p className="mt-5 border-t border-white/10 pt-4 text-[11px] leading-relaxed text-ice-muted/80 arabic-text">
-            الحلقات والرموز والمسارات والملاحظات واللوحة كلها رسم توضيحي فوق لقطة مولّدة، وليست مخرجات رصد آلي ولا بيانات لاعب أو مباراة حقيقية.
+            {t('الحلقات والرموز والمسارات والملاحظات واللوحة كلها رسم توضيحي فوق لقطة مولّدة، وليست مخرجات رصد آلي ولا بيانات لاعب أو مباراة حقيقية.')}
           </p>
         </div>
       </div>

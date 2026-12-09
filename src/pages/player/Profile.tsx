@@ -23,6 +23,7 @@ import { sportLabel } from '../../lib/sportLabel'
 import aerialPitch from '../../assets/cinema/aerial-pitch.jpg'
 
 // ── Skill Bar ──────────────────────────────────────
+import { t } from '@/i18n'
 function SkillBar({ label, value, icon: Icon }: { label: string; value: number; icon: React.ElementType }) {
   const pct = Math.min(Math.max(value, 0), 100)
   const reduced = useReducedMotion()
@@ -51,9 +52,9 @@ function SkillBar({ label, value, icon: Icon }: { label: string; value: number; 
 // ── Foot Label ──────────────────────────────────────
 function footLabel(foot: string | undefined): string {
   switch (foot) {
-    case 'left': return 'يسرى'
-    case 'right': return 'يمنى'
-    case 'both': return 'ثنائي'
+    case 'left': return t('يسرى')
+    case 'right': return t('يمنى')
+    case 'both': return t('ثنائي')
     default: return '—'
   }
 }
@@ -79,30 +80,30 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
   const shade = useTransform(scrollYProgress, [0, 0.7], [0, 0.62])
   const zoom = useTransform(scrollYProgress, [0, 1], [1, 1.08])
   const photo = player.avatar_url || player.photo_url
-  const nameParts = (player.name || 'بدون اسم').trim().split(/\s+/)
+  const nameParts = (player.name || t('بدون اسم')).trim().split(/\s+/)
   const firstName = nameParts[0]
   const restName = nameParts.slice(1).join(' ')
 
   const num = (v: number | null | undefined) => (typeof v === 'number' ? v : null)
   const rawHeadline = [
-    { label: 'أهداف', value: num(player.goals) },
-    { label: 'صناعة أهداف', value: num(player.assists) },
-    { label: 'مباريات', value: num(player.appearances) },
+    { label: t('أهداف'), value: num(player.goals) },
+    { label: t('صناعة أهداف'), value: num(player.assists) },
+    { label: t('مباريات'), value: num(player.appearances) },
   ].filter((h): h is { label: string; value: number } => h.value !== null)
   const facts = [
-    { label: 'العمر', value: player.age ? String(player.age) : null },
-    { label: 'النادي', value: player.club || null },
+    { label: t('العمر'), value: player.age ? String(player.age) : null },
+    { label: t('النادي'), value: player.club || null },
     { label: 'الطول', value: player.height_cm ? `${player.height_cm} سم` : null },
     { label: 'الوزن', value: player.weight_kg ? `${player.weight_kg} كغ` : null },
-    { label: 'القدم', value: player.dominant_foot ? footLabel(player.dominant_foot) : null },
+    { label: t('القدم'), value: player.dominant_foot ? footLabel(player.dominant_foot) : null },
   ].filter((f): f is { label: string; value: string } => !!f.value && f.value !== '—')
   const playStats = [
-    { label: 'السرعة', value: player.speed, icon: Footprints },
-    { label: 'التمرير', value: player.passing, icon: Share2 },
-    { label: 'التسديد', value: player.shooting, icon: Star },
-    { label: 'اللياقة', value: player.fitness, icon: Ruler },
-    { label: 'المراوغة', value: player.dribbling, icon: Footprints },
-    { label: 'الدفاع', value: player.defense, icon: Shield },
+    { label: t('السرعة'), value: player.speed, icon: Footprints },
+    { label: t('التمرير'), value: player.passing, icon: Share2 },
+    { label: t('التسديد'), value: player.shooting, icon: Star },
+    { label: t('اللياقة'), value: player.fitness, icon: Ruler },
+    { label: t('المراوغة'), value: player.dribbling, icon: Footprints },
+    { label: t('الدفاع'), value: player.defense, icon: Shield },
   ].filter((st): st is { label: string; value: number; icon: typeof Footprints } => typeof st.value === 'number' && st.value > 0)
 
   // New records get column defaults (rating 60, zeros everywhere) that were
@@ -110,7 +111,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
   // record that carries real recorded stats; hide all-zero season totals.
   const hasRecordedData = playStats.length > 0 || rawHeadline.some(h => h.value > 0)
   const overall = evaluation?.overall ?? (hasRecordedData && player.rating ? player.rating : null)
-  const overallLabel = evaluation ? 'تقييم المدرب' : 'التقييم العام'
+  const overallLabel = evaluation ? t('تقييم المدرب') : t('التقييم العام')
   const headline = rawHeadline.some(h => h.value > 0) ? rawHeadline : []
 
   return (
@@ -124,7 +125,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
               className="mb-8 flex items-center gap-1.5 text-sm text-ice-muted transition-colors hover:text-ice-white arabic-text"
             >
               <ArrowRight className="h-4 w-4" />
-              رجوع
+              {t('رجوع')}
             </button>
 
             {justCreated && (
@@ -133,11 +134,11 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                   <CheckCircle className="h-5 w-5" /> تم إنشاء هويتك الرياضية
                 </p>
                 <p className="mt-1 text-sm text-ice-muted arabic-text">
-                  هذه بطاقتك كما يراها المدربون والكشافون. أضف فيديو لك لتكتمل، وسيظهر تقييم مدربك هنا حين يقيّمك.
+                  {t('هذه بطاقتك كما يراها المدربون والكشافون. أضف فيديو لك لتكتمل، وسيظهر تقييم مدربك هنا حين يقيّمك.')}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Link to="/player/upload" className="btn-primary rounded-full px-5 py-2.5 text-sm arabic-text">أضف فيديو</Link>
-                  <Link to="/player/dashboard" className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-ice-white transition-colors hover:border-teal-prime/50 arabic-text">لوحتي</Link>
+                  <Link to="/player/upload" className="btn-primary rounded-full px-5 py-2.5 text-sm arabic-text">{t('أضف فيديو')}</Link>
+                  <Link to="/player/dashboard" className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-ice-white transition-colors hover:border-teal-prime/50 arabic-text">{t('لوحتي')}</Link>
                 </div>
               </div>
             )}
@@ -155,14 +156,14 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                 <SplitReveal text={firstName} immediate delay={0.2} className="block text-ice-white arabic-text" />
                 {restName && <SplitReveal text={restName} immediate delay={0.4} className="block text-teal-prime arabic-text" />}
               </h1>
-              {player.is_verified && <CheckCircle className="mt-4 h-8 w-8 flex-shrink-0 text-teal-prime" aria-label="موثّق" />}
+              {player.is_verified && <CheckCircle className="mt-4 h-8 w-8 flex-shrink-0 text-teal-prime" aria-label={t('موثّق')} />}
             </div>
             {player.name_en && <p className="mt-2 text-sm tracking-widest text-ice-muted" dir="ltr">{player.name_en}</p>}
             <div className="mt-6 h-px w-full bg-teal-prime/40" />
 
             {/* Headline numbers: overall + season totals (only what exists) */}
             {overall == null && headline.length === 0 && (
-              <p className="mt-8 text-sm text-ice-muted arabic-text">لم يُقيَّم بعد، ولا توجد مباريات مسجّلة لهذا اللاعب.</p>
+              <p className="mt-8 text-sm text-ice-muted arabic-text">{t('لم يُقيَّم بعد، ولا توجد مباريات مسجّلة لهذا اللاعب.')}</p>
             )}
             {(overall != null || headline.length > 0) && (
               <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-6">
@@ -198,7 +199,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                 onClick={onShare}
                 className="flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-prime to-scout-blue px-6 py-3 text-sm font-bold text-navy-dark transition-all hover:shadow-lg hover:shadow-teal-prime/25 arabic-text"
               >
-                {copied ? <><CheckCircle className="h-4 w-4" /> تم نسخ الرابط</> : <><Share2 className="h-4 w-4" /> مشاركة الملف</>}
+                {copied ? <><CheckCircle className="h-4 w-4" />{t('تم نسخ الرابط')}</> : <><Share2 className="h-4 w-4" />{t('مشاركة الملف')}</>}
               </button>
               <SportIdentityBadge profileId={player.user_id ?? undefined} />
             </div>
@@ -212,21 +213,21 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                 <div className={`grid gap-5 ${evaluation && playStats.length >= 3 ? 'md:grid-cols-2' : 'md:max-w-sm'}`}>
                   {evaluation && (() => {
                     const evalAxes = [
-                      { label: 'فني', value: evaluation.technical },
-                      { label: 'تكتيكي', value: evaluation.tactical },
-                      { label: 'بدني', value: evaluation.physical },
-                      { label: 'ذهني', value: evaluation.mental },
+                      { label: t('فني'), value: evaluation.technical },
+                      { label: t('تكتيكي'), value: evaluation.tactical },
+                      { label: t('بدني'), value: evaluation.physical },
+                      { label: t('ذهني'), value: evaluation.mental },
                     ]
                     const delta = previousEvaluation ? evaluation.overall - previousEvaluation.overall : null
                     return (
                       <RadarCard
-                        eyebrow="تقييم المدرب"
+                        eyebrow={t('تقييم المدرب')}
                         headline={String(evaluation.overall)}
-                        headlineCaption={delta == null ? 'من 100' : delta === 0 ? 'دون تغيير عن التقييم السابق' : <><bdi dir="ltr">{`${delta > 0 ? '+' : ''}${delta}`}</bdi> عن التقييم السابق</>}
+                        headlineCaption={delta == null ? t('من 100') : delta === 0 ? t('دون تغيير عن التقييم السابق') : <><bdi dir="ltr">{`${delta > 0 ? '+' : ''}${delta}`}</bdi> عن التقييم السابق</>}
                         color="#00DCC8"
                         axes={evalAxes}
                         compare={previousEvaluation ? {
-                          label: 'التقييم السابق',
+                          label: t('التقييم السابق'),
                           values: [previousEvaluation.technical, previousEvaluation.tactical, previousEvaluation.physical, previousEvaluation.mental],
                         } : undefined}
                         footnote={evaluation.evaluation_date ? `آخر تقييم ${new Date(evaluation.evaluation_date).toLocaleDateString('ar-SA')}` : undefined}
@@ -235,16 +236,16 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                   })()}
                   {playStats.length >= 3 && (
                     <RadarCard
-                      eyebrow="إحصائيات اللعب"
+                      eyebrow={t('إحصائيات اللعب')}
                       headline={String(Math.round(playStats.reduce((t, st) => t + st.value, 0) / playStats.length))}
-                      headlineCaption="المتوسط"
+                      headlineCaption={t('المتوسط')}
                       color="#F59E0B"
                       axes={playStats.map(st => ({ label: st.label, value: st.value }))}
                     />
                   )}
                   {playStats.length > 0 && playStats.length < 3 && (
                     <div className="space-y-4">
-                      <p className="text-[11px] text-ice-muted arabic-text">إحصائيات اللاعب المسجّلة</p>
+                      <p className="text-[11px] text-ice-muted arabic-text">{t('إحصائيات اللاعب المسجّلة')}</p>
                       {playStats.map(st => <SkillBar key={st.label} label={st.label} value={st.value} icon={st.icon} />)}
                     </div>
                   )}
@@ -261,10 +262,10 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
               <SideReveal from="start" className="mt-12 border-t border-white/10 pt-8">
                 <h2 className="mb-5 flex items-center gap-2 text-base font-black text-ice-white arabic-text">
                   <Video className="h-4 w-4 text-teal-prime" />
-                  فيديو اللاعب
+                  {t('فيديو اللاعب')}
                 </h2>
                 <video controls className="w-full bg-black/40" src={player.video_url}>
-                  متصفحك لا يدعم تشغيل الفيديو
+                  {t('متصفحك لا يدعم تشغيل الفيديو')}
                 </video>
               </SideReveal>
             )}
@@ -319,7 +320,7 @@ export default function PlayerProfile() {
 
   useEffect(() => {
     if (!id) {
-      setError('معرّف اللاعب غير موجود')
+      setError(t('معرّف اللاعب غير موجود'))
       setLoading(false)
       return
     }
@@ -338,7 +339,7 @@ export default function PlayerProfile() {
         if (cancelled) return
 
         if (playerErr) {
-          setError('تعذّر تحميل الملف')
+          setError(t('تعذّر تحميل الملف'))
           trackEvent('playerProfileError', { step: 'player', reason: playerErr.message })
           return
         }
@@ -368,7 +369,7 @@ export default function PlayerProfile() {
           trackEvent('playerProfileView', { playerId: id as string, hasEval: !!evalData?.length })
         }
       } catch {
-        if (!cancelled) setError('تعذّر تحميل الملف')
+        if (!cancelled) setError(t('تعذّر تحميل الملف'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -398,14 +399,14 @@ export default function PlayerProfile() {
           className="relative glass-card rounded-2xl p-8 max-w-sm w-full text-center"
         >
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-          <p className="text-ice-white font-bold text-lg mb-2 arabic-text">تعذّر تحميل الملف</p>
+          <p className="text-ice-white font-bold text-lg mb-2 arabic-text">{t('تعذّر تحميل الملف')}</p>
           <p className="text-ice-muted text-sm mb-6 arabic-text">{error}</p>
           <button
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 mx-auto px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
           >
             <ArrowRight className="w-4 h-4" />
-            رجوع
+            {t('رجوع')}
           </button>
         </motion.div>
       </div>
@@ -423,16 +424,16 @@ export default function PlayerProfile() {
           className="relative glass-card rounded-2xl p-8 max-w-sm w-full text-center"
         >
           <User className="w-16 h-16 text-ice-muted mx-auto mb-4" />
-          <h1 className="text-xl font-black text-ice-white mb-2 arabic-text">اللاعب غير موجود</h1>
+          <h1 className="text-xl font-black text-ice-white mb-2 arabic-text">{t('اللاعب غير موجود')}</h1>
           <p className="text-ice-muted text-sm mb-6 arabic-text">
-            لم نتمكن من العثور على اللاعب المطلوب.
+            {t('لم نتمكن من العثور على اللاعب المطلوب.')}
           </p>
           <button
             onClick={() => navigate('/scout')}
             className="flex items-center gap-2 mx-auto px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
           >
             <ChevronLeft className="w-4 h-4" />
-            العودة للوحة الكشافة
+            {t('العودة للوحة الكشافة')}
           </button>
         </motion.div>
       </div>

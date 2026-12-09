@@ -6,26 +6,27 @@ import { AdaLogo } from './AdaLogo';
 import SmartLink from './SmartLink';
 import { PHYSIQUE_URL } from '../lib/products';
 import { motion, AnimatePresence } from 'framer-motion';
+import { t } from '@/i18n'
 
 const navLinks = [
-  { name: 'الرئيسية', path: '/' },
+  { name: t('الرئيسية'), path: '/' },
   { 
-    name: 'المنتجات', 
+    name: t('المنتجات'), 
     path: '/sport-id',
     dropdown: [
-      { name: 'الهوية الرياضية', path: '/sport-id', icon: Badge as LucideIcon, desc: 'بطاقة رقمية لكل لاعب' },
-      { name: 'لوحة الكشافين', path: '/scout', icon: UserSearch as LucideIcon, desc: 'اكتشاف المواهب' },
-      { name: 'لوحة المدربين', path: '/coach', icon: Dumbbell as LucideIcon, desc: 'إدارة الفريق' },
-      { name: 'لوحة المنشآت', path: '/organizations', icon: Users as LucideIcon, desc: 'إدارة اللاعبين' },
+      { name: t('الهوية الرياضية'), path: '/sport-id', icon: Badge as LucideIcon, desc: t('بطاقة رقمية لكل لاعب') },
+      { name: t('لوحة الكشافين'), path: '/scout', icon: UserSearch as LucideIcon, desc: t('اكتشاف المواهب') },
+      { name: t('لوحة المدربين'), path: '/coach', icon: Dumbbell as LucideIcon, desc: t('إدارة الفريق') },
+      { name: t('لوحة المنشآت'), path: '/organizations', icon: Users as LucideIcon, desc: t('إدارة اللاعبين') },
     ]
   },
-  { name: 'الترتيب', path: '/rankings' },
-  { name: 'تحليل الفيديو', path: '/video-analysis' },
+  { name: t('الترتيب'), path: '/rankings' },
+  { name: t('تحليل الفيديو'), path: '/video-analysis' },
   {
-    name: 'ألعاب أخرى',
+    name: t('ألعاب أخرى'),
     path: PHYSIQUE_URL,
     dropdown: [
-      { name: 'أدائي فيزيك', path: PHYSIQUE_URL, icon: Activity as LucideIcon, desc: 'كمال الأجسام: التدريب والتغذية والمتابعة' },
+      { name: t('أدائي فيزيك'), path: PHYSIQUE_URL, icon: Activity as LucideIcon, desc: t('كمال الأجسام: التدريب والتغذية والمتابعة') },
     ]
   },
 ];
@@ -89,7 +90,7 @@ export default function Layout() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3 group">
               <AdaLogo size={36} showText={true} />
-              <span className="text-[10px] lg:text-xs text-ice-muted -mt-1 arabic-text hidden sm:block">منصة اكتشاف المواهب</span>
+              <span className="text-[10px] lg:text-xs text-ice-muted -mt-1 arabic-text hidden sm:block">{t('منصة اكتشاف المواهب')}</span>
             </Link>
 
             {/* Desktop Nav */}
@@ -194,7 +195,7 @@ export default function Layout() {
                     className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border border-red-500/20 text-red-400 hover:bg-red-500/8 transition-all duration-300"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span className="arabic-text">خروج</span>
+                    <span className="arabic-text">{t('خروج')}</span>
                   </button>
                 </>
               ) : (
@@ -203,13 +204,13 @@ export default function Layout() {
                     to="/sport-id" 
                     className="btn-ghost-interactive"
                   >
-                    تحليل اللاعب
+                    {t('تحليل اللاعب')}
                   </Link>
                   <Link 
                     to="/login" 
                     className="btn-primary text-sm"
                   >
-                    <span>تسجيل الدخول</span>
+                    <span>{t('تسجيل الدخول')}</span>
                   </Link>
                 </>
               )}
@@ -282,7 +283,7 @@ export default function Layout() {
                         onClick={handleLogout}
                         className="block w-full text-center px-5 py-3 rounded-lg text-sm font-semibold border border-red-500/20 text-red-400 hover:bg-red-500/8 arabic-text"
                       >
-                        خروج
+                        {t('خروج')}
                       </button>
                     </>
                   ) : (
@@ -291,13 +292,13 @@ export default function Layout() {
                         to="/sport-id" 
                         className="block text-center px-5 py-3 rounded-lg text-sm font-semibold border border-teal-prime/20 text-teal-prime arabic-text"
                       >
-                        تحليل اللاعب
+                        {t('تحليل اللاعب')}
                       </Link>
                       <Link 
                         to="/login"
                         className="block w-full text-center px-5 py-3 rounded-lg text-sm font-semibold bg-gradient-to-r from-teal-prime to-scout-blue text-[#000A0F] arabic-text"
                       >
-                        تسجيل الدخول
+                        {t('تسجيل الدخول')}
                       </Link>
                     </>
                   )}
@@ -323,20 +324,20 @@ export default function Layout() {
             <div className="space-y-4">
               <AdaLogo size={28} showText={true} />
               <p className="text-ice-muted/60 text-sm leading-relaxed arabic-text">
-                منصة سعودية رائدة في اكتشاف وتحليل المواهب الرياضية باستخدام الذكاء الاصطناعي.
+                {t('منصة سعودية رائدة في اكتشاف وتحليل المواهب الرياضية باستخدام الذكاء الاصطناعي.')}
               </p>
             </div>
 
             {/* Products */}
             <div>
-              <h4 className="font-semibold text-ice-white mb-4 arabic-text">المنتجات</h4>
+              <h4 className="font-semibold text-ice-white mb-4 arabic-text">{t('المنتجات')}</h4>
               <ul className="space-y-3">
                 {[
-                  { name: 'الهوية الرياضية', path: '/sport-id' },
-                  { name: 'لوحة الكشافين', path: '/scout' },
-                  { name: 'لوحة المدربين', path: '/coach' },
-                  { name: 'لوحة المنشآت', path: '/organizations' },
-                  { name: 'تحليل الفيديو', path: '/video-analysis' },
+                  { name: t('الهوية الرياضية'), path: '/sport-id' },
+                  { name: t('لوحة الكشافين'), path: '/scout' },
+                  { name: t('لوحة المدربين'), path: '/coach' },
+                  { name: t('لوحة المنشآت'), path: '/organizations' },
+                  { name: t('تحليل الفيديو'), path: '/video-analysis' },
                 ].map((item) => (
                   <li key={item.path}>
                     <SmartLink to={item.path} className="text-sm text-ice-muted/60 hover:text-teal-prime transition-colors arabic-text">
@@ -349,11 +350,11 @@ export default function Layout() {
 
             {/* Resources */}
             <div>
-              <h4 className="font-semibold text-ice-white mb-4 arabic-text">الموارد</h4>
+              <h4 className="font-semibold text-ice-white mb-4 arabic-text">{t('الموارد')}</h4>
               <ul className="space-y-3">
                 {[
-                  { name: 'ترتيب المواهب', path: '/rankings' },
-                  { name: 'تحليل اللاعبين', path: '/player-analysis' },
+                  { name: t('ترتيب المواهب'), path: '/rankings' },
+                  { name: t('تحليل اللاعبين'), path: '/player-analysis' },
                 ].map((item) => (
                   <li key={item.name}>
                     <Link to={item.path} className="text-sm text-ice-muted/60 hover:text-teal-prime transition-colors arabic-text">
@@ -366,10 +367,10 @@ export default function Layout() {
 
             {/* Contact */}
             <div>
-              <h4 className="font-semibold text-ice-white mb-4 arabic-text">تواصل معنا</h4>
+              <h4 className="font-semibold text-ice-white mb-4 arabic-text">{t('تواصل معنا')}</h4>
               <ul className="space-y-3 text-sm text-ice-muted/60">
-                <li className="arabic-text">الخبر، المملكة العربية السعودية</li>
-                <li className="arabic-text">البريد: <a href="mailto:info@ada2ai.com" className="hover:text-teal-prime transition-colors" dir="ltr">info@ada2ai.com</a></li>
+                <li className="arabic-text">{t('الخبر، المملكة العربية السعودية')}</li>
+                <li className="arabic-text">{t('البريد:')}<a href="mailto:info@ada2ai.com" className="hover:text-teal-prime transition-colors" dir="ltr">info@ada2ai.com</a></li>
               </ul>
             </div>
           </div>
@@ -379,7 +380,7 @@ export default function Layout() {
               &copy; 2026 Ada2AI. جميع الحقوق محفوظة.
             </p>
             <div className="flex items-center gap-6 text-sm text-ice-muted/40">
-              <Link to="/privacy" className="hover:text-teal-prime transition-colors arabic-text">سياسة الخصوصية والاستخدام</Link>
+              <Link to="/privacy" className="hover:text-teal-prime transition-colors arabic-text">{t('سياسة الخصوصية والاستخدام')}</Link>
             </div>
           </div>
         </div>

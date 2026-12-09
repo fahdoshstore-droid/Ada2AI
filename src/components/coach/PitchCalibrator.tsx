@@ -37,6 +37,7 @@ import {
   type Correspondence,
 } from '../../services/calibration'
 import { useCalibration, useTrackHistories, useSaveCalibration, useAnalysisVideo } from '../../hooks/useCalibration'
+import { t } from '@/i18n'
 
 interface Props {
   analysisId: string
@@ -144,7 +145,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
               ? <Check className="h-4 w-4 shrink-0 text-teal-prime" />
               : <AlertTriangle className="h-4 w-4 shrink-0 text-gold" />}
             <span className={`arabic-text ${calibration.validated ? 'text-teal-prime' : 'text-gold'}`}>
-              {calibration.validated ? 'الملعب مضبوط لهذه المباراة بدقة جيدة' : 'الملعب مضبوط لكن الدقة غير كافية'}
+              {calibration.validated ? t('الملعب مضبوط لهذه المباراة بدقة جيدة') : t('الملعب مضبوط لكن الدقة غير كافية')}
             </span>
             {calibration.reprojection_error_meters !== null && (
               <span className="font-display text-xs text-ice-muted">
@@ -159,10 +160,10 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
         <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border border-dashed border-white/15 bg-[#05080f] p-10 text-center transition-colors hover:border-teal-prime/40">
           <Upload className={`h-6 w-6 text-teal-prime ${uploading ? 'animate-pulse' : ''}`} />
           <span className="text-sm text-ice-white arabic-text">
-            {uploading ? 'جارٍ رفع الفيديو…' : 'ارفع فيديو المباراة'}
+            {uploading ? t('جارٍ رفع الفيديو…') : t('ارفع فيديو المباراة')}
           </span>
           <span className="max-w-md text-xs leading-relaxed text-ice-muted arabic-text">
-            لا يوجد فيديو لهذه المباراة بعد. ارفعه لتحدد عليه معالم الملعب، ويبقى محفوظاً للرجوع إليه.
+            {t('لا يوجد فيديو لهذه المباراة بعد. ارفعه لتحدد عليه معالم الملعب، ويبقى محفوظاً للرجوع إليه.')}
           </span>
           <input type="file" accept="video/*" className="hidden" onChange={onPickFile} disabled={uploading} />
           {uploadError && <span className="text-xs text-gold arabic-text">{uploadError}</span>}
@@ -174,7 +175,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
             tabIndex={0}
             onKeyDown={nudge}
             role="application"
-            aria-label="لقطة من المباراة — انقر لتحديد معالم الملعب"
+            aria-label={t('لقطة من المباراة — انقر لتحديد معالم الملعب')}
           >
             <video
               ref={videoRef}
@@ -214,7 +215,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
 
             {!paused && (
               <div className="pointer-events-none absolute inset-x-0 bottom-14 bg-gold/15 p-2 text-center text-xs text-gold arabic-text">
-                أوقف الفيديو أولاً، ثم انقر على المعلم في الصورة
+                {t('أوقف الفيديو أولاً، ثم انقر على المعلم في الصورة')}
               </div>
             )}
 
@@ -223,14 +224,14 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 type="button"
                 onClick={() => { const v = videoRef.current; if (!v) return; if (v.paused) void v.play(); else v.pause() }}
                 className="rounded-lg border border-white/10 p-1.5 text-ice-white transition-colors hover:border-teal-prime/50"
-                aria-label={paused ? 'تشغيل' : 'إيقاف'}
+                aria-label={paused ? t('تشغيل') : t('إيقاف')}
               >
                 <Pause className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={() => seekBy(-FRAME_STEP)} className="rounded-lg border border-white/10 p-1.5 text-ice-white transition-colors hover:border-teal-prime/50" aria-label="لقطة للخلف">
+              <button type="button" onClick={() => seekBy(-FRAME_STEP)} className="rounded-lg border border-white/10 p-1.5 text-ice-white transition-colors hover:border-teal-prime/50" aria-label={t('لقطة للخلف')}>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={() => seekBy(FRAME_STEP)} className="rounded-lg border border-white/10 p-1.5 text-ice-white transition-colors hover:border-teal-prime/50" aria-label="لقطة للأمام">
+              <button type="button" onClick={() => seekBy(FRAME_STEP)} className="rounded-lg border border-white/10 p-1.5 text-ice-white transition-colors hover:border-teal-prime/50" aria-label={t('لقطة للأمام')}>
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
               <input
@@ -241,7 +242,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 value={frameTime}
                 onChange={event => { const v = videoRef.current; if (v) v.currentTime = Number(event.target.value) }}
                 className="h-1 min-w-[8rem] flex-1 accent-teal-prime"
-                aria-label="موضع الفيديو"
+                aria-label={t('موضع الفيديو')}
               />
               <span className="font-display text-[11px] tabular-nums text-ice-muted">
                 {frameTime.toFixed(2)}s
@@ -260,7 +261,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 onChange={event => setPendingLandmark(event.target.value)}
                 className="w-full rounded-xl border border-white/10 bg-[#05080f] px-3 py-2.5 text-sm text-ice-white outline-none focus:border-teal-prime/50 arabic-text"
               >
-                <option value="">— اختر معلماً ثم انقر عليه في الصورة —</option>
+                <option value="">{t('— اختر معلماً ثم انقر عليه في الصورة —')}</option>
                 {available.map(l => (
                   <option key={l.key} value={l.key}>
                     {l.label}{l.inBackend ? '' : ' *'}
@@ -268,8 +269,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 ))}
               </select>
               <p className="mt-1 text-[11px] leading-relaxed text-ice-muted arabic-text">
-                المعالم المعلَّمة بنجمة إضافية، لأن الكاميرا نادراً ما تُظهر كل زوايا الملعب معاً.
-                بعد وضع النقطة، حرّكها بأسهم لوحة المفاتيح لتطابق المعلم بدقة.
+                {t('المعالم المعلَّمة بنجمة إضافية، لأن الكاميرا نادراً ما تُظهر كل زوايا الملعب معاً. بعد وضع النقطة، حرّكها بأسهم لوحة المفاتيح لتطابق المعلم بدقة.')}
               </p>
             </div>
 
@@ -283,7 +283,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                       type="button"
                       onClick={() => { setPoints(prev => prev.filter((_, i) => i !== index)); setSelected(null) }}
                       className="text-ice-muted transition-colors hover:text-gold"
-                      aria-label="حذف النقطة"
+                      aria-label={t('حذف النقطة')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -294,7 +294,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
 
             {points.length >= 4 && !solved && (
               <p className="rounded-xl border border-gold/30 bg-gold/5 p-3 text-xs text-gold arabic-text">
-                لا يمكن ضبط الملعب بهذه النقاط لأنها على خط واحد تقريباً. وزّعها على عرض الملعب وطوله.
+                {t('لا يمكن ضبط الملعب بهذه النقاط لأنها على خط واحد تقريباً. وزّعها على عرض الملعب وطوله.')}
               </p>
             )}
 
@@ -302,7 +302,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
               <div className={`rounded-xl border p-3 ${solved.validated ? 'border-teal-prime/30 bg-teal-prime/5' : 'border-gold/30 bg-gold/5'}`}>
                 <div className={`mb-1 flex items-center gap-2 text-xs font-bold ${solved.validated ? 'text-teal-prime' : 'text-gold'}`}>
                   {solved.validated ? <Check className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-                  <span className="arabic-text">{solved.validated ? 'دقة جيدة' : 'دقة غير كافية'}</span>
+                  <span className="arabic-text">{solved.validated ? t('دقة جيدة') : t('دقة غير كافية')}</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-ice-muted arabic-text">{solved.note}</p>
                 <p className="mt-1 text-[11px] text-ice-muted arabic-text">
@@ -317,7 +317,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
               disabled={!solved || saving}
               className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {saving ? 'جارٍ الحفظ…' : 'احفظ ضبط الملعب'}
+              {saving ? t('جارٍ الحفظ…') : t('احفظ ضبط الملعب')}
             </button>
             {saveError && <p className="text-xs text-gold arabic-text">{saveError}</p>}
           </div>
@@ -328,16 +328,16 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
         <div className="glass-card rounded-2xl p-4">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-ice-white">
             <Ruler className="h-4 w-4 text-teal-prime" />
-            <span className="arabic-text">المسافات قبل ضبط الملعب وبعده</span>
+            <span className="arabic-text">{t('المسافات قبل ضبط الملعب وبعده')}</span>
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-ice-muted">
-                  <th className="p-2 text-start arabic-text">اللاعب</th>
-                  <th className="p-2 text-start arabic-text">قبل الضبط</th>
-                  <th className="p-2 text-start arabic-text">بعد الضبط</th>
-                  <th className="p-2 text-start arabic-text">أعلى سرعة</th>
+                  <th className="p-2 text-start arabic-text">{t('اللاعب')}</th>
+                  <th className="p-2 text-start arabic-text">{t('قبل الضبط')}</th>
+                  <th className="p-2 text-start arabic-text">{t('بعد الضبط')}</th>
+                  <th className="p-2 text-start arabic-text">{t('أعلى سرعة')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -360,7 +360,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
             </table>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-ice-muted arabic-text">
-            «قبل الضبط» هو الرقم المحفوظ حالياً، وهو غير صحيح لأنه محسوب من الصورة لا من الملعب.
+            {t('«قبل الضبط» هو الرقم المحفوظ حالياً، وهو غير صحيح لأنه محسوب من الصورة لا من الملعب.')}
             «بعد الضبط» محسوب على الملعب الحقيقي، ويغطي آخر {POSITIONAL_HISTORY_CAP} موضعاً لكل لاعب فقط، فليس مسافة المباراة كاملة.
           </p>
         </div>
@@ -369,7 +369,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
       {!videoUrl && tracks.length === 0 && (
         <p className="text-xs text-ice-muted arabic-text">
           <Crosshair className="me-1 inline h-3 w-3" />
-          لا توجد مواقع لاعبين محفوظة لهذا التحليل.
+          {t('لا توجد مواقع لاعبين محفوظة لهذا التحليل.')}
         </p>
       )}
     </div>

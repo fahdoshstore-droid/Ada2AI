@@ -1,29 +1,30 @@
 import { ShieldCheck } from 'lucide-react'
 import PageHeader from '../components/cinema/PageHeader'
+import { t } from '@/i18n'
 
 const sections = [
   {
-    title: 'ما نجمعه',
-    body: 'الاسم، الرياضة، المركز، مقاطع الفيديو',
+    title: t('ما نجمعه'),
+    body: t('الاسم، الرياضة، المركز، مقاطع الفيديو'),
   },
   {
-    title: 'كيف نستخدمه',
-    body: 'عرضه للكشافين والمدربين المسجلين فقط',
+    title: t('كيف نستخدمه'),
+    body: t('عرضه للكشافين والمدربين المسجلين فقط'),
   },
   {
-    title: 'من يرى بياناتك',
-    body: 'الكشافون والمدربون المسجلون في المنصة',
+    title: t('من يرى بياناتك'),
+    body: t('الكشافون والمدربون المسجلون في المنصة'),
   },
   {
-    title: 'حقوقك',
-    body: 'يمكنك طلب حذف بياناتك عبر مراسلتنا على privacy@ada2ai.com',
+    title: t('حقوقك'),
+    body: t('يمكنك طلب حذف بياناتك عبر مراسلتنا على privacy@ada2ai.com'),
   },
   {
-    title: 'بيانات القاصرين',
-    body: 'نطلب موافقة ولي الأمر للمستخدمين دون 18 سنة',
+    title: t('بيانات القاصرين'),
+    body: t('نطلب موافقة ولي الأمر للمستخدمين دون 18 سنة'),
   },
   {
-    title: 'تواصل',
+    title: t('تواصل'),
     body: 'info@ada2ai.com',
   },
 ]
@@ -32,11 +33,11 @@ export default function PrivacyPolicy() {
   return (
     <div dir="rtl" className="min-h-screen bg-[#000A0F]">
       <PageHeader
-        eyebrow="الخصوصية"
+        eyebrow={t('الخصوصية')}
         icon={ShieldCheck}
-        titleTop="سياسة"
-        titleBottom="الخصوصية"
-        description="ما نجمعه من بيانات، ومن يراها، وكيف تطلب حذفها."
+        titleTop={t('سياسة')}
+        titleBottom={t('الخصوصية')}
+        description={t('ما نجمعه من بيانات، ومن يراها، وكيف تطلب حذفها.')}
         compact
       />
       <div className="mx-auto max-w-3xl px-4 pb-24 sm:px-6 lg:px-8">

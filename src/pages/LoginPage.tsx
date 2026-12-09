@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext'
 import type { UserType } from '../lib/supabase'
 import { Letterbox } from '../components/cinema/Cinema'
 import keeperRain from '../assets/cinema/keeper-rain.jpg'
+import { t } from '@/i18n'
 
 export default function LoginPage() {
   const { signIn, signUp, user, profile, profileError, loading: authLoading } = useAuth()
@@ -75,7 +76,7 @@ export default function LoginPage() {
           user_type: userType,
         })
         if (err) setError(err)
-        else setError('تحقق من بريدك الإلكتروني لتفعيل الحساب')
+        else setError(t('تحقق من بريدك الإلكتروني لتفعيل الحساب'))
       } else {
         const { error: err } = await signIn(email, password)
         if (err) setError(err)
@@ -83,7 +84,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       /* Sentry will capture this */
-      setError('حدث خطأ غير متوقع. حاول مرة أخرى.')
+      setError(t('حدث خطأ غير متوقع. حاول مرة أخرى.'))
     } finally {
       setLoading(false)
     }
@@ -108,10 +109,10 @@ export default function LoginPage() {
           </div>
 
           <h1 className="tracking-tightest text-2xl font-black text-ice-white text-center mb-2 arabic-text">
-            {isSignUp ? 'إنشاء حساب جديد' : 'تسجيل الدخول'}
+            {isSignUp ? t('إنشاء حساب جديد') : t('تسجيل الدخول')}
           </h1>
           <p className="text-ice-muted text-center text-sm mb-6 arabic-text">
-            {isSignUp ? 'انضم لاكتشاف المواهب الرياضية' : 'أدخل بياناتك للوصول لحسابك'}
+            {isSignUp ? t('انضم لاكتشاف المواهب الرياضية') : t('أدخل بياناتك للوصول لحسابك')}
           </p>
 
           {error && (
@@ -124,34 +125,34 @@ export default function LoginPage() {
             {isSignUp && (
               <>
                 <div>
-                  <label className="block text-ice-muted text-sm mb-1 arabic-text">الاسم الكامل</label>
+                  <label className="block text-ice-muted text-sm mb-1 arabic-text">{t('الاسم الكامل')}</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full px-4 py-3 rounded-lg bg-navy-light border border-white/10 text-ice-white focus:border-teal-prime focus:outline-none transition-colors arabic-text"
-                    placeholder="محمد العلي"
+                    placeholder={t('محمد العلي')}
                     dir="rtl"
                   />
                 </div>
                 <div>
-                  <label className="block text-ice-muted text-sm mb-1 arabic-text">نوع الحساب</label>
+                  <label className="block text-ice-muted text-sm mb-1 arabic-text">{t('نوع الحساب')}</label>
                   <select
                     value={userType}
                     onChange={(e) => setUserType(e.target.value as UserType)}
                     className="w-full px-4 py-3 rounded-lg bg-navy-light border border-white/10 text-ice-white focus:border-teal-prime focus:outline-none transition-colors arabic-text"
                     dir="rtl"
                   >
-                    <option value="player">لاعب</option>
-                    <option value="coach">مدرب</option>
-                    <option value="scout">كشاف</option>
+                    <option value="player">{t('لاعب')}</option>
+                    <option value="coach">{t('مدرب')}</option>
+                    <option value="scout">{t('كشاف')}</option>
                   </select>
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-ice-muted text-sm mb-1 arabic-text">البريد الإلكتروني</label>
+              <label className="block text-ice-muted text-sm mb-1 arabic-text">{t('البريد الإلكتروني')}</label>
               <input
                 type="email"
                 value={email}
@@ -163,7 +164,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-ice-muted text-sm mb-1 arabic-text">كلمة المرور</label>
+              <label className="block text-ice-muted text-sm mb-1 arabic-text">{t('كلمة المرور')}</label>
               <input
                 type="password"
                 value={password}
@@ -180,13 +181,13 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full text-center py-3 rounded-lg text-sm font-semibold bg-gradient-to-r from-teal-prime to-scout-blue text-navy-dark hover:shadow-lg hover:shadow-teal-prime/25 transition-all duration-300 disabled:opacity-50 arabic-text"
             >
-              {loading ? 'جاري التحميل...' : isSignUp ? 'إنشاء حساب' : 'تسجيل الدخول'}
+              {loading ? t('جاري التحميل...') : isSignUp ? t('إنشاء حساب') : t('تسجيل الدخول')}
             </button>
 
             {isSignUp && (
               <p className="text-xs text-ice-muted arabic-text text-center mt-3">
                 بالتسجيل أنت توافق على{' '}
-                <Link to="/privacy" className="text-teal-prime hover:underline">سياسة الخصوصية</Link>
+                <Link to="/privacy" className="text-teal-prime hover:underline">{t('سياسة الخصوصية')}</Link>
               </p>
             )}
           </form>
@@ -196,7 +197,7 @@ export default function LoginPage() {
               onClick={() => { setIsSignUp(!isSignUp); setError(null) }}
               className="text-sm text-teal-prime hover:text-teal-light transition-colors arabic-text"
             >
-              {isSignUp ? 'لديك حساب؟ سجل دخولك' : 'ليس لديك حساب؟ أنشئ حسابًا'}
+              {isSignUp ? t('لديك حساب؟ سجل دخولك') : t('ليس لديك حساب؟ أنشئ حسابًا')}
             </button>
           </div>
 
@@ -205,10 +206,10 @@ export default function LoginPage() {
               onClick={() => navigate('/#footage-intel')}
               className="w-full py-2.5 rounded-lg text-sm font-medium border border-teal-prime/30 text-teal-prime hover:bg-teal-prime/10 transition-colors arabic-text"
             >
-              عرض تجريبي
+              {t('عرض تجريبي')}
             </button>
             <p className="text-ice-muted text-xs mt-2 arabic-text">
-              شاهد جولة المنصة وتجربة التحليل بدون تسجيل دخول
+              {t('شاهد جولة المنصة وتجربة التحليل بدون تسجيل دخول')}
             </p>
           </div>
         </div>
@@ -225,11 +226,11 @@ export default function LoginPage() {
         <div className="absolute inset-x-0 bottom-0 z-10 p-12">
           <div className="mb-4 flex items-center gap-3 text-sm font-semibold text-teal-prime">
             <span className="h-px w-10 bg-teal-prime" />
-            <span className="arabic-text">أدائي</span>
+            <span className="arabic-text">{t('أدائي')}</span>
           </div>
           <p className="max-w-md text-4xl font-black leading-[1.3] tracking-tightest text-ice-white arabic-text">
-            كل لاعب له قصة.
-            <span className="block text-teal-prime">نحن نقيسها.</span>
+            {t('كل لاعب له قصة.')}
+            <span className="block text-teal-prime">{t('نحن نقيسها.')}</span>
           </p>
         </div>
       </aside>

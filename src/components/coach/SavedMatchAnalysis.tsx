@@ -9,10 +9,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, Users } from 'lucide-react'
 import { getSavedAnalyses, type SavedAnalysis } from '../../services/savedAnalyses'
+import { t } from '@/i18n'
 
 function AnalysisCard({ a }: { a: SavedAnalysis }) {
-  const home = a.match?.home_team ?? 'الفريق الأول'
-  const away = a.match?.away_team ?? 'الفريق الثاني'
+  const home = a.match?.home_team ?? t('الفريق الأول')
+  const away = a.match?.away_team ?? t('الفريق الثاني')
   const yt = a.source?.youtube_video_id
   const start = a.source?.segment_start_seconds ?? 0
   const t1 = a.formation?.team1 ?? []
@@ -45,31 +46,31 @@ function AnalysisCard({ a }: { a: SavedAnalysis }) {
               className="inline-flex items-center gap-2 rounded-full border border-teal-prime/40 px-4 py-2 text-sm font-bold text-teal-prime transition-colors hover:bg-teal-prime/10 arabic-text"
             >
               <ExternalLink className="h-4 w-4" />
-              شاهد المقطع
+              {t('شاهد المقطع')}
             </a>
           )}
 
           <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
             <div>
-              <p className="flex items-center gap-1.5 text-[11px] text-ice-muted arabic-text"><Users className="h-3.5 w-3.5" /> لاعبون رُصدوا</p>
+              <p className="flex items-center gap-1.5 text-[11px] text-ice-muted arabic-text"><Users className="h-3.5 w-3.5" />{t('لاعبون رُصدوا')}</p>
               <p className="mt-1 font-display text-3xl font-bold text-teal-prime">{a.playersTracked}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ice-muted arabic-text">لقطات حُلّلت</p>
+              <p className="text-[11px] text-ice-muted arabic-text">{t('لقطات حُلّلت')}</p>
               <p className="mt-1 font-display text-3xl font-bold text-ice-white">{a.method?.frames_processed ?? '—'}</p>
             </div>
           </div>
 
           {!a.identityConfirmed && (
             <p className="border-t border-white/10 pt-4 text-xs text-ice-muted arabic-text">
-              حدّد أسماء اللاعبين في «هوية اللاعبين» بالأسفل.
+              {t('حدّد أسماء اللاعبين في «هوية اللاعبين» بالأسفل.')}
             </p>
           )}
         </div>
 
         {/* Snapshot of positions in the camera frame */}
         <div className="border-t border-white/10 p-6 lg:col-span-2 lg:border-s lg:border-t-0">
-          <p className="mb-3 text-sm font-bold text-ice-white arabic-text">مواقع اللاعبين في لقطة واحدة</p>
+          <p className="mb-3 text-sm font-bold text-ice-white arabic-text">{t('مواقع اللاعبين في لقطة واحدة')}</p>
           <div className="relative w-full overflow-hidden border border-white/10 bg-[#06231c]" style={{ aspectRatio: aspect }}>
             <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,rgba(0,220,200,0.08),transparent_70%)]" aria-hidden="true" />
             {[...t1.map(p => ({ ...p, team: 1 })), ...t2.map(p => ({ ...p, team: 2 }))].map(p => (
@@ -95,8 +96,8 @@ function AnalysisCard({ a }: { a: SavedAnalysis }) {
 
 export default function SavedMatchAnalysis() {
   const q = useQuery({ queryKey: ['saved-analyses'], queryFn: getSavedAnalyses, staleTime: 60_000 })
-  if (q.isPending) return <p className="text-sm text-ice-muted arabic-text" role="status">جارٍ تحميل التحليلات المحفوظة…</p>
-  if (q.isError) return <p className="text-sm text-ice-muted arabic-text">تعذّر تحميل التحليلات المحفوظة. حاول مرة أخرى.</p>
+  if (q.isPending) return <p className="text-sm text-ice-muted arabic-text" role="status">{t('جارٍ تحميل التحليلات المحفوظة…')}</p>
+  if (q.isError) return <p className="text-sm text-ice-muted arabic-text">{t('تعذّر تحميل التحليلات المحفوظة. حاول مرة أخرى.')}</p>
   if (!q.data.length) return null
   return (
     <div className="space-y-6">

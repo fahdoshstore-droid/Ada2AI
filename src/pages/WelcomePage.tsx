@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { UserType } from '../lib/supabase'
 import { Letterbox } from '../components/cinema/Cinema'
+import { t } from '@/i18n'
 
 interface RoleConfig {
   greeting: string
@@ -29,76 +30,76 @@ interface RoleConfig {
 
 const roleConfigs: Record<UserType, RoleConfig> = {
   player: {
-    greeting: 'مرحباً بك يا بطل!',
-    subtitle: 'الهوية الرياضية الخاصة بك جاهزة',
+    greeting: t('مرحباً بك يا بطل!'),
+    subtitle: t('الهوية الرياضية الخاصة بك جاهزة'),
     icon: <Trophy className="w-12 h-12" />,
     accent: 'from-teal-prime to-emerald-400',
     features: [
       {
         icon: <User className="w-6 h-6" />,
-        title: 'الهوية الرياضية',
-        desc: 'أنشئ ملفك الرياضي الشامل مع التقييمات والإحصائيات',
+        title: t('الهوية الرياضية'),
+        desc: t('أنشئ ملفك الرياضي الشامل مع التقييمات والإحصائيات'),
       },
       {
         icon: <BarChart3 className="w-6 h-6" />,
-        title: 'تتبع الأداء',
-        desc: 'راقب تطور مهاراتك وتقدمك على المدى الطويل',
+        title: t('تتبع الأداء'),
+        desc: t('راقب تطور مهاراتك وتقدمك على المدى الطويل'),
       },
       {
         icon: <Video className="w-6 h-6" />,
-        title: 'تحليل الفيديو',
-        desc: 'احصل على تحليلات ذكية لأدائك من خلال الفيديو',
+        title: t('تحليل الفيديو'),
+        desc: t('احصل على تحليلات ذكية لأدائك من خلال الفيديو'),
       },
     ],
-    profilePrompt: 'أكمل ملفك الشخصي الرياضي لتظهر للكشافين والمدربين',
+    profilePrompt: t('أكمل ملفك الشخصي الرياضي لتظهر للكشافين والمدربين'),
   },
   coach: {
-    greeting: 'مرحباً بك يا مدرب!',
-    subtitle: 'أدوات إدارة الفريق في انتظارك',
+    greeting: t('مرحباً بك يا مدرب!'),
+    subtitle: t('أدوات إدارة الفريق في انتظارك'),
     icon: <Target className="w-12 h-12" />,
     accent: 'from-teal-prime to-scout-blue',
     features: [
       {
         icon: <Users className="w-6 h-6" />,
-        title: 'إدارة الفريق',
-        desc: 'تنظيم اللاعبين والتشكيلات والخطط بسهولة',
+        title: t('إدارة الفريق'),
+        desc: t('تنظيم اللاعبين والتشكيلات والخطط بسهولة'),
       },
       {
         icon: <ClipboardList className="w-6 h-6" />,
-        title: 'تقييم الأداء',
-        desc: 'قيّم أداء اللاعبين وأنشئ تقارير مفصلة',
+        title: t('تقييم الأداء'),
+        desc: t('قيّم أداء اللاعبين وأنشئ تقارير مفصلة'),
       },
       {
         icon: <BarChart3 className="w-6 h-6" />,
-        title: 'التحليلات المتقدمة',
-        desc: 'رؤى عميقة حول أداء الفريق واللاعبين',
+        title: t('التحليلات المتقدمة'),
+        desc: t('رؤى عميقة حول أداء الفريق واللاعبين'),
       },
     ],
-    profilePrompt: 'أضف فريقك وابدأ بإدارة اللاعبين والخطط',
+    profilePrompt: t('أضف فريقك وابدأ بإدارة اللاعبين والخطط'),
   },
   scout: {
-    greeting: 'مرحباً بك يا كشاف!',
-    subtitle: 'اكتشف المواهب القادمة',
+    greeting: t('مرحباً بك يا كشاف!'),
+    subtitle: t('اكتشف المواهب القادمة'),
     icon: <Search className="w-12 h-12" />,
     accent: 'from-scout-blue to-teal-prime',
     features: [
       {
         icon: <Search className="w-6 h-6" />,
-        title: 'بحث متقدم',
-        desc: 'ابحث عن المواهب حسب الموقع والعمر والمهارات',
+        title: t('بحث متقدم'),
+        desc: t('ابحث عن المواهب حسب الموقع والعمر والمهارات'),
       },
       {
         icon: <Star className="w-6 h-6" />,
-        title: 'تقييمات المدربين',
-        desc: 'اطّلع على تقييم المدرب لكل لاعب على أربعة محاور',
+        title: t('تقييمات المدربين'),
+        desc: t('اطّلع على تقييم المدرب لكل لاعب على أربعة محاور'),
       },
       {
         icon: <FileCheck className="w-6 h-6" />,
-        title: 'تقارير مفصلة',
-        desc: 'أنشئ وقارن تقارير اللاعبين بشكل احترافي',
+        title: t('تقارير مفصلة'),
+        desc: t('أنشئ وقارن تقارير اللاعبين بشكل احترافي'),
       },
     ],
-    profilePrompt: 'حدد معايير البحث الخاصة بك للعثور على أفضل المواهب',
+    profilePrompt: t('حدد معايير البحث الخاصة بك للعثور على أفضل المواهب'),
   },
 }
 
@@ -210,7 +211,7 @@ export default function WelcomePage() {
             onClick={handleStart}
             className="px-8 py-4 rounded-xl btn-primary text-lg arabic-text hover:shadow-lg hover:shadow-teal-prime/25 transition-all duration-300 active:scale-95"
           >
-            ابدأ الآن
+            {t('ابدأ الآن')}
           </button>
 
           {/* Skip Link */}
@@ -219,7 +220,7 @@ export default function WelcomePage() {
               onClick={handleSkip}
               className="text-ice-muted text-sm hover:text-ice-white transition-colors arabic-text underline underline-offset-4 decoration-ice-muted/30 hover:decoration-ice-white/50"
             >
-              تخطي
+              {t('تخطي')}
             </button>
           </div>
         </motion.div>

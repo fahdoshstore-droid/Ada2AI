@@ -20,12 +20,13 @@ import type { StatusKey } from '../lib/tokens'
 
 // pending is only a UI state (same as queued in DB); excluded from DB_MAP
 // but Record<StatusKey, string> requires it. Map to the same Arabic as 'queued'.
+import { t } from '@/i18n'
 const DB_STATUS_MAP: Record<StatusKey, string> = {
-  queued: 'قيد المعالجة',
-  processing: 'قيد المعالجة',
-  completed: 'مكتمل',
-  failed: 'فشل',
-  pending: 'قيد المعالجة',
+  queued: t('قيد المعالجة'),
+  processing: t('قيد المعالجة'),
+  completed: t('مكتمل'),
+  failed: t('فشل'),
+  pending: t('قيد المعالجة'),
 }
 
 const DB_TO_UI: Record<string, StatusKey> = {
@@ -113,8 +114,8 @@ export async function createAnalysisRecord(
     .insert({
       uploaded_by: uploadedBy,
       video_url: videoUrl,
-      status: 'قيد المعالجة',
-      title: overrides?.title ?? 'تحليل فيديو',
+      status: t('قيد المعالجة'),
+      title: overrides?.title ?? t('تحليل فيديو'),
       date: overrides?.date ?? new Date().toISOString().slice(0, 10),
     })
     .select()
@@ -147,7 +148,7 @@ export async function saveAnalysisResults(
 ): Promise<void> {
   const { error } = await supabase
     .from('video_analyses')
-    .update({ status: 'مكتمل', analysis_data: results })
+    .update({ status: t('مكتمل'), analysis_data: results })
     .eq('id', id)
 
   if (error) throw new Error(error.message)
@@ -174,7 +175,7 @@ export async function getCompletedAnalyses(
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', 'مكتمل')
+    .eq('status', t('مكتمل'))
     .order('updated_at', { ascending: false })
     .limit(limit)
 
@@ -187,7 +188,7 @@ export async function getFailedAnalyses(): Promise<VideoAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', 'فشل')
+    .eq('status', t('فشل'))
     .order('updated_at', { ascending: false })
     .limit(20)
 

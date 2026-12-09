@@ -15,6 +15,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import './lib/monitoring'
+import { t } from '@/i18n'
 
 const LandingPage = React.lazy(() => import('./pages/LandingPage'))
 const LoginPage = React.lazy(() => import('./pages/LoginPage'))
@@ -57,12 +58,12 @@ const RouteErrorFallback = () => (
     dir="rtl"
     className="min-h-[60vh] flex flex-col items-center justify-center gap-4"
   >
-    <p className="text-ice-muted arabic-text">فشل تحميل هذه الصفحة</p>
+    <p className="text-ice-muted arabic-text">{t('فشل تحميل هذه الصفحة')}</p>
     <button
       onClick={() => window.location.reload()}
       className="px-4 py-2 rounded-lg bg-teal-prime/10 text-teal-prime text-sm arabic-text"
     >
-      إعادة التحميل
+      {t('إعادة التحميل')}
     </button>
   </div>
 )

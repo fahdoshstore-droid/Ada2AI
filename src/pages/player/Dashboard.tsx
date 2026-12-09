@@ -29,6 +29,7 @@ import { SectionHeader } from '../../components/SectionHeader'
 import type { StatusKey } from '../../lib/tokens'
 
 // ── Skill Bar ──────────────────────────────────────────────────
+import { t } from '@/i18n'
 
 function SkillBar({ label, value }: { label: string; value: number }) {
   return (
@@ -81,7 +82,7 @@ export default function PlayerDashboard() {
       .then(({ data, error }) => {
         if (error) {
           /* Sentry will capture this */
-          setFetchError('تعذّر تحميل بيانات اللاعب. حاول مرة أخرى.')
+          setFetchError(t('تعذّر تحميل بيانات اللاعب. حاول مرة أخرى.'))
         }
         setPlayerRecord(data as Player | null)
         setLoadingPlayer(false)
@@ -183,7 +184,7 @@ export default function PlayerDashboard() {
           onClick={() => window.location.reload()}
           className="px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
         >
-          إعادة المحاولة
+          {t('إعادة المحاولة')}
         </button>
       </div>
     )
@@ -211,7 +212,7 @@ export default function PlayerDashboard() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-2xl md:text-3xl font-black tracking-tightest text-ice-white arabic-text">
-                    {profile?.full_name ?? playerRecord.name ?? 'اللاعب'}
+                    {profile?.full_name ?? playerRecord.name ?? t('اللاعب')}
                   </h1>
                   {playerRecord.is_verified && (
                     <CheckCircle className="w-5 h-5 text-teal-prime flex-shrink-0" />
@@ -234,7 +235,7 @@ export default function PlayerDashboard() {
                 className="flex items-center gap-2 px-4 py-2 rounded-xl glass-card text-ice-muted hover:text-ice-white transition-colors text-sm arabic-text"
               >
                 <Share2 className="w-4 h-4" />
-                {copied ? 'تم النسخ ✓' : 'مشاركة الملف'}
+                {copied ? t('تم النسخ ✓') : t('مشاركة الملف')}
               </button>
             </div>
           </div>
@@ -242,9 +243,9 @@ export default function PlayerDashboard() {
           {/* Quick stats */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6">
             {[
-              { label: 'التقييم العام', value: latestEval?.overall ?? '-', highlight: true },
-              { label: 'المباريات', value: playerRecord.appearances ?? '-', highlight: false },
-              { label: 'الكشافون', value: playerRecord.scouts_count ?? 0, highlight: false },
+              { label: t('التقييم العام'), value: latestEval?.overall ?? '-', highlight: true },
+              { label: t('المباريات'), value: playerRecord.appearances ?? '-', highlight: false },
+              { label: t('الكشافون'), value: playerRecord.scouts_count ?? 0, highlight: false },
             ].map(({ label, value, highlight }) => (
               <div key={label} className="bg-white/5 rounded-xl p-3 text-center">
                 <div className={`text-xl font-black font-display ${highlight ? 'text-gradient-teal' : 'text-ice-white'}`}>
@@ -264,7 +265,7 @@ export default function PlayerDashboard() {
           onClick={() => navigate('/match-report')}
           className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-prime/25 bg-teal-prime/5 px-4 py-3 text-sm font-medium text-teal-prime transition-colors hover:border-teal-prime/50 hover:bg-teal-prime/10 arabic-text"
         >
-          <span>تقرير المباراة — أدائي وبطاقتي</span>
+          <span>{t('تقرير المباراة — أدائي وبطاقتي')}</span>
           <span aria-hidden="true">←</span>
         </button>
 
@@ -276,13 +277,13 @@ export default function PlayerDashboard() {
           className="glass-card rounded-2xl p-5"
         >
           <div className="flex items-center justify-between mb-4">
-            <SectionHeader title="الفيديوهات" icon={<Video className="w-4 h-4" />} action={
+            <SectionHeader title={t('الفيديوهات')} icon={<Video className="w-4 h-4" />} action={
               <button
                 onClick={() => navigate('/player/upload')}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-prime/10 text-teal-prime text-xs font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
               >
                 <Upload className="w-3.5 h-3.5" />
-                رفع فيديو
+                {t('رفع فيديو')}
               </button>
             } />
           </div>
@@ -302,7 +303,7 @@ export default function PlayerDashboard() {
             >
               <Upload className="w-8 h-8 text-ice-muted group-hover:text-teal-prime transition-colors mb-2" />
               <p className="text-ice-muted text-sm arabic-text group-hover:text-ice-white transition-colors">
-                ارفع فيديو أداء لزيادة فرص الاكتشاف
+                {t('ارفع فيديو أداء لزيادة فرص الاكتشاف')}
               </p>
             </div>
           )}
@@ -318,7 +319,7 @@ export default function PlayerDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-black text-ice-white flex items-center gap-2 arabic-text">
               <BarChart3 className="w-4 h-4 text-teal-prime" />
-              التحليل والتقييم
+              {t('التحليل والتقييم')}
             </h2>
             <StatusBadge status={analysisStatus === 'none' ? 'pending' : analysisStatus === 'pending' ? 'queued' : analysisStatus as StatusKey} />
           </div>
@@ -327,10 +328,10 @@ export default function PlayerDashboard() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3 mb-4">
                 {[
-                  { label: 'تقني', value: latestEval.technical },
-                  { label: 'تكتيكي', value: latestEval.tactical },
-                  { label: 'بدني', value: latestEval.physical },
-                  { label: 'ذهني', value: latestEval.mental },
+                  { label: t('تقني'), value: latestEval.technical },
+                  { label: t('تكتيكي'), value: latestEval.tactical },
+                  { label: t('بدني'), value: latestEval.physical },
+                  { label: t('ذهني'), value: latestEval.mental },
                 ].map(({ label, value }) => (
                   <SkillBar key={label} label={label} value={value} />
                 ))}
@@ -338,13 +339,13 @@ export default function PlayerDashboard() {
               <div className="flex items-center justify-center gap-2 pt-2 border-t border-white/5">
                 <Trophy className="w-5 h-5 text-teal-prime" />
                 <span className="text-2xl font-black font-display text-gradient-teal">{latestEval.overall}</span>
-                <span className="text-sm text-ice-muted arabic-text">/ 100 تقييم عام</span>
+                <span className="text-sm text-ice-muted arabic-text">{t('/ 100 تقييم عام')}</span>
               </div>
             </div>
           ) : (
             <div className="text-center py-6">
               <Star className="w-10 h-10 text-ice-muted mx-auto mb-2" />
-              <p className="text-ice-muted text-sm arabic-text">لم يصلك تقييم بعد — ارفع فيديو لتسريع العملية</p>
+              <p className="text-ice-muted text-sm arabic-text">{t('لم يصلك تقييم بعد — ارفع فيديو لتسريع العملية')}</p>
             </div>
           )}
         </motion.div>
@@ -360,7 +361,7 @@ export default function PlayerDashboard() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-black text-ice-white flex items-center gap-2 arabic-text">
                 <Activity className="w-4 h-4 text-teal-prime" />
-                نتائج التحليل
+                {t('نتائج التحليل')}
               </h2>
               <StatusBadge
                 status={
@@ -380,13 +381,13 @@ export default function PlayerDashboard() {
               if (!completed?.analysis_data) {
                 return (
                   <div className="text-center py-6">
-                    <p className="text-ice-muted text-sm arabic-text mb-3">لم يتم تحليل أي فيديو بعد</p>
+                    <p className="text-ice-muted text-sm arabic-text mb-3">{t('لم يتم تحليل أي فيديو بعد')}</p>
                     <button
                       onClick={() => navigate('/player/upload')}
                       className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text mx-auto"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      ارفع فيديو
+                      {t('ارفع فيديو')}
                     </button>
                   </div>
                 )
@@ -400,25 +401,25 @@ export default function PlayerDashboard() {
                     {results.activity_score != null && (
                       <div className="bg-white/5 rounded-xl p-3 text-center">
                         <div className="text-2xl font-black font-display text-gradient-teal">{results.activity_score}%</div>
-                        <div className="text-xs text-ice-muted arabic-text">نشاط اللاعب</div>
+                        <div className="text-xs text-ice-muted arabic-text">{t('نشاط اللاعب')}</div>
                       </div>
                     )}
                     {results.touches_estimate != null && (
                       <div className="bg-white/5 rounded-xl p-3 text-center">
                         <div className="text-2xl font-bold font-display text-ice-white">{results.touches_estimate}</div>
-                        <div className="text-xs text-ice-muted arabic-text">لمسات</div>
+                        <div className="text-xs text-ice-muted arabic-text">{t('لمسات')}</div>
                       </div>
                     )}
                     {results.speed_estimate_kmh != null && (
                       <div className="bg-white/5 rounded-xl p-3 text-center">
                         <div className="text-2xl font-bold font-display text-ice-white">{results.speed_estimate_kmh}</div>
-                        <div className="text-xs text-ice-muted arabic-text">كم/س سرعة</div>
+                        <div className="text-xs text-ice-muted arabic-text">{t('كم/س سرعة')}</div>
                       </div>
                     )}
                     {results.possession_involvement != null && (
                       <div className="bg-white/5 rounded-xl p-3 text-center">
                         <div className="text-2xl font-bold font-display text-ice-white">{results.possession_involvement}%</div>
-                        <div className="text-xs text-ice-muted arabic-text">استحواذ</div>
+                        <div className="text-xs text-ice-muted arabic-text">{t('استحواذ')}</div>
                       </div>
                     )}
                   </div>
@@ -427,7 +428,7 @@ export default function PlayerDashboard() {
                   {results.activity_score != null && (
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-ice-muted arabic-text">نشاط اللاعب</span>
+                        <span className="text-ice-muted arabic-text">{t('نشاط اللاعب')}</span>
                         <span className="text-teal-prime font-medium">{results.activity_score}%</span>
                       </div>
                       <div className="h-2 bg-white/5 rounded-full overflow-hidden">
@@ -444,7 +445,7 @@ export default function PlayerDashboard() {
                   {/* Movement Zones */}
                   {results.movement_zones && results.movement_zones.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs text-ice-muted arabic-text">مناطق التحرك</p>
+                      <p className="text-xs text-ice-muted arabic-text">{t('مناطق التحرك')}</p>
                       {results.movement_zones.map((zone) => (
                         <div key={zone.zone} className="flex items-center gap-2">
                           <span className="text-xs text-ice-muted arabic-text w-12">{zone.zone}</span>
@@ -465,7 +466,7 @@ export default function PlayerDashboard() {
                   {/* Coach Notes */}
                   {results.notes && (
                     <div className="bg-white/5 rounded-xl p-3">
-                      <p className="text-xs text-ice-muted arabic-text mb-1">ملاحظات المدرب</p>
+                      <p className="text-xs text-ice-muted arabic-text mb-1">{t('ملاحظات المدرب')}</p>
                       <p className="text-sm text-ice-white arabic-text">{results.notes}</p>
                     </div>
                   )}
@@ -485,17 +486,17 @@ export default function PlayerDashboard() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-black text-ice-white flex items-center gap-2 arabic-text">
                 <Activity className="w-4 h-4 text-teal-prime" />
-                نتائج التحليل
+                {t('نتائج التحليل')}
               </h2>
             </div>
             <div className="text-center py-6">
-              <p className="text-ice-muted text-sm arabic-text mb-3">لم يتم تحليل أي فيديو بعد</p>
+              <p className="text-ice-muted text-sm arabic-text mb-3">{t('لم يتم تحليل أي فيديو بعد')}</p>
               <button
                 onClick={() => navigate('/player/upload')}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text mx-auto"
               >
                 <Upload className="w-3.5 h-3.5" />
-                ارفع فيديو
+                {t('ارفع فيديو')}
               </button>
             </div>
           </motion.div>
@@ -511,7 +512,7 @@ export default function PlayerDashboard() {
           >
             <h2 className="font-black text-ice-white flex items-center gap-2 mb-3 arabic-text">
               <MessageSquare className="w-4 h-4 text-teal-prime" />
-              ملاحظات المدرب
+              {t('ملاحظات المدرب')}
             </h2>
             <p className="text-ice-muted text-sm leading-relaxed arabic-text">
               {latestEval.notes}
@@ -528,16 +529,16 @@ export default function PlayerDashboard() {
         >
           <h2 className="font-black text-ice-white flex items-center gap-2 mb-4 arabic-text">
             <User className="w-4 h-4 text-teal-prime" />
-            البيانات الشخصية
+            {t('البيانات الشخصية')}
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: 'الرياضة', value: playerRecord.sport },
-              { label: 'المركز', value: playerRecord.position },
+              { label: t('الرياضة'), value: playerRecord.sport },
+              { label: t('المركز'), value: playerRecord.position },
               { label: 'العمر', value: playerRecord.age ? `${playerRecord.age} سنة` : null },
               { label: 'الطول', value: playerRecord.height_cm ? `${playerRecord.height_cm} سم` : null },
               { label: 'الوزن', value: playerRecord.weight_kg ? `${playerRecord.weight_kg} كغ` : null },
-              { label: 'القدم', value: playerRecord.dominant_foot === 'right' ? 'يمنى' : playerRecord.dominant_foot === 'left' ? 'يسرى' : playerRecord.dominant_foot === 'both' ? 'كلتاهما' : null },
+              { label: t('القدم'), value: playerRecord.dominant_foot === 'right' ? t('يمنى') : playerRecord.dominant_foot === 'left' ? t('يسرى') : playerRecord.dominant_foot === 'both' ? t('كلتاهما') : null },
             ].filter(item => item.value).map(({ label, value }) => (
               <div key={label} className="bg-white/5 rounded-xl p-3">
                 <div className="text-xs text-ice-muted arabic-text mb-0.5">{label}</div>
@@ -556,16 +557,16 @@ export default function PlayerDashboard() {
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="font-medium text-ice-white arabic-text">طلب مراجعة كاشف</h3>
+              <h3 className="font-medium text-ice-white arabic-text">{t('طلب مراجعة كاشف')}</h3>
               <p className="text-xs text-ice-muted mt-1 arabic-text">
-                أرسل ملفك للكشافين المسجلين في المنصة
+                {t('أرسل ملفك للكشافين المسجلين في المنصة')}
               </p>
             </div>
             <button
               onClick={() => trackEvent('scoutReviewRequested')}
               className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text w-full sm:w-auto flex-shrink-0"
             >
-              إرسال
+              {t('إرسال')}
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

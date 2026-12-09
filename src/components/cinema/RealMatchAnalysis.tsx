@@ -15,6 +15,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
+import { t } from '@/i18n'
 
 const TEAL = '#00DCC8'
 const ICE = '#EEEFEE'
@@ -44,21 +45,21 @@ function formatTime(t: number): string {
 // Fixed tactical interpretation (analyst claim vs proposal) — presented with an
 // explicit INCONCLUSIVE verdict because the CV data cannot prove or disprove it.
 const TACTICAL = {
-  claim: 'ادعاء المحلل: الفريق منفصل إلى مجموعة دفاعية ومجموعة هجومية متقدمة — «خمسة في الدفاع وخمسة في الهجوم».',
-  proposal: 'السيناريو المقترح: إنزال أحد المهاجمين المتقدمين إلى المساحة المركزية ليكون خيار تمرير أثناء بناء الهجمة، ويساعد في تأخير المرتدة عند فقدان الكرة.',
+  claim: t('ادعاء المحلل: الفريق منفصل إلى مجموعة دفاعية ومجموعة هجومية متقدمة — «خمسة في الدفاع وخمسة في الهجوم».'),
+  proposal: t('السيناريو المقترح: إنزال أحد المهاجمين المتقدمين إلى المساحة المركزية ليكون خيار تمرير أثناء بناء الهجمة، ويساعد في تأخير المرتدة عند فقدان الكرة.'),
   advantages: [
-    { label: 'ميزة بناء الهجمة', text: 'خيار تمرير إضافي في الوسط يخفف الضغط على حامل الكرة.' },
-    { label: 'ميزة الدفاع الانتقالي', text: 'لاعب أقرب للكرة عند فقدانها لتعطيل المرتدة بسرعة.' },
+    { label: t('ميزة بناء الهجمة'), text: t('خيار تمرير إضافي في الوسط يخفف الضغط على حامل الكرة.') },
+    { label: t('ميزة الدفاع الانتقالي'), text: t('لاعب أقرب للكرة عند فقدانها لتعطيل المرتدة بسرعة.') },
   ],
   risks: [
-    { label: 'فقدان العمق', text: 'نزول المهاجم مبكراً يقلل خيارات التمرير الأمامي والاختراق.' },
-    { label: 'ازدحام الوسط', text: 'تمركز خاطئ قد يزاحم خط الوسط ويقلل المساحة المتاحة.' },
+    { label: t('فقدان العمق'), text: t('نزول المهاجم مبكراً يقلل خيارات التمرير الأمامي والاختراق.') },
+    { label: t('ازدحام الوسط'), text: t('تمركز خاطئ قد يزاحم خط الوسط ويقلل المساحة المتاحة.') },
   ],
-  evidence: 'اللقطات تُظهر توزيع اللاعبين على أرض الملعب، لكن لا توجد معايرة ملعب ولا هوية لاعب مؤكدة ولا تعيين فريق موثوق.',
-  aiCan: 'كشف مواقع اللاعبين ورموزهم، وكشف الكرة (كشف فقط وليس مساراً مؤكداً).',
-  aiCannot: 'إثبات هوية اللاعبين، إحداثيات الملعب، السرعة/المسافة، أو أحداث الاستحواذ/التمرير/التسديد.',
-  verdict: 'لا تكفي المعلومات للحكم',
-  verdictNote: 'التحليل الحالي يكشف مواقع اللاعبين وتحركاتهم، لكنه لا يملك معايرة ملعب أو هوية لاعب أو أحداث استحواذ تُثبت أو تنفي الادعاء التكتيكي.',
+  evidence: t('اللقطات تُظهر توزيع اللاعبين على أرض الملعب، لكن لا توجد معايرة ملعب ولا هوية لاعب مؤكدة ولا تعيين فريق موثوق.'),
+  aiCan: t('كشف مواقع اللاعبين ورموزهم، وكشف الكرة (كشف فقط وليس مساراً مؤكداً).'),
+  aiCannot: t('إثبات هوية اللاعبين، إحداثيات الملعب، السرعة/المسافة، أو أحداث الاستحواذ/التمرير/التسديد.'),
+  verdict: t('لا تكفي المعلومات للحكم'),
+  verdictNote: t('التحليل الحالي يكشف مواقع اللاعبين وتحركاتهم، لكنه لا يملك معايرة ملعب أو هوية لاعب أو أحداث استحواذ تُثبت أو تنفي الادعاء التكتيكي.'),
 }
 
 export default function RealMatchAnalysis() {
@@ -149,12 +150,12 @@ export default function RealMatchAnalysis() {
         {!data && !error && (
           <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-ice-muted arabic-text">
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-teal-prime border-t-transparent" />
-            جارٍ تحميل بيانات التحليل…
+            {t('جارٍ تحميل بيانات التحليل…')}
           </div>
         )}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-ice-muted arabic-text">
-            مقطع هذه المباراة وبياناته محفوظة على جهاز التحليل، ولا تُعرض من هذا الرابط.
+            {t('مقطع هذه المباراة وبياناته محفوظة على جهاز التحليل، ولا تُعرض من هذا الرابط.')}
           </div>
         )}
 
@@ -225,7 +226,7 @@ export default function RealMatchAnalysis() {
               {showSpace && (
                 <div
                   className="absolute"
-                  title="المساحة المركزية المقترحة — افتراضي وتقريبي (إحداثيات الصورة)"
+                  title={t('المساحة المركزية المقترحة — افتراضي وتقريبي (إحداثيات الصورة)')}
                   style={{
                     left: '50%', top: '50%', width: '36%', height: '32%', transform: 'translate(-50%,-50%)',
                     border: '2px dashed rgba(255,184,0,0.6)', background: 'rgba(255,184,0,0.06)',
@@ -241,7 +242,7 @@ export default function RealMatchAnalysis() {
             {/* frozen badge */}
             {frozen && (
               <div className="absolute bottom-2 end-2 z-10 border border-[#00DCC8]/60 bg-[#000A0F]/85 px-2 py-1 text-[10px] font-bold text-[#00DCC8] md:text-xs arabic-text">
-                ⏸ إطار مجمّد — اقرأ المواقع والمسارات
+                {t('⏸ إطار مجمّد — اقرأ المواقع والمسارات')}
               </div>
             )}
 
@@ -250,13 +251,13 @@ export default function RealMatchAnalysis() {
               <span className="bg-[#00DCC8] px-2 py-0.5 font-display text-[9px] font-black tracking-wider text-[#000A0F] md:px-3 md:text-xs">ADA2AI</span>
               <span className="flex items-center gap-1.5 bg-[#000A0F]/90 px-2 py-0.5 font-sans text-[8px] font-bold tracking-[0.16em] text-[#EEEFEE] md:px-3 md:text-[11px]">
                 <span className={`h-1.5 w-1.5 rounded-full ${playing ? 'bg-[#00DCC8]' : 'bg-[#EEEFEE]'}`} />
-                {playing ? 'LIVE · تحليل' : 'ANALYSIS · تحليل'}
+                {playing ? t('LIVE · تحليل') : t('ANALYSIS · تحليل')}
               </span>
             </div>
 
             {/* provenance badge */}
             <div className="absolute end-2 top-2 z-10 border border-[#FFB800]/50 bg-[#000A0F]/85 px-2 py-1 text-[9px] font-bold text-[#FFB800] backdrop-blur-sm md:end-3 md:top-3 md:px-3 md:py-1.5 md:text-[11px] arabic-text">
-              تحليل المباراة — نتائج حقيقية
+              {t('تحليل المباراة — نتائج حقيقية')}
             </div>
           </>
         )}
@@ -269,24 +270,24 @@ export default function RealMatchAnalysis() {
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ice-muted arabic-text">
                 <input type="checkbox" checked={showIds} onChange={(e) => setShowIds(e.target.checked)} className="accent-[#00DCC8]" />
-                رموز اللاعبين
+                {t('رموز اللاعبين')}
               </label>
               <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ice-muted arabic-text">
                 <input type="checkbox" checked={showBall} onChange={(e) => setShowBall(e.target.checked)} className="accent-[#00DCC8]" />
-                الكرة
+                {t('الكرة')}
               </label>
               <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ice-muted arabic-text">
                 <input type="checkbox" checked={showTrails} onChange={(e) => setShowTrails(e.target.checked)} className="accent-[#00DCC8]" />
-                مسارات الحركة
+                {t('مسارات الحركة')}
               </label>
               <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ice-muted arabic-text">
                 <input type="checkbox" checked={showSpace} onChange={(e) => setShowSpace(e.target.checked)} className="accent-[#FFB800]" />
-                المساحة المقترحة
+                {t('المساحة المقترحة')}
               </label>
               <div className="flex items-center gap-3 border-s border-white/10 ps-3 text-[10px] text-ice-muted arabic-text">
-                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: RED }} /> أحمر (الاتفاق)</span>
-                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full border border-black/40" style={{ background: WHITE }} /> أبيض (المحرق)</span>
-                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TEAL }} /> غير محدد</span>
+                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: RED }} />{t('أحمر (الاتفاق)')}</span>
+                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full border border-black/40" style={{ background: WHITE }} />{t('أبيض (المحرق)')}</span>
+                <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TEAL }} />{t('غير محدد')}</span>
               </div>
               <button
                 type="button"
@@ -297,7 +298,7 @@ export default function RealMatchAnalysis() {
                 }}
                 className="border border-[#00DCC8]/50 px-3 py-1 text-xs font-bold text-[#00DCC8] transition-colors hover:bg-[#00DCC8]/10 arabic-text"
               >
-                {frozen ? 'إلغاء التجميد' : '⏸ تجميد الإطار'}
+                {frozen ? t('إلغاء التجميد') : t('⏸ تجميد الإطار')}
               </button>
               <span className="font-display text-xs tracking-wider text-teal-prime">{formatTime(time)} / {formatTime(duration)}</span>
             </div>
@@ -312,7 +313,7 @@ export default function RealMatchAnalysis() {
                 value={time}
                 onChange={(e) => seek(Number(e.target.value))}
                 className="w-full accent-[#00DCC8]"
-                aria-label="شريط التوقيت"
+                aria-label={t('شريط التوقيت')}
               />
               <div className="relative mt-1 h-3">
                 <div className="absolute inset-x-0 top-0 h-1 rounded-full bg-white/10" style={{ backgroundImage: `linear-gradient(90deg,#00DCC8,#00DCC8 ${progress * 100}%,transparent ${progress * 100}%)` }} />
@@ -328,14 +329,14 @@ export default function RealMatchAnalysis() {
                   />
                 ))}
               </div>
-              <p className="mt-1 text-[10px] text-ice-muted/70 arabic-text">النقاط الحمراء = كشف الكرة (يمكن الانتقال إليها بالنقر).</p>
+              <p className="mt-1 text-[10px] text-ice-muted/70 arabic-text">{t('النقاط الحمراء = كشف الكرة (يمكن الانتقال إليها بالنقر).')}</p>
             </div>
           </div>
 
           {/* ── provenance strip ── */}
           <div className="flex flex-wrap gap-2 border-t border-white/10 p-4 text-[11px]">
             <span className="px-2 py-1 text-[#00DCC8]" style={{ background: 'rgba(0,220,200,0.10)' }}>
-              تحليل المباراة · تحركات اللاعبين
+              {t('تحليل المباراة · تحركات اللاعبين')}
             </span>
             <span className="px-2 py-1 text-[#FFB800]" style={{ background: 'rgba(255,184,0,0.10)' }}>
               {data.team_assignment.note}
@@ -349,22 +350,22 @@ export default function RealMatchAnalysis() {
           <div className="border-t border-dashed border-[#FFB800]/40 p-4 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="border border-[#FFB800]/50 bg-[#FFB800]/10 px-2 py-0.5 text-[10px] font-bold text-[#FFB800] md:text-[11px] arabic-text">
-                التفسير التكتيكي — ادعاء مقابل سيناريو
+                {t('التفسير التكتيكي — ادعاء مقابل سيناريو')}
               </span>
               <span className="border border-[#FFB800] bg-[#FFB800]/15 px-2 py-0.5 font-display text-[10px] font-black tracking-wider text-[#FFB800] md:text-xs">
                 النتيجة: {TACTICAL.verdict}
               </span>
             </div>
 
-            <p className="mt-3 text-sm font-bold text-ice-white arabic-text">الادعاء الأصلي</p>
+            <p className="mt-3 text-sm font-bold text-ice-white arabic-text">{t('الادعاء الأصلي')}</p>
             <p className="mt-1 text-sm leading-relaxed text-ice-white/85 arabic-text">{TACTICAL.claim}</p>
 
-            <p className="mt-3 text-sm font-bold text-ice-white arabic-text">السيناريو المقترح</p>
+            <p className="mt-3 text-sm font-bold text-ice-white arabic-text">{t('السيناريو المقترح')}</p>
             <p className="mt-1 text-sm leading-relaxed text-ice-muted arabic-text">{TACTICAL.proposal}</p>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="border border-white/10 bg-white/[0.03] p-3">
-                <p className="text-xs font-bold text-[#00DCC8] arabic-text">مزايا محتملة</p>
+                <p className="text-xs font-bold text-[#00DCC8] arabic-text">{t('مزايا محتملة')}</p>
                 <ul className="mt-2 space-y-2">
                   {TACTICAL.advantages.map((a) => (
                     <li key={a.label} className="text-xs leading-relaxed text-ice-muted arabic-text">
@@ -374,7 +375,7 @@ export default function RealMatchAnalysis() {
                 </ul>
               </div>
               <div className="border border-white/10 bg-white/[0.03] p-3">
-                <p className="text-xs font-bold text-[#FF6B6B] arabic-text">مخاطر وعيوب</p>
+                <p className="text-xs font-bold text-[#FF6B6B] arabic-text">{t('مخاطر وعيوب')}</p>
                 <ul className="mt-2 space-y-2">
                   {TACTICAL.risks.map((r) => (
                     <li key={r.label} className="text-xs leading-relaxed text-ice-muted arabic-text">
@@ -386,9 +387,9 @@ export default function RealMatchAnalysis() {
             </div>
 
             <div className="mt-4 border border-white/10 bg-white/[0.02] p-3">
-              <p className="text-xs font-bold text-ice-white arabic-text">ما يُثبته الذكاء الاصطناعي</p>
+              <p className="text-xs font-bold text-ice-white arabic-text">{t('ما يُثبته الذكاء الاصطناعي')}</p>
               <p className="mt-1 text-xs leading-relaxed text-ice-muted arabic-text">{TACTICAL.aiCan}</p>
-              <p className="mt-2 text-xs font-bold text-ice-white arabic-text">ما لا يستطيع إثباته</p>
+              <p className="mt-2 text-xs font-bold text-ice-white arabic-text">{t('ما لا يستطيع إثباته')}</p>
               <p className="mt-1 text-xs leading-relaxed text-ice-muted arabic-text">{TACTICAL.aiCannot}</p>
             </div>
 
@@ -403,7 +404,7 @@ export default function RealMatchAnalysis() {
 
           {/* ── الأسئلة التكتيكية الثلاثة ── */}
           <div className="border-t border-white/10 p-4 md:p-5">
-            <p className="text-xs font-bold text-ice-white arabic-text">الأسئلة التكتيكية — الدليل من المباراة</p>
+            <p className="text-xs font-bold text-ice-white arabic-text">{t('الأسئلة التكتيكية — الدليل من المباراة')}</p>
             <div className="mt-3 space-y-2">
               {data.tactical.questions.map((q, i) => (
                 <div key={i} className="border border-white/10 bg-white/[0.02] p-3">

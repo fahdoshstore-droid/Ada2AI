@@ -9,8 +9,9 @@
 import { supabase, type Player } from '../lib/supabase'
 import { trackEvent } from '../lib/analytics'
 import type { VideoAnalysis } from './analysis'
+import { t } from '@/i18n'
 
-const CLUB_NAME = 'الروضة'
+const CLUB_NAME = t('الروضة')
 
 /** جلب كل لاعبي النادي */
 export async function getClubPlayers(): Promise<Player[]> {
@@ -138,7 +139,7 @@ export async function createPlayerViaEdgeFunction(data: {
   jerseyNumber?: string
 }): Promise<{ userId: string; email: string; tempPassword: string }> {
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session) throw new Error('غير مسجل دخول')
+  if (!session) throw new Error(t('غير مسجل دخول'))
 
   const response = await fetch(
     `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-player`,
@@ -154,7 +155,7 @@ export async function createPlayerViaEdgeFunction(data: {
   )
 
   const result = await response.json()
-  if (!response.ok) throw new Error(result.error || 'فشل إنشاء الحساب')
+  if (!response.ok) throw new Error(result.error || t('فشل إنشاء الحساب'))
 
   trackEvent('admin_player_created', { email: data.email })
   return result

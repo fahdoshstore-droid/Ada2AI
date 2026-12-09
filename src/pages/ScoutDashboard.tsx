@@ -25,12 +25,13 @@ import type { Player } from '../lib/supabase'
 import EvaluationReport from '../components/evaluation/EvaluationReport'
 import { trackEvent } from '../lib/analytics'
 import { useEvaluations } from '../hooks/useEvaluations'
+import { t } from '@/i18n'
 
-const filters = ['الكل', 'مهاجم', 'وسط', 'مدافع', 'حارس', 'جناح']
+const filters = ['الكل', t('مهاجم'), t('وسط'), t('مدافع'), t('حارس'), t('جناح')]
 
 export default function ScoutDashboard() {
   const navigate = useNavigate()
-  const [activeFilter, setActiveFilter] = useState('الكل')
+  const [activeFilter, setActiveFilter] = useState(t('الكل'))
   const [page, setPage] = useState(0)
   const [compareList, setCompareList] = useState<string[]>([])
   const [reportFor, setReportFor] = useState<Player | null>(null)
@@ -77,10 +78,10 @@ export default function ScoutDashboard() {
   function handleShare(playerId: string) {
     const url = `${window.location.origin}/#/player/${playerId}`
     navigator.clipboard.writeText(url).then(() => {
-      toast.success('تم نسخ رابط اللاعب')
+      toast.success(t('تم نسخ رابط اللاعب'))
       trackEvent('scoutSharedPlayer', { playerId })
     }).catch(() => {
-      toast.error('فشل نسخ الرابط')
+      toast.error(t('فشل نسخ الرابط'))
     })
   }
 
@@ -90,7 +91,7 @@ export default function ScoutDashboard() {
         return prev.filter(id => id !== playerId)
       }
       if (prev.length >= 2) {
-        toast.info('يمكنك مقارنة لاعبين فقط في نفس الوقت')
+        toast.info(t('يمكنك مقارنة لاعبين فقط في نفس الوقت'))
         return prev
       }
       trackEvent('scout_compare_added', { playerId })
@@ -109,12 +110,12 @@ export default function ScoutDashboard() {
   return (
     <div className="min-h-screen bg-[#000A0F]">
       <PageHeader
-        eyebrow="لوحة الكشافين"
+        eyebrow={t('لوحة الكشافين')}
         image={scoutStands}
         imagePosition="20% 40%"
         icon={UserSearch}
-        titleTop="اكتشف المواهب"
-        titleBottom="بذكاء اصطناعي متقدم"
+        titleTop={t('اكتشف المواهب')}
+        titleBottom={t('بذكاء اصطناعي متقدم')}
       />
 
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
@@ -122,7 +123,7 @@ export default function ScoutDashboard() {
           onClick={() => navigate('/match-report')}
           className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-prime/25 bg-teal-prime/5 px-4 py-3 text-sm font-medium text-teal-prime transition-colors hover:border-teal-prime/50 hover:bg-teal-prime/10 arabic-text"
         >
-          <span>تقرير المباراة — اللاعبون وبطاقات الهوية الرياضية</span>
+          <span>{t('تقرير المباراة — اللاعبون وبطاقات الهوية الرياضية')}</span>
           <span aria-hidden="true">←</span>
         </button>
       </div>
@@ -139,7 +140,7 @@ export default function ScoutDashboard() {
                 onClick={() => navigate(`/compare?ids=${compareList.join(',')}`)}
                 className="btn-primary text-sm arabic-text"
               >
-                مقارنة الآن
+                {t('مقارنة الآن')}
               </button>
             )}
           </div>
@@ -188,24 +189,24 @@ export default function ScoutDashboard() {
               }`}
             >
               <Filter className="w-4 h-4" />
-              <span className="arabic-text">تصفية متقدمة</span>
+              <span className="arabic-text">{t('تصفية متقدمة')}</span>
             </button>
           </div>
 
           {showAdvanced && (
             <div id="scout-advanced-filters" className="glass-card mb-8 grid gap-4 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm text-ice-muted arabic-text">
-                الاسم أو النادي
+                {t('الاسم أو النادي')}
                 <input
                   type="text"
                   value={nameQuery}
                   onChange={(e) => setNameQuery(e.target.value)}
-                  placeholder="ابحث…"
+                  placeholder={t('ابحث…')}
                   className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-ice-white outline-none focus:border-teal-prime/50"
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-sm text-ice-muted arabic-text">
-                العمر من
+                {t('العمر من')}
                 <input
                   type="number" min={5} max={60} inputMode="numeric"
                   value={minAge}
@@ -214,7 +215,7 @@ export default function ScoutDashboard() {
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-sm text-ice-muted arabic-text">
-                العمر إلى
+                {t('العمر إلى')}
                 <input
                   type="number" min={5} max={60} inputMode="numeric"
                   value={maxAge}
@@ -225,14 +226,14 @@ export default function ScoutDashboard() {
               <div className="flex flex-col justify-end gap-3">
                 <label className="flex items-center gap-2 text-sm text-ice-muted arabic-text">
                   <input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} className="accent-teal-prime" />
-                  الموثقون فقط
+                  {t('الموثقون فقط')}
                 </label>
                 <button
                   type="button"
                   onClick={() => { setNameQuery(''); setMinAge(''); setMaxAge(''); setVerifiedOnly(false) }}
                   className="self-start text-sm text-teal-prime hover:underline arabic-text"
                 >
-                  مسح التصفية
+                  {t('مسح التصفية')}
                 </button>
               </div>
               <p className="text-xs text-ice-muted/70 arabic-text sm:col-span-2 lg:col-span-4">
@@ -255,12 +256,12 @@ export default function ScoutDashboard() {
                 <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-4">
                   <AlertCircle className="w-8 h-8 text-red-400" />
                 </div>
-                <p className="text-ice-muted text-lg arabic-text mb-4">تعذّر تحميل بيانات اللاعبين</p>
+                <p className="text-ice-muted text-lg arabic-text mb-4">{t('تعذّر تحميل بيانات اللاعبين')}</p>
                 <button
                   onClick={() => window.location.reload()}
                   className="btn-ghost text-sm arabic-text"
                 >
-                  إعادة المحاولة
+                  {t('إعادة المحاولة')}
                 </button>
               </div>
             </div>
@@ -273,7 +274,7 @@ export default function ScoutDashboard() {
                 <div className="w-16 h-16 rounded-2xl bg-white/[0.03] flex items-center justify-center mx-auto mb-4">
                   <UserSearch className="w-8 h-8 text-ice-muted" />
                 </div>
-                <p className="text-ice-muted text-lg arabic-text">لا يوجد لاعبون في هذه الفئة</p>
+                <p className="text-ice-muted text-lg arabic-text">{t('لا يوجد لاعبون في هذه الفئة')}</p>
               </div>
             </div>
           )}
@@ -297,11 +298,11 @@ export default function ScoutDashboard() {
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3">
                           <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-teal-prime to-scout-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-teal-prime/20">
-                            {(player.name || '؟').charAt(0)}
+                            {(player.name || t('؟')).charAt(0)}
                           </div>
                           <div>
                             <h3 className="font-bold text-ice-white arabic-text font-display tracking-tight">
-                              {(player.name || 'غير معروف').split(' ')[0]}
+                              {(player.name || t('غير معروف')).split(' ')[0]}
                             </h3>
                             {player.position && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-prime/10 text-teal-prime border border-teal-prime/20 arabic-text">
@@ -312,7 +313,7 @@ export default function ScoutDashboard() {
                         </div>
                         {player.is_verified && (
                           <span className="status-badge status-badge--teal arabic-text">
-                            موثق
+                            {t('موثق')}
                           </span>
                         )}
                       </div>
@@ -320,15 +321,15 @@ export default function ScoutDashboard() {
                       <div className="grid grid-cols-3 gap-3 mb-4">
                         <div className="text-center bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
                           <div className="text-lg font-bold text-ice-white">{player.age || '-'}</div>
-                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">العمر</div>
+                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">{t('العمر')}</div>
                         </div>
                         <div className="text-center bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
                           <div className="text-lg font-bold text-ice-white">{player.jersey_number || '-'}</div>
-                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">القميص</div>
+                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">{t('القميص')}</div>
                         </div>
                         <div className="text-center bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
                           <div className="text-lg font-bold font-display text-gradient-hero">{latestOverall.get(player.id) ?? '—'}</div>
-                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">{latestOverall.has(player.id) ? 'تقييم المدرب' : 'لم يُقيَّم'}</div>
+                          <div className="text-[11px] text-ice-muted/60 arabic-text uppercase tracking-wider">{latestOverall.has(player.id) ? t('تقييم المدرب') : t('لم يُقيَّم')}</div>
                         </div>
                       </div>
 
@@ -340,7 +341,7 @@ export default function ScoutDashboard() {
                           className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-teal-prime/10 to-scout-blue/10 text-teal-prime text-xs font-semibold hover:from-teal-prime/20 hover:to-scout-blue/20 transition-all duration-200 arabic-text"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          عرض
+                          {t('عرض')}
                         </button>
 
                         {/* Evaluate — opens the scout report for this player */}
@@ -352,7 +353,7 @@ export default function ScoutDashboard() {
                               document.getElementById('scout-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                             )
                           }}
-                          title="تقييم"
+                          title={t('تقييم')}
                           aria-label={`تقييم ${player.name || 'اللاعب'}`}
                           className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 ${
                             reportFor?.id === player.id
@@ -366,7 +367,7 @@ export default function ScoutDashboard() {
                         {/* Compare — toggles local selection */}
                         <button
                           onClick={() => handleCompare(player.id)}
-                          title="مقارنة"
+                          title={t('مقارنة')}
                           className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 ${
                             isInCompare
                               ? 'bg-teal-prime/20 text-teal-prime shadow-md shadow-teal-prime/10'
@@ -378,8 +379,8 @@ export default function ScoutDashboard() {
 
                         {/* Download — coming soon */}
                         <button
-                          onClick={() => toast.info('تقارير PDF قريباً')}
-                          title="تنزيل التقرير"
+                          onClick={() => toast.info(t('تقارير PDF قريباً'))}
+                          title={t('تنزيل التقرير')}
                           className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.03] text-ice-muted hover:text-ice-white hover:bg-white/[0.06] transition-all duration-200"
                         >
                           <Download className="w-4 h-4" />
@@ -388,7 +389,7 @@ export default function ScoutDashboard() {
                         {/* Share — copies link to clipboard */}
                         <button
                           onClick={() => handleShare(player.id)}
-                          title="مشاركة"
+                          title={t('مشاركة')}
                           className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.03] text-ice-muted hover:text-ice-white hover:bg-white/[0.06] transition-all duration-200"
                         >
                           <Share2 className="w-4 h-4" />
@@ -410,7 +411,7 @@ export default function ScoutDashboard() {
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl glass-premium text-ice-muted hover:text-ice-white disabled:opacity-30 disabled:cursor-not-allowed transition-all arabic-text text-sm"
               >
                 <ChevronRight className="w-4 h-4" />
-                السابق
+                {t('السابق')}
               </button>
               <span className="text-ice-muted text-sm font-medium arabic-text">صفحة {page + 1}</span>
               <button
@@ -418,7 +419,7 @@ export default function ScoutDashboard() {
                 disabled={pagePlayers.length < pageSize}
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl glass-premium text-ice-muted hover:text-ice-white disabled:opacity-30 disabled:cursor-not-allowed transition-all arabic-text text-sm"
               >
-                التالي
+                {t('التالي')}
                 <ChevronLeft className="w-4 h-4" />
               </button>
             </div>

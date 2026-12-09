@@ -8,6 +8,7 @@ import { useAuth, isAdmin } from '../contexts/AuthContext';
 import { EASE, GhostNumber, Letterbox, SideReveal, SplitReveal, Stagger, StaggerItem } from '../components/cinema/Cinema';
 import coachTouchline from '../assets/cinema/coach-touchline.jpg';
 import MatchReportsPanel from '../components/coach/MatchReportsPanel';
+import { t } from '@/i18n'
 
 export default function CoachDashboard() {
   const { players, loading: playersLoading, error: playersError } = useCoachPlayers();
@@ -28,16 +29,16 @@ export default function CoachDashboard() {
   const losses = totalMatches - wins - draws;
 
   const teamStats = [
-    { label: 'المباريات', value: String(totalMatches), icon: Calendar, color: 'text-teal-prime' },
-    { label: 'الفوز', value: String(wins), icon: Target, color: 'text-teal-prime' },
-    { label: 'التعادل', value: String(draws), icon: Users, color: 'text-scout-blue' },
-    { label: 'الخسارة', value: String(losses), icon: TrendingUp, color: 'text-red-400' },
+    { label: t('المباريات'), value: String(totalMatches), icon: Calendar, color: 'text-teal-prime' },
+    { label: t('الفوز'), value: String(wins), icon: Target, color: 'text-teal-prime' },
+    { label: t('التعادل'), value: String(draws), icon: Users, color: 'text-scout-blue' },
+    { label: t('الخسارة'), value: String(losses), icon: TrendingUp, color: 'text-red-400' },
   ];
 
   return (
     <div className="bg-[#000A0F]">
       {/* Hero — cinematic touchline frame */}
-      <section className="relative flex min-h-[64svh] items-end overflow-hidden" aria-label="لوحة المدربين">
+      <section className="relative flex min-h-[64svh] items-end overflow-hidden" aria-label={t('لوحة المدربين')}>
         <motion.img
           src={coachTouchline}
           alt=""
@@ -57,11 +58,11 @@ export default function CoachDashboard() {
           <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-teal-prime">
             <span className="h-px w-10 bg-teal-prime" />
             <Dumbbell className="h-4 w-4" />
-            <span className="arabic-text">لوحة المدربين</span>
+            <span className="arabic-text">{t('لوحة المدربين')}</span>
           </div>
           <h1 className="text-5xl font-black leading-[1.22] tracking-tightest md:text-7xl lg:text-8xl">
-            <SplitReveal text="إدارة فريقك" immediate delay={0.3} className="block text-teal-prime arabic-text" />
-            <SplitReveal text="باحترافية عالية" immediate delay={0.55} className="block text-ice-white arabic-text" />
+            <SplitReveal text={t('إدارة فريقك')} immediate delay={0.3} className="block text-teal-prime arabic-text" />
+            <SplitReveal text={t('باحترافية عالية')} immediate delay={0.55} className="block text-ice-white arabic-text" />
           </h1>
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 16 }}
@@ -74,14 +75,14 @@ export default function CoachDashboard() {
                 className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-prime to-scout-blue px-6 py-3 text-sm font-bold text-navy-dark transition-all hover:shadow-xl hover:shadow-teal-prime/25 arabic-text"
               >
                 <Briefcase className="h-4 w-4" />
-                مساحة العمل
+                {t('مساحة العمل')}
               </button>
               <button
                 onClick={() => navigate('/coach/match-analysis')}
                 className="glass-card flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-teal-prime transition-colors hover:text-ice-white arabic-text"
               >
                 <PlayCircle className="h-4 w-4" />
-                تحليل المباراة
+                {t('تحليل المباراة')}
               </button>
               {showAdmin && (
                 <button
@@ -89,13 +90,12 @@ export default function CoachDashboard() {
                   className="glass-card flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-ice-muted transition-colors hover:text-ice-white arabic-text"
                 >
                   <Settings className="h-4 w-4" />
-                  لوحة الإدارة
+                  {t('لوحة الإدارة')}
                 </button>
               )}
             </div>
             <p className="max-w-2xl text-lg leading-relaxed text-ice-white/75 arabic-text">
-              أدوات متكاملة لإدارة الفريق، تخطيط التدريبات، تحليل الأداء،
-              واتخاذ قرارات تكتيكية مبنية على البيانات.
+              {t('أدوات متكاملة لإدارة الفريق، تخطيط التدريبات، تحليل الأداء، واتخاذ قرارات تكتيكية مبنية على البيانات.')}
             </p>
           </motion.div>
         </div>
@@ -112,12 +112,12 @@ export default function CoachDashboard() {
       {(playersError || matchesError) && !loading && (
         <div className="flex flex-col items-center justify-center py-20">
           <AlertCircle className="mb-4 h-12 w-12 text-red-400" />
-          <p className="mb-4 text-lg text-ice-muted arabic-text">تعذّر تحميل البيانات</p>
+          <p className="mb-4 text-lg text-ice-muted arabic-text">{t('تعذّر تحميل البيانات')}</p>
           <button
             onClick={() => window.location.reload()}
             className="rounded-xl bg-teal-prime/10 px-5 py-2.5 text-sm font-medium text-teal-prime transition-colors hover:bg-teal-prime/20 arabic-text"
           >
-            إعادة المحاولة
+            {t('إعادة المحاولة')}
           </button>
         </div>
       )}
@@ -126,7 +126,7 @@ export default function CoachDashboard() {
       {!loading && !playersError && !matchesError && players.length === 0 && matches.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20">
           <Users className="mb-4 h-16 w-16 text-ice-muted" />
-          <p className="text-lg text-ice-muted arabic-text">لا توجد بيانات متاحة</p>
+          <p className="text-lg text-ice-muted arabic-text">{t('لا توجد بيانات متاحة')}</p>
         </div>
       )}
 
@@ -159,7 +159,7 @@ export default function CoachDashboard() {
                     <h3 className="flex items-center gap-3 text-lg font-bold text-ice-white">
                       <span className="font-display text-2xl font-black text-teal-prime/80" aria-hidden="true">01</span>
                       <ClipboardList className="h-5 w-5 text-teal-prime" />
-                      <span className="arabic-text">المباريات الأخيرة</span>
+                      <span className="arabic-text">{t('المباريات الأخيرة')}</span>
                     </h3>
                     {matches.length > 5 && (
                       <button
@@ -167,20 +167,20 @@ export default function CoachDashboard() {
                         aria-expanded={showAllMatches}
                         className="text-sm text-teal-prime hover:underline arabic-text"
                       >
-                        {showAllMatches ? 'عرض أقل' : `عرض الكل (${matches.length})`}
+                        {showAllMatches ? t('عرض أقل') : `عرض الكل (${matches.length})`}
                       </button>
                     )}
                   </div>
                   {matches.length === 0 ? (
                     <div className="py-8 text-center">
-                      <p className="text-ice-muted arabic-text">لا توجد مباريات</p>
+                      <p className="text-ice-muted arabic-text">{t('لا توجد مباريات')}</p>
                     </div>
                   ) : (
                     <Stagger gap={0.08} delay={0.25} className="space-y-3">
                       {(showAllMatches ? matches : matches.slice(0, 5)).map((match) => {
                         const isWin = (match.home_score ?? 0) > (match.away_score ?? 0);
                         const isDraw = (match.home_score ?? 0) === (match.away_score ?? 0);
-                        const resultLabel = isWin ? 'فوز' : isDraw ? 'تعادل' : 'خسارة';
+                        const resultLabel = isWin ? t('فوز') : isDraw ? t('تعادل') : t('خسارة');
                         const score = `${match.home_score ?? 0}-${match.away_score ?? 0}`;
                         return (
                           <StaggerItem key={match.id} x={24} y={0} className="flex items-center justify-between rounded-xl bg-white/5 p-4">
@@ -212,7 +212,7 @@ export default function CoachDashboard() {
                     <h3 className="flex items-center gap-3 text-lg font-bold text-ice-white">
                       <span className="font-display text-2xl font-black text-teal-prime/80" aria-hidden="true">02</span>
                       <Users className="h-5 w-5 text-teal-prime" />
-                      <span className="arabic-text">أداء اللاعبين</span>
+                      <span className="arabic-text">{t('أداء اللاعبين')}</span>
                     </h3>
                     {players.length > 5 && (
                       <button
@@ -220,13 +220,13 @@ export default function CoachDashboard() {
                         aria-expanded={showAllPlayers}
                         className="text-sm text-teal-prime hover:underline arabic-text"
                       >
-                        {showAllPlayers ? 'عرض أقل' : `عرض الكل (${players.length})`}
+                        {showAllPlayers ? t('عرض أقل') : `عرض الكل (${players.length})`}
                       </button>
                     )}
                   </div>
                   {players.length === 0 ? (
                     <div className="py-8 text-center">
-                      <p className="text-ice-muted arabic-text">لا يوجد لاعبين</p>
+                      <p className="text-ice-muted arabic-text">{t('لا يوجد لاعبين')}</p>
                     </div>
                   ) : (
                     <Stagger gap={0.08} delay={0.3} className="space-y-3">
@@ -234,23 +234,23 @@ export default function CoachDashboard() {
                         <StaggerItem key={player.id} x={-24} y={0} className="flex items-center justify-between rounded-xl bg-white/5 p-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-teal-prime to-scout-blue text-sm font-bold text-white">
-                              {(player.name || '؟').charAt(0)}
+                              {(player.name || t('؟')).charAt(0)}
                             </div>
                             <div>
-                              <div className="text-sm font-medium text-ice-white arabic-text">{player.name || 'غير معروف'}</div>
+                              <div className="text-sm font-medium text-ice-white arabic-text">{player.name || t('غير معروف')}</div>
                               <div className="text-xs text-ice-muted">{player.position || '-'}</div>
                             </div>
                           </div>
                           <div className="flex items-center gap-4">
                             {player.age && (
                               <div className="text-center">
-                                <div className="text-xs text-ice-muted arabic-text">العمر</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('العمر')}</div>
                                 <div className="font-display font-bold text-ice-white">{player.age}</div>
                               </div>
                             )}
                             {player.height_cm && (
                               <div className="text-center">
-                                <div className="text-xs text-ice-muted arabic-text">الطول</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('الطول')}</div>
                                 <div className="font-display font-bold text-ice-white">{player.height_cm}</div>
                               </div>
                             )}
@@ -259,7 +259,7 @@ export default function CoachDashboard() {
                               className="flex items-center gap-1 rounded-lg bg-teal-prime/10 px-2.5 py-1.5 text-xs font-medium text-teal-prime transition-colors hover:bg-teal-prime/20 arabic-text"
                             >
                               <Star className="h-3 w-3" />
-                              تقييم
+                              {t('تقييم')}
                             </button>
                           </div>
                         </StaggerItem>
@@ -281,14 +281,14 @@ export default function CoachDashboard() {
                 <div className="mb-4 flex items-center justify-center gap-3">
                   <PlayCircle className="h-8 w-8 text-teal-prime" />
                 </div>
-                <h3 className="mb-2 text-xl font-bold text-ice-white arabic-text">خطط تدريبية مدعومة بالذكاء الاصطناعي</h3>
+                <h3 className="mb-2 text-xl font-bold text-ice-white arabic-text">{t('خطط تدريبية مدعومة بالذكاء الاصطناعي')}</h3>
                 <p className="mx-auto mb-6 max-w-xl text-ice-muted arabic-text">
-                  احصل على خطط تدريبية مخصصة لكل لاعب بناءً على تحليل أدائه ونقاط القوة والضعف
+                  {t('احصل على خطط تدريبية مخصصة لكل لاعب بناءً على تحليل أدائه ونقاط القوة والضعف')}
                 </p>
                 <button
                   onClick={() => navigate('/coach/workspace?tab=player-analysis')}
                   className="rounded-xl bg-gradient-to-r from-teal-prime to-scout-blue px-8 py-3 font-bold text-navy-dark transition-all hover:shadow-xl hover:shadow-teal-prime/25 arabic-text">
-                  إنشاء خطة تدريبية
+                  {t('إنشاء خطة تدريبية')}
                 </button>
               </div>
             </SideReveal>

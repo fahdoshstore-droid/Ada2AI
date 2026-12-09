@@ -33,6 +33,7 @@ import { supabase } from '../../lib/supabase'
 import PageHeader from '../../components/cinema/PageHeader'
 
 // ── Results Form ──────────────────────────────────────────────
+import { t } from '@/i18n'
 
 function ResultsForm({
   analysisId,
@@ -67,9 +68,9 @@ function ResultsForm({
       activity_score: activityScore,
       possession_involvement: possession,
       movement_zones: [
-        { zone: 'دفاعي', percentage: defensiveZone },
-        { zone: 'وسط', percentage: midZone },
-        { zone: 'هجومي', percentage: attackingZone },
+        { zone: t('دفاعي'), percentage: defensiveZone },
+        { zone: t('وسط'), percentage: midZone },
+        { zone: t('هجومي'), percentage: attackingZone },
       ],
       notes: notes || undefined,
     }
@@ -85,30 +86,30 @@ function ResultsForm({
     >
       <h4 className="text-sm font-bold text-teal-prime arabic-text flex items-center gap-2">
         <ClipboardList className="w-4 h-4" />
-        تسجيل نتائج التحليل
+        {t('تسجيل نتائج التحليل')}
       </h4>
 
       <div className="grid grid-cols-2 gap-3">
         {/* Touches */}
         <div>
-          <label className="text-xs text-ice-muted arabic-text block mb-1">عدد اللمسات</label>
+          <label className="text-xs text-ice-muted arabic-text block mb-1">{t('عدد اللمسات')}</label>
           <input
             type="number"
             value={touches}
             onChange={e => setTouches(e.target.value)}
-            placeholder="مثال: 45"
+            placeholder={t('مثال: 45')}
             className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none"
           />
         </div>
 
         {/* Speed */}
         <div>
-          <label className="text-xs text-ice-muted arabic-text block mb-1">السرعة (كم/س)</label>
+          <label className="text-xs text-ice-muted arabic-text block mb-1">{t('السرعة (كم/س)')}</label>
           <input
             type="number"
             value={speed}
             onChange={e => setSpeed(e.target.value)}
-            placeholder="مثال: 28"
+            placeholder={t('مثال: 28')}
             className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none"
           />
         </div>
@@ -117,7 +118,7 @@ function ResultsForm({
       {/* Activity Score Slider */}
       <div>
         <div className="flex justify-between text-xs mb-1">
-          <span className="text-ice-muted arabic-text">نشاط اللاعب</span>
+          <span className="text-ice-muted arabic-text">{t('نشاط اللاعب')}</span>
           <span className="text-teal-prime font-medium">{activityScore}%</span>
         </div>
         <input
@@ -133,7 +134,7 @@ function ResultsForm({
       {/* Possession Involvement Slider */}
       <div>
         <div className="flex justify-between text-xs mb-1">
-          <span className="text-ice-muted arabic-text">مشاركة في الاستحواذ</span>
+          <span className="text-ice-muted arabic-text">{t('مشاركة في الاستحواذ')}</span>
           <span className="text-teal-prime font-medium">{possession}%</span>
         </div>
         <input
@@ -148,12 +149,12 @@ function ResultsForm({
 
       {/* Movement Zones */}
       <div>
-        <p className="text-xs text-ice-muted arabic-text mb-2">مناطق التحرك (يجب أن مجموعها 100%)</p>
+        <p className="text-xs text-ice-muted arabic-text mb-2">{t('مناطق التحرك (يجب أن مجموعها 100%)')}</p>
         <div className="space-y-2">
           {[
-            { label: 'دفاعي', value: defensiveZone, setter: (v: number) => setZone('def', v) },
-            { label: 'وسط', value: midZone, setter: (v: number) => setZone('mid', v) },
-            { label: 'هجومي', value: attackingZone, setter: (v: number) => setZone('att', v) },
+            { label: t('دفاعي'), value: defensiveZone, setter: (v: number) => setZone('def', v) },
+            { label: t('وسط'), value: midZone, setter: (v: number) => setZone('mid', v) },
+            { label: t('هجومي'), value: attackingZone, setter: (v: number) => setZone('att', v) },
           ].map(zone => (
             <div key={zone.label} className="flex items-center gap-2">
               <span className="text-xs text-ice-muted arabic-text w-12">{zone.label}</span>
@@ -179,12 +180,12 @@ function ResultsForm({
 
       {/* Notes */}
       <div>
-        <label className="text-xs text-ice-muted arabic-text block mb-1">ملاحظات</label>
+        <label className="text-xs text-ice-muted arabic-text block mb-1">{t('ملاحظات')}</label>
         <textarea
           value={notes}
           onChange={e => setNotes(e.target.value)}
           rows={3}
-          placeholder="أضف ملاحظاتك عن أداء اللاعب..."
+          placeholder={t('أضف ملاحظاتك عن أداء اللاعب...')}
           className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none resize-none"
         />
       </div>
@@ -195,13 +196,13 @@ function ResultsForm({
           onClick={handleSubmit}
           className="px-6 py-2 rounded-xl btn-primary text-sm hover:shadow-xl hover:shadow-teal-prime/25 transition-all arabic-text"
         >
-          حفظ النتائج
+          {t('حفظ النتائج')}
         </button>
         <button
           onClick={onCancel}
           className="px-4 py-2 rounded-xl glass-card text-ice-muted text-sm hover:text-ice-white transition-colors arabic-text"
         >
-          إلغاء
+          {t('إلغاء')}
         </button>
       </div>
     </motion.div>
@@ -276,7 +277,7 @@ export default function CoachWorkspace() {
         date: matchDate || undefined,
       })
 
-      setUploadMsg('تم الرفع — التحليل سيبدأ قريباً')
+      setUploadMsg(t('تم الرفع — التحليل سيبدأ قريباً'))
       setOpponentTeam('')
       setMatchDate('')
       setOpponentVideo(null)
@@ -311,7 +312,7 @@ export default function CoachWorkspace() {
         date: playerUploadDate || undefined,
       })
 
-      setPlayerUploadMsg('تم الرفع — التحليل سيبدأ قريباً')
+      setPlayerUploadMsg(t('تم الرفع — التحليل سيبدأ قريباً'))
       setPlayerName('')
       setPlayerUploadDate('')
       setPlayerVideo(null)
@@ -325,11 +326,11 @@ export default function CoachWorkspace() {
   return (
     <div dir="rtl" className="min-h-screen bg-[#000A0F]">
       <PageHeader
-        eyebrow="لوحة المدربين"
+        eyebrow={t('لوحة المدربين')}
         icon={Briefcase}
-        titleTop="مساحة"
-        titleBottom="العمل"
-        description="تشكيل الفريق، والفيديوهات التي تنتظر تقييمك، وتحليل اللاعبين والمنافسين."
+        titleTop={t('مساحة')}
+        titleBottom={t('العمل')}
+        description={t('تشكيل الفريق، والفيديوهات التي تنتظر تقييمك، وتحليل اللاعبين والمنافسين.')}
         compact
       >
         <button
@@ -337,7 +338,7 @@ export default function CoachWorkspace() {
           className="mt-5 inline-flex items-center gap-1.5 text-sm text-ice-muted transition-colors hover:text-ice-white arabic-text"
         >
           <ArrowLeft className="w-4 h-4" />
-          رجوع إلى لوحة المدربين
+          {t('رجوع إلى لوحة المدربين')}
         </button>
       </PageHeader>
 
@@ -355,7 +356,7 @@ export default function CoachWorkspace() {
               }`}
             >
               <FileText className="w-4 h-4" />
-              التحليلات
+              {t('التحليلات')}
             </button>
             <button
               onClick={() => setActiveTab('opponent')}
@@ -366,7 +367,7 @@ export default function CoachWorkspace() {
               }`}
             >
               <Swords className="w-4 h-4" />
-              تحليل المنافس
+              {t('تحليل المنافس')}
             </button>
             <button
               onClick={() => setActiveTab('player-analysis')}
@@ -377,7 +378,7 @@ export default function CoachWorkspace() {
               }`}
             >
               <UploadIcon className="w-4 h-4" />
-              تحليل لاعب
+              {t('تحليل لاعب')}
             </button>
           </div>
 
@@ -394,7 +395,7 @@ export default function CoachWorkspace() {
           >
             <span className="flex items-center gap-2 font-medium text-teal-prime arabic-text">
               <ClipboardList className="h-4 w-4" />
-              تقرير المباراة — الفريق، اللاعبون، والهوية الرياضية
+              {t('تقرير المباراة — الفريق، اللاعبون، والهوية الرياضية')}
             </span>
             <ArrowLeft className="h-4 w-4 rotate-180 text-teal-prime/70" />
           </button>
@@ -404,7 +405,7 @@ export default function CoachWorkspace() {
           >
             <span className="flex items-center gap-2 font-medium text-teal-prime arabic-text">
               <Radar className="h-4 w-4" />
-              تحليل المباراة بالفيديو — هوية اللاعبين، ضبط الملعب، وخريطة التمركز
+              {t('تحليل المباراة بالفيديو — هوية اللاعبين، ضبط الملعب، وخريطة التمركز')}
             </span>
             <ArrowLeft className="h-4 w-4 rotate-180 text-teal-prime/70" />
           </button>
@@ -419,7 +420,7 @@ export default function CoachWorkspace() {
           animate={{ opacity: 1, y: 0 }}
           className="glass-card rounded-2xl p-5"
         >
-          <SectionHeader title="تشكيل الفريق" icon={<Users className="w-4 h-4" />} />
+          <SectionHeader title={t('تشكيل الفريق')} icon={<Users className="w-4 h-4" />} />
           <PitchView
             players={players ?? []}
             formation={formation}
@@ -437,8 +438,8 @@ export default function CoachWorkspace() {
             className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5"
           >
             <div>
-              <p className="text-sm font-bold text-ice-white arabic-text">لا توجد فيديوهات بانتظار تقييمك</p>
-              <p className="mt-1 text-xs text-ice-muted arabic-text">ارفع فيديو لاعب لتسجّل عليه اللمسات والسرعة ومناطق تحرّكه.</p>
+              <p className="text-sm font-bold text-ice-white arabic-text">{t('لا توجد فيديوهات بانتظار تقييمك')}</p>
+              <p className="mt-1 text-xs text-ice-muted arabic-text">{t('ارفع فيديو لاعب لتسجّل عليه اللمسات والسرعة ومناطق تحرّكه.')}</p>
             </div>
             <button
               type="button"
@@ -446,7 +447,7 @@ export default function CoachWorkspace() {
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-prime to-scout-blue px-5 py-2.5 text-sm font-bold text-navy-dark transition-all hover:shadow-lg hover:shadow-teal-prime/25 arabic-text"
             >
               <UploadIcon className="h-4 w-4" />
-              ارفع فيديو لاعب
+              {t('ارفع فيديو لاعب')}
             </button>
           </motion.div>
         ) : (
@@ -455,7 +456,7 @@ export default function CoachWorkspace() {
           animate={{ opacity: 1, y: 0 }}
           className="glass-card rounded-2xl p-5"
         >
-          <SectionHeader title="فيديوهات بانتظار تقييمك" icon={<Clock className="w-4 h-4" />} />
+          <SectionHeader title={t('فيديوهات بانتظار تقييمك')} icon={<Clock className="w-4 h-4" />} />
 
           {loadingPending ? (
             <div className="flex items-center justify-center py-8">
@@ -472,7 +473,7 @@ export default function CoachWorkspace() {
                       </div>
                       <div>
                         <p className="text-ice-white text-sm font-medium arabic-text">
-                          {analysis.title || 'تحليل فيديو'}
+                          {analysis.title || t('تحليل فيديو')}
                         </p>
                         <p className="text-ice-muted text-xs arabic-text">
                           {analysis.created_at
@@ -500,7 +501,7 @@ export default function CoachWorkspace() {
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-scout-blue/10 text-scout-blue text-xs font-medium hover:bg-scout-blue/20 transition-colors arabic-text disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5" />
-                        بدء التحليل
+                        {t('بدء التحليل')}
                       </button>
                     )}
                     {toUiStatus(analysis.status) === 'processing' && (
@@ -510,7 +511,7 @@ export default function CoachWorkspace() {
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-prime/10 text-teal-prime text-xs font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
                         >
                           <ClipboardList className="w-3.5 h-3.5" />
-                          تسجيل النتائج
+                          {t('تسجيل النتائج')}
                         </button>
                         <button
                           onClick={() => handleMarkFailed(analysis.id)}
@@ -518,7 +519,7 @@ export default function CoachWorkspace() {
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-400/10 text-red-400 text-xs font-medium hover:bg-red-400/20 transition-colors arabic-text disabled:opacity-50"
                         >
                           <XCircle className="w-3.5 h-3.5" />
-                          فشل التحليل
+                          {t('فشل التحليل')}
                         </button>
                       </>
                     )}
@@ -550,7 +551,7 @@ export default function CoachWorkspace() {
           transition={{ delay: 0.1 }}
           className="glass-card rounded-2xl p-5"
         >
-          <SectionHeader title="التحليلات المكتملة" icon={<BarChart3 className="w-4 h-4" />} />
+          <SectionHeader title={t('التحليلات المكتملة')} icon={<BarChart3 className="w-4 h-4" />} />
 
           {loadingCompleted ? (
             <div className="flex items-center justify-center py-8">
@@ -559,7 +560,7 @@ export default function CoachWorkspace() {
           ) : completed.length === 0 ? (
             <div className="text-center py-8">
               <BarChart3 className="w-10 h-10 text-ice-muted mx-auto mb-2" />
-              <p className="text-ice-muted text-sm arabic-text">لا توجد تحليلات مكتملة بعد</p>
+              <p className="text-ice-muted text-sm arabic-text">{t('لا توجد تحليلات مكتملة بعد')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -580,7 +581,7 @@ export default function CoachWorkspace() {
                         <CheckCircle className={`w-5 h-5 flex-shrink-0 ${isExample ? 'text-ice-muted' : 'text-teal-prime'}`} />
                         <div>
                           <p className="text-ice-white text-sm font-medium arabic-text">
-                            {analysis.title || 'تحليل فيديو'}
+                            {analysis.title || t('تحليل فيديو')}
                           </p>
                           <p className="text-ice-muted text-xs arabic-text">
                             {analysis.updated_at
@@ -592,7 +593,7 @@ export default function CoachWorkspace() {
                       <div className="flex items-center gap-2">
                         {isExample ? (
                           <span className="inline-flex items-center rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 text-xs text-gold arabic-text">
-                            مثال توضيحي
+                            {t('مثال توضيحي')}
                           </span>
                         ) : (
                           <StatusBadge status={toUiStatus(analysis.status)} />
@@ -605,7 +606,7 @@ export default function CoachWorkspace() {
                             }}
                             className="text-xs text-teal-prime hover:underline arabic-text"
                           >
-                            عرض اللاعب
+                            {t('عرض اللاعب')}
                           </button>
                         )}
                         {isExpanded ? (
@@ -619,7 +620,7 @@ export default function CoachWorkspace() {
                     {/* Expanded Results */}
                     {isExpanded && isExample && (
                       <p className="mt-3 border-t border-white/5 pt-3 text-xs text-ice-muted arabic-text">
-                        هذا سجل توضيحي لعرض شكل القائمة، ولا يحتوي على تحليل حقيقي لهذه المباراة.
+                        {t('هذا سجل توضيحي لعرض شكل القائمة، ولا يحتوي على تحليل حقيقي لهذه المباراة.')}
                       </p>
                     )}
                     <AnimatePresence>
@@ -634,25 +635,25 @@ export default function CoachWorkspace() {
                             {results.activity_score != null && (
                               <div className="bg-white/5 rounded-lg p-3 text-center">
                                 <div className="text-lg font-bold font-display text-teal-prime">{results.activity_score}%</div>
-                                <div className="text-xs text-ice-muted arabic-text">نشاط اللاعب</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('نشاط اللاعب')}</div>
                               </div>
                             )}
                             {results.touches_estimate != null && (
                               <div className="bg-white/5 rounded-lg p-3 text-center">
                                 <div className="text-lg font-bold font-display text-ice-white">{results.touches_estimate}</div>
-                                <div className="text-xs text-ice-muted arabic-text">لمسات</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('لمسات')}</div>
                               </div>
                             )}
                             {results.speed_estimate_kmh != null && (
                               <div className="bg-white/5 rounded-lg p-3 text-center">
                                 <div className="text-lg font-bold font-display text-ice-white">{results.speed_estimate_kmh}</div>
-                                <div className="text-xs text-ice-muted arabic-text">كم/س</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('كم/س')}</div>
                               </div>
                             )}
                             {results.possession_involvement != null && (
                               <div className="bg-white/5 rounded-lg p-3 text-center">
                                 <div className="text-lg font-bold font-display text-ice-white">{results.possession_involvement}%</div>
-                                <div className="text-xs text-ice-muted arabic-text">استحواذ</div>
+                                <div className="text-xs text-ice-muted arabic-text">{t('استحواذ')}</div>
                               </div>
                             )}
                           </div>
@@ -660,7 +661,7 @@ export default function CoachWorkspace() {
                           {/* Movement Zones */}
                           {results.movement_zones && results.movement_zones.length > 0 && (
                             <div className="space-y-1.5 mb-3">
-                              <p className="text-xs text-ice-muted arabic-text">مناطق التحرك</p>
+                              <p className="text-xs text-ice-muted arabic-text">{t('مناطق التحرك')}</p>
                               {results.movement_zones.map((zone) => (
                                 <div key={zone.zone} className="flex items-center gap-2">
                                   <span className="text-xs text-ice-muted arabic-text w-12">{zone.zone}</span>
@@ -679,7 +680,7 @@ export default function CoachWorkspace() {
                           {/* Notes */}
                           {results.notes && (
                             <div className="bg-white/5 rounded-lg p-3">
-                              <p className="text-xs text-ice-muted arabic-text mb-1">ملاحظات المدرب</p>
+                              <p className="text-xs text-ice-muted arabic-text mb-1">{t('ملاحظات المدرب')}</p>
                               <p className="text-sm text-ice-white arabic-text">{results.notes}</p>
                             </div>
                           )}
@@ -704,27 +705,27 @@ export default function CoachWorkspace() {
           >
             <h2 className="font-black font-display text-ice-white flex items-center gap-2 arabic-text">
               <Swords className="w-5 h-5 text-teal-prime" />
-              تحليل المنافس
+              {t('تحليل المنافس')}
             </h2>
             <p className="text-ice-muted text-sm arabic-text">
-              ارفع فيديو لفريق المنافس وسيتم إنشاء تحليل تلقائي في قائمة الانتظار
+              {t('ارفع فيديو لفريق المنافس وسيتم إنشاء تحليل تلقائي في قائمة الانتظار')}
             </p>
 
             {/* Team Name */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">اسم الفريق المنافس</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('اسم الفريق المنافس')}</label>
               <input
                 type="text"
                 value={opponentTeam}
                 onChange={e => setOpponentTeam(e.target.value)}
-                placeholder="مثال: الهلال"
+                placeholder={t('مثال: الهلال')}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none"
               />
             </div>
 
             {/* Match Date */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">تاريخ المباراة (اختياري)</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('تاريخ المباراة (اختياري)')}</label>
               <input
                 type="date"
                 value={matchDate}
@@ -735,11 +736,11 @@ export default function CoachWorkspace() {
 
             {/* Video Upload */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">فيديو المنافس</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('فيديو المنافس')}</label>
               <label className="flex flex-col items-center justify-center gap-2 px-4 py-6 bg-white/5 border border-dashed border-white/20 rounded-xl cursor-pointer hover:border-teal-prime/40 transition-colors">
                 <UploadIcon className="w-8 h-8 text-ice-muted" />
                 <span className="text-sm text-ice-muted arabic-text">
-                  {opponentVideo ? opponentVideo.name : 'اختر ملف الفيديو'}
+                  {opponentVideo ? opponentVideo.name : t('اختر ملف الفيديو')}
                 </span>
                 <input
                   type="file"
@@ -752,12 +753,12 @@ export default function CoachWorkspace() {
 
             {/* Tactical Notes */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">ملاحظات تكتيكية</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('ملاحظات تكتيكية')}</label>
               <textarea
                 value={tacticalNotes}
                 onChange={e => setTacticalNotes(e.target.value)}
                 rows={4}
-                placeholder="أضف ملاحظاتك عن أسلوب اللعب، نقاط الضعف، إلخ..."
+                placeholder={t('أضف ملاحظاتك عن أسلوب اللعب، نقاط الضعف، إلخ...')}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none resize-none"
               />
             </div>
@@ -771,12 +772,12 @@ export default function CoachWorkspace() {
               {uploading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  جارٍ الرفع...
+                  {t('جارٍ الرفع...')}
                 </>
               ) : (
                 <>
                   <UploadIcon className="w-4 h-4" />
-                  رفع وتحليل
+                  {t('رفع وتحليل')}
                 </>
               )}
             </button>
@@ -799,27 +800,27 @@ export default function CoachWorkspace() {
           >
             <h2 className="font-black font-display text-ice-white flex items-center gap-2 arabic-text">
               <UploadIcon className="w-5 h-5 text-teal-prime" />
-              تحليل لاعب
+              {t('تحليل لاعب')}
             </h2>
             <p className="text-ice-muted text-sm arabic-text">
-              ارفع فيديو للاعب وسيتم إنشاء تحليل تلقائي في قائمة الانتظار
+              {t('ارفع فيديو للاعب وسيتم إنشاء تحليل تلقائي في قائمة الانتظار')}
             </p>
 
             {/* Player Name */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">اسم اللاعب</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('اسم اللاعب')}</label>
               <input
                 type="text"
                 value={playerName}
                 onChange={e => setPlayerName(e.target.value)}
-                placeholder="مثال: أحمد العلي"
+                placeholder={t('مثال: أحمد العلي')}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-ice-white arabic-text focus:border-teal-prime/50 focus:outline-none"
               />
             </div>
 
             {/* Upload Date */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">تاريخ التسجيل (اختياري)</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('تاريخ التسجيل (اختياري)')}</label>
               <input
                 type="date"
                 value={playerUploadDate}
@@ -830,11 +831,11 @@ export default function CoachWorkspace() {
 
             {/* Video Upload */}
             <div>
-              <label className="text-xs text-ice-muted arabic-text block mb-1">فيديو اللاعب</label>
+              <label className="text-xs text-ice-muted arabic-text block mb-1">{t('فيديو اللاعب')}</label>
               <label className="flex flex-col items-center justify-center gap-2 px-4 py-6 bg-white/5 border border-dashed border-white/20 rounded-xl cursor-pointer hover:border-teal-prime/40 transition-colors">
                 <UploadIcon className="w-8 h-8 text-ice-muted" />
                 <span className="text-sm text-ice-muted arabic-text">
-                  {playerVideo ? playerVideo.name : 'اختر ملف الفيديو'}
+                  {playerVideo ? playerVideo.name : t('اختر ملف الفيديو')}
                 </span>
                 <input
                   type="file"
@@ -854,12 +855,12 @@ export default function CoachWorkspace() {
               {uploading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  جارٍ الرفع...
+                  {t('جارٍ الرفع...')}
                 </>
               ) : (
                 <>
                   <UploadIcon className="w-4 h-4" />
-                  رفع وتحليل
+                  {t('رفع وتحليل')}
                 </>
               )}
             </button>

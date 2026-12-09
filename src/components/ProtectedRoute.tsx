@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth, roleDashboard } from '../contexts/AuthContext'
+import { t } from '@/i18n'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -48,29 +49,29 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
             </svg>
           </div>
-          <h2 className="text-xl font-bold text-ice-white arabic-text mb-2">فشل تحميل الملف الشخصي</h2>
+          <h2 className="text-xl font-bold text-ice-white arabic-text mb-2">{t('فشل تحميل الملف الشخصي')}</h2>
           <p className="text-ice-muted arabic-text text-sm mb-4">
-            {profileError || 'تعذر تحميل بيانات الملف الشخصي. يرجى المحاولة مرة أخرى.'}
+            {profileError || t('تعذر تحميل بيانات الملف الشخصي. يرجى المحاولة مرة أخرى.')}
           </p>
           <div className="flex flex-col gap-2 mt-2">
             <button
               onClick={() => { setProfileTimedOut(false); refreshProfile() }}
               className="px-6 py-2.5 rounded-lg bg-gradient-to-r from-teal-prime to-scout-blue text-navy-dark font-semibold arabic-text hover:shadow-lg hover:shadow-teal-prime/25 transition-all"
             >
-              إعادة المحاولة
+              {t('إعادة المحاولة')}
             </button>
             <div className="flex gap-2">
               <button
                 onClick={() => window.location.href = '/'}
                 className="flex-1 px-4 py-2 rounded-lg border border-ice-muted/20 text-ice-muted text-sm arabic-text hover:bg-white/5 transition-colors"
               >
-                العودة للرئيسية
+                {t('العودة للرئيسية')}
               </button>
               <button
                 onClick={() => { signOut(); window.location.href = '/login' }}
                 className="flex-1 px-4 py-2 rounded-lg border border-red-500/30 text-red-400 text-sm arabic-text hover:bg-red-500/10 transition-colors"
               >
-                تسجيل الخروج
+                {t('تسجيل الخروج')}
               </button>
             </div>
           </div>
@@ -85,7 +86,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
       <div className="min-h-screen bg-navy flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-teal-prime border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-ice-muted arabic-text text-sm">جاري تحميل الملف الشخصي...</p>
+          <p className="text-ice-muted arabic-text text-sm">{t('جاري تحميل الملف الشخصي...')}</p>
         </div>
       </div>
     )
@@ -101,12 +102,12 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   return <>{children}</>
 }
 
-const ROLE_LABEL: Record<string, string> = { player: 'لاعب', coach: 'مدرب', scout: 'كشاف', admin: 'مدير' }
-const AREA_LABEL: Record<string, string> = { player: 'صفحات اللاعبين', coach: 'لوحة المدربين', scout: 'لوحة الكشافين', admin: 'لوحة الإدارة' }
+const ROLE_LABEL: Record<string, string> = { player: t('لاعب'), coach: t('مدرب'), scout: t('كشاف'), admin: t('مدير') }
+const AREA_LABEL: Record<string, string> = { player: t('صفحات اللاعبين'), coach: t('لوحة المدربين'), scout: t('لوحة الكشافين'), admin: t('لوحة الإدارة') }
 
 function RoleMismatch({ required, current, onSwitch }: { required: string[]; current: string; onSwitch: () => void }) {
-  const area = AREA_LABEL[required[0]] ?? 'هذه الصفحة'
-  const needed = required.map(r => ROLE_LABEL[r] ?? r).join(' أو ')
+  const area = AREA_LABEL[required[0]] ?? t('هذه الصفحة')
+  const needed = required.map(r => ROLE_LABEL[r] ?? r).join(t('أو'))
   return (
     <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[#000A0F] px-4 pt-20">
       <div className="w-full max-w-md border border-white/10 bg-white/[0.03] p-8 text-center">
@@ -117,10 +118,10 @@ function RoleMismatch({ required, current, onSwitch }: { required: string[]; cur
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link to={roleDashboard(current as Parameters<typeof roleDashboard>[0])} className="btn-primary justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm arabic-text">
-            اذهب إلى لوحتك
+            {t('اذهب إلى لوحتك')}
           </Link>
           <button type="button" onClick={onSwitch} className="whitespace-nowrap rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-ice-white transition-colors hover:border-teal-prime/50 arabic-text">
-            سجّل الدخول بحساب آخر
+            {t('سجّل الدخول بحساب آخر')}
           </button>
         </div>
       </div>

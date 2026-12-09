@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Search, BarChart3, Activity, Zap, Target, TrendingUp, User } from 'lucide-react';
 import { usePlayers } from '../hooks/usePlayers';
 import { useEvaluations } from '../hooks/useEvaluations';
+import { t } from '@/i18n'
 
 export default function PlayerAnalysis() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,10 +31,10 @@ export default function PlayerAnalysis() {
     const eval_ = getLatestEvaluation(playerId);
     if (!eval_) return null;
     return [
-      { name: 'تقني', value: eval_.technical },
-      { name: 'تكتيكي', value: eval_.tactical },
-      { name: 'بدني', value: eval_.physical },
-      { name: 'ذهني', value: eval_.mental },
+      { name: t('تقني'), value: eval_.technical },
+      { name: t('تكتيكي'), value: eval_.tactical },
+      { name: t('بدني'), value: eval_.physical },
+      { name: t('ذهني'), value: eval_.mental },
     ];
   };
 
@@ -45,12 +46,12 @@ export default function PlayerAnalysis() {
   return (
     <div className="min-h-screen bg-[#000A0F]">
       <PageHeader
-        eyebrow="تحليل اللاعب"
+        eyebrow={t('تحليل اللاعب')}
         image={playerSprint}
         imagePosition="18% 45%"
         icon={Activity}
-        titleTop="تحليل شامل للاعب"
-        description="أدخل اسم اللاعب أو رقم الهوية للحصول على تحليل مفصل وشامل لأدائه"
+        titleTop={t('تحليل شامل للاعب')}
+        description={t('أدخل اسم اللاعب أو رقم الهوية للحصول على تحليل مفصل وشامل لأدائه')}
       >
         <div className="mt-10">
             {/* Search Bar — HUGE and prominent */}
@@ -63,7 +64,7 @@ export default function PlayerAnalysis() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث عن لاعب..."
+                  placeholder={t('ابحث عن لاعب...')}
                   className="flex-1 bg-transparent text-ice-white text-lg placeholder:text-ice-muted/60 outline-none py-2 arabic-text font-display tracking-tight"
                 />
                 <button
@@ -71,7 +72,7 @@ export default function PlayerAnalysis() {
                   onClick={() => document.getElementById('player-analysis-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="btn-primary px-6 py-3 text-sm font-bold arabic-text"
                 >
-                  تحليل
+                  {t('تحليل')}
                 </button>
               </div>
             </div>
@@ -92,7 +93,7 @@ export default function PlayerAnalysis() {
             <div className="w-16 h-16 rounded-2xl bg-white/[0.03] flex items-center justify-center mx-auto mb-4">
               <User className="w-8 h-8 text-ice-muted" />
             </div>
-            <p className="text-ice-muted text-lg arabic-text">لا يوجد لاعبين في قاعدة البيانات</p>
+            <p className="text-ice-muted text-lg arabic-text">{t('لا يوجد لاعبين في قاعدة البيانات')}</p>
           </div>
         </div>
       )}
@@ -103,7 +104,7 @@ export default function PlayerAnalysis() {
             <div className="w-16 h-16 rounded-2xl bg-white/[0.03] flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-ice-muted" />
             </div>
-            <p className="text-ice-muted text-lg arabic-text">لا توجد نتائج مطابقة للبحث</p>
+            <p className="text-ice-muted text-lg arabic-text">{t('لا توجد نتائج مطابقة للبحث')}</p>
           </div>
         </div>
       )}
@@ -125,21 +126,21 @@ export default function PlayerAnalysis() {
                     <span className="h-px w-8 bg-teal-prime" />
                     <span className="arabic-text">الهوية الرياضية{selectedPlayer.position ? ` · ${selectedPlayer.position}` : ''}</span>
                   </div>
-                  <h2 className="mb-5 text-4xl font-black leading-[1.15] tracking-tightest text-ice-white arabic-text">{selectedPlayer.name || 'غير معروف'}</h2>
+                  <h2 className="mb-5 text-4xl font-black leading-[1.15] tracking-tightest text-ice-white arabic-text">{selectedPlayer.name || t('غير معروف')}</h2>
                   
                   {selectedEval && (
                     <div className="mb-6">
-                      <p className="text-xs text-ice-muted arabic-text">تقييم المدرب</p>
+                      <p className="text-xs text-ice-muted arabic-text">{t('تقييم المدرب')}</p>
                       <span className="font-display text-7xl font-black leading-none text-teal-prime">{selectedEval.overall}</span>
                     </div>
                   )}
                   
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { label: 'العمر', value: selectedPlayer.age || '-' },
+                      { label: t('العمر'), value: selectedPlayer.age || '-' },
                       { label: 'الطول', value: selectedPlayer.height_cm ? `${selectedPlayer.height_cm} سم` : '-' },
                       { label: 'الوزن', value: selectedPlayer.weight_kg ? `${selectedPlayer.weight_kg} كغ` : '-' },
-                      { label: 'القدم', value: selectedPlayer.dominant_foot === 'right' ? 'يمنى' : selectedPlayer.dominant_foot === 'left' ? 'يسرى' : '-' },
+                      { label: t('القدم'), value: selectedPlayer.dominant_foot === 'right' ? t('يمنى') : selectedPlayer.dominant_foot === 'left' ? t('يسرى') : '-' },
                     ].map((stat) => (
                       <div key={stat.label} className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
                         <div className="text-lg font-bold text-ice-white">{stat.value}</div>
@@ -161,7 +162,7 @@ export default function PlayerAnalysis() {
                 <div className="glass-premium rounded-2xl p-6 border border-white/[0.06]">
                   <h3 className="text-lg font-bold text-ice-white mb-6 flex items-center gap-2 arabic-text font-display tracking-tight">
                     <BarChart3 className="w-5 h-5 text-teal-prime" />
-                    تحليل المهارات
+                    {t('تحليل المهارات')}
                   </h3>
                   
                   {selectedSkills ? (
@@ -186,7 +187,7 @@ export default function PlayerAnalysis() {
                     </div>
                   ) : (
                     <div className="text-center py-8">
-                      <p className="text-ice-muted arabic-text">لا يوجد تقييم متاح لهذا اللاعب</p>
+                      <p className="text-ice-muted arabic-text">{t('لا يوجد تقييم متاح لهذا اللاعب')}</p>
                     </div>
                   )}
                 </div>
@@ -194,10 +195,10 @@ export default function PlayerAnalysis() {
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
                   {[
-                    { icon: Target, label: 'تقني', value: selectedEval?.technical ?? '-' },
-                    { icon: Zap, label: 'تكتيكي', value: selectedEval?.tactical ?? '-' },
-                    { icon: TrendingUp, label: 'بدني', value: selectedEval?.physical ?? '-' },
-                    { icon: Activity, label: 'ذهني', value: selectedEval?.mental ?? '-' },
+                    { icon: Target, label: t('تقني'), value: selectedEval?.technical ?? '-' },
+                    { icon: Zap, label: t('تكتيكي'), value: selectedEval?.tactical ?? '-' },
+                    { icon: TrendingUp, label: t('بدني'), value: selectedEval?.physical ?? '-' },
+                    { icon: Activity, label: t('ذهني'), value: selectedEval?.mental ?? '-' },
                   ].map((stat, i) => {
                     const Icon = stat.icon;
                     return (
@@ -231,7 +232,7 @@ export default function PlayerAnalysis() {
             >
               <h3 className="text-lg font-bold text-ice-white mb-6 flex items-center gap-2 arabic-text font-display tracking-tight">
                 <TrendingUp className="w-5 h-5 text-teal-prime" />
-                تطور الأداء عبر الزمن
+                {t('تطور الأداء عبر الزمن')}
               </h3>
               {evaluations.filter(e => e.player_id === selectedPlayer.id).length > 0 ? (
                 <div className="relative h-48 flex items-end gap-2">
@@ -256,7 +257,7 @@ export default function PlayerAnalysis() {
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-ice-muted arabic-text">لا توجد بيانات أداء كافية</p>
+                  <p className="text-ice-muted arabic-text">{t('لا توجد بيانات أداء كافية')}</p>
                 </div>
               )}
             </motion.div>

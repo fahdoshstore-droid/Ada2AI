@@ -16,6 +16,7 @@ import {
   AlertCircle, CheckCircle, Star
 } from 'lucide-react'
 import type { StatusKey } from '../../lib/tokens'
+import { t } from '@/i18n'
 
 export default function RawdhaDashboard() {
   const navigate = useNavigate()
@@ -50,18 +51,18 @@ export default function RawdhaDashboard() {
           <div className="mb-8">
             <div className="mb-4 flex items-center gap-3 text-sm font-semibold text-teal-prime">
               <span className="h-px w-10 bg-teal-prime" />
-              <span className="arabic-text">لوحة النادي</span>
+              <span className="arabic-text">{t('لوحة النادي')}</span>
             </div>
-            <h1 className="text-4xl font-black leading-[1.2] tracking-tightest text-teal-prime md:text-6xl arabic-text">نادي الروضة</h1>
+            <h1 className="text-4xl font-black leading-[1.2] tracking-tightest text-teal-prime md:text-6xl arabic-text">{t('نادي الروضة')}</h1>
           </div>
 
           {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-4">
             {[
-              { label: 'اللاعبون', value: stats.playersCount, icon: <Users className="w-4 h-4" />, color: 'text-teal-prime' },
-              { label: 'التحليلات', value: stats.videosCount, icon: <Video className="w-4 h-4" />, color: 'text-scout-blue' },
-              { label: 'المكتملة', value: stats.completedCount, icon: <CheckCircle className="w-4 h-4" />, color: 'text-emerald-400' },
-              { label: 'التقييمات', value: stats.ratingsCount, icon: <Star className="w-4 h-4" />, color: 'text-teal-prime' },
+              { label: t('اللاعبون'), value: stats.playersCount, icon: <Users className="w-4 h-4" />, color: 'text-teal-prime' },
+              { label: t('التحليلات'), value: stats.videosCount, icon: <Video className="w-4 h-4" />, color: 'text-scout-blue' },
+              { label: t('المكتملة'), value: stats.completedCount, icon: <CheckCircle className="w-4 h-4" />, color: 'text-emerald-400' },
+              { label: t('التقييمات'), value: stats.ratingsCount, icon: <Star className="w-4 h-4" />, color: 'text-teal-prime' },
             ].map(({ label, value, icon, color }) => (
               <div key={label} className="bg-[#000A0F] p-5">
                 <div className={`mb-3 flex items-center gap-2 text-xs text-ice-muted arabic-text`}>
@@ -88,7 +89,7 @@ export default function RawdhaDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-black text-ice-white flex items-center gap-2 arabic-text">
               <Users className="w-4 h-4 text-teal-prime" />
-              اللاعبون النشطون
+              {t('اللاعبون النشطون')}
             </h2>
             <span className="text-xs text-ice-muted arabic-text">
               {players.length} لاعب
@@ -102,7 +103,7 @@ export default function RawdhaDashboard() {
             </div>
           ) : players.length === 0 ? (
             <div className="text-center py-6">
-              <p className="text-ice-muted text-sm arabic-text">لا يوجد لاعبون مسجلون للنادي حالياً</p>
+              <p className="text-ice-muted text-sm arabic-text">{t('لا يوجد لاعبون مسجلون للنادي حالياً')}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -137,7 +138,7 @@ export default function RawdhaDashboard() {
                         onClick={() => navigate(`/player/${player.id}`)}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-teal-prime hover:bg-teal-prime/10 transition-colors arabic-text"
                       >
-                        عرض الملف
+                        {t('عرض الملف')}
                         <ChevronLeft className="w-3 h-3" />
                       </button>
                     </div>
@@ -158,20 +159,20 @@ export default function RawdhaDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-black text-ice-white flex items-center gap-2 arabic-text">
               <Activity className="w-4 h-4 text-teal-prime" />
-              التحليلات الأخيرة
+              {t('التحليلات الأخيرة')}
             </h2>
             <button
               onClick={() => navigate('/coach/workspace')}
               className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-teal-prime hover:bg-teal-prime/10 transition-colors arabic-text"
             >
-              مساحة عمل المدرب
+              {t('مساحة عمل المدرب')}
               <ChevronLeft className="w-3 h-3" />
             </button>
           </div>
 
           {recentAnalyses.length === 0 ? (
             <div className="text-center py-6">
-              <p className="text-ice-muted text-sm arabic-text">لا توجد تحليلات بعد</p>
+              <p className="text-ice-muted text-sm arabic-text">{t('لا توجد تحليلات بعد')}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -185,7 +186,7 @@ export default function RawdhaDashboard() {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-ice-white arabic-text truncate">
-                        {matchingPlayer?.name ?? analysis.title ?? 'تحليل'}
+                        {matchingPlayer?.name ?? analysis.title ?? t('تحليل')}
                       </p>
                       <p className="text-xs text-ice-muted arabic-text">
                         {analysis.date ?? analysis.created_at?.slice(0, 10)}
@@ -208,7 +209,7 @@ export default function RawdhaDashboard() {
         >
           <h2 className="font-black text-ice-white flex items-center gap-2 mb-4 arabic-text">
             <BarChart3 className="w-4 h-4 text-teal-prime" />
-            إجراءات سريعة
+            {t('إجراءات سريعة')}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -221,8 +222,8 @@ export default function RawdhaDashboard() {
                   <Upload className="w-5 h-5 text-teal-prime" />
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-ice-white arabic-text">رفع فيديو جديد</p>
-                  <p className="text-xs text-ice-muted arabic-text">ارفع مقطع أدائك</p>
+                  <p className="text-sm font-medium text-ice-white arabic-text">{t('رفع فيديو جديد')}</p>
+                  <p className="text-xs text-ice-muted arabic-text">{t('ارفع مقطع أدائك')}</p>
                 </div>
               </button>
             )}
@@ -236,8 +237,8 @@ export default function RawdhaDashboard() {
                   <UserCheck className="w-5 h-5 text-scout-blue" />
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-ice-white arabic-text">تقييم لاعب</p>
-                  <p className="text-xs text-ice-muted arabic-text">سجّل نتائج التحليل</p>
+                  <p className="text-sm font-medium text-ice-white arabic-text">{t('تقييم لاعب')}</p>
+                  <p className="text-xs text-ice-muted arabic-text">{t('سجّل نتائج التحليل')}</p>
                 </div>
               </button>
             )}
@@ -250,8 +251,8 @@ export default function RawdhaDashboard() {
                 <Search className="w-5 h-5 text-teal-prime" />
               </div>
               <div className="text-right">
-                <p className="text-sm font-medium text-ice-white arabic-text">بحث في الكشافين</p>
-                <p className="text-xs text-ice-muted arabic-text">اكتشف الكشافين المسجلين</p>
+                <p className="text-sm font-medium text-ice-white arabic-text">{t('بحث في الكشافين')}</p>
+                <p className="text-xs text-ice-muted arabic-text">{t('اكتشف الكشافين المسجلين')}</p>
               </div>
             </button>
           </div>

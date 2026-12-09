@@ -17,12 +17,13 @@ import { toUiStatus } from '../services/analysis'
 import { AnalysisResultsView } from '../components/coach/AnalysisResultsView'
 import PageHeader from '../components/cinema/PageHeader'
 import matchAerial from '../assets/cinema/match-aerial.jpg'
+import { t } from '@/i18n'
 
 const STATUS_CONFIG: Record<string, { icon: typeof Clock; label: string; color: string; spin?: boolean }> = {
-  queued: { icon: Clock, label: 'في الانتظار', color: 'text-amber-400 bg-amber-400/10' },
-  processing: { icon: Loader2, label: 'جارٍ التحليل', color: 'text-blue-400 bg-blue-400/10', spin: true },
-  completed: { icon: CheckCircle2, label: 'مكتمل', color: 'text-teal-prime bg-teal-prime/10' },
-  failed: { icon: XCircle, label: 'فشل', color: 'text-red-400 bg-red-400/10' },
+  queued: { icon: Clock, label: t('في الانتظار'), color: 'text-amber-400 bg-amber-400/10' },
+  processing: { icon: Loader2, label: t('جارٍ التحليل'), color: 'text-blue-400 bg-blue-400/10', spin: true },
+  completed: { icon: CheckCircle2, label: t('مكتمل'), color: 'text-teal-prime bg-teal-prime/10' },
+  failed: { icon: XCircle, label: t('فشل'), color: 'text-red-400 bg-red-400/10' },
 }
 
 /** `status` must already be an English UI key — convert the Arabic DB value with toUiStatus() first. */
@@ -47,7 +48,7 @@ export default function VideoAnalysis() {
   if (!user) {
     return (
       <div dir="rtl" className="min-h-screen bg-navy flex items-center justify-center">
-        <p className="text-ice-muted arabic-text">يرجى تسجيل الدخول أولاً</p>
+        <p className="text-ice-muted arabic-text">{t('يرجى تسجيل الدخول أولاً')}</p>
       </div>
     )
   }
@@ -62,7 +63,7 @@ export default function VideoAnalysis() {
             onClick={() => window.location.reload()}
             className="px-5 py-2 rounded-xl bg-teal-prime/10 text-teal-prime text-sm arabic-text hover:bg-teal-prime/20"
           >
-            إعادة المحاولة
+            {t('إعادة المحاولة')}
           </button>
         </div>
       </div>
@@ -72,20 +73,20 @@ export default function VideoAnalysis() {
   return (
     <div dir="rtl" className="min-h-screen bg-[#000A0F]">
       <PageHeader
-        eyebrow="تحليل الفيديو"
+        eyebrow={t('تحليل الفيديو')}
         image={matchAerial}
         imagePosition="30% 50%"
         icon={Film}
-        titleTop="تحليلات"
-        titleBottom="الفيديو"
-        description="كل فيديو رفعته، وحالة تحليله، ونتائجه حين تكتمل."
+        titleTop={t('تحليلات')}
+        titleBottom={t('الفيديو')}
+        description={t('كل فيديو رفعته، وحالة تحليله، ونتائجه حين تكتمل.')}
       >
         <button
           onClick={() => navigate(uploadPath)}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-prime to-scout-blue px-5 py-2.5 text-sm font-bold text-navy-dark transition-all hover:shadow-lg hover:shadow-teal-prime/25 arabic-text"
         >
           <Upload className="w-4 h-4" />
-          رفع فيديو
+          {t('رفع فيديو')}
         </button>
       </PageHeader>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -107,16 +108,16 @@ export default function VideoAnalysis() {
             <div className="w-16 h-16 rounded-2xl bg-teal-prime/10 flex items-center justify-center mx-auto mb-6">
               <Film className="w-8 h-8 text-teal-prime" />
             </div>
-            <h2 className="text-xl font-black text-ice-white arabic-text mb-2">لا توجد تحليلات بعد</h2>
+            <h2 className="text-xl font-black text-ice-white arabic-text mb-2">{t('لا توجد تحليلات بعد')}</h2>
             <p className="text-ice-muted arabic-text mb-6">
-              ارفع فيديو أولاً ليتم تحليله بواسطة الذكاء الاصطناعي
+              {t('ارفع فيديو أولاً ليتم تحليله بواسطة الذكاء الاصطناعي')}
             </p>
             <button
               onClick={() => navigate(uploadPath)}
               className="flex items-center gap-2 mx-auto px-6 py-3 rounded-xl btn-primary text-sm arabic-text hover:shadow-lg hover:shadow-teal-prime/25 transition-all"
             >
               <Upload className="w-4 h-4" />
-              ارفع فيديو
+              {t('ارفع فيديو')}
             </button>
           </motion.div>
         )}
@@ -143,14 +144,14 @@ export default function VideoAnalysis() {
                     </div>
                     <div>
                       <h3 className="text-ice-white font-medium arabic-text">
-                        {analysis.title || 'تحليل فيديو'}
+                        {analysis.title || t('تحليل فيديو')}
                       </h3>
                       <p className="text-ice-muted text-xs arabic-text">
                         {analysis.created_at
                           ? new Date(analysis.created_at).toLocaleDateString('ar-SA', {
                               year: 'numeric', month: 'short', day: 'numeric'
                             })
-                          : 'تاريخ غير معروف'}
+                          : t('تاريخ غير معروف')}
                       </p>
                     </div>
                   </div>
@@ -183,7 +184,7 @@ export default function VideoAnalysis() {
                       className="inline-flex items-center gap-2 text-sm text-teal-prime hover:text-teal-prime/80 transition-colors arabic-text"
                     >
                       <Film className="w-4 h-4" />
-                      مشاهدة الفيديو
+                      {t('مشاهدة الفيديو')}
                     </a>
                   </div>
                 )}

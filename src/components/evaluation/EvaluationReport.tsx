@@ -17,6 +17,7 @@ import type { Player } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCreateScoutReport } from '../../hooks/useCreateScoutReport'
 import { AXES, POSITIONS, axisPercent, emptyScores, overallFromScores } from './axes'
+import { t } from '@/i18n'
 
 interface Props {
   player: Player
@@ -61,7 +62,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
     mutate({
       scoutId: user.id,
       playerId: player.id,
-      playerName: player.name?.trim() || 'لاعب غير مسمّى',
+      playerName: player.name?.trim() || t('لاعب غير مسمّى'),
       birthYear,
       club: player.club,
       position: player.position,
@@ -81,14 +82,14 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-black tracking-tightest text-ice-white arabic-text">
-            {isScout ? 'نموذج تقييم الكشاف' : 'تقييم المدرب'}
+            {isScout ? t('نموذج تقييم الكشاف') : t('تقييم المدرب')}
           </h2>
           <p className="mt-1 text-sm text-ice-muted arabic-text">
             اضغط الأرقام لتغيير التقييم (1 ضعيف … 5 ممتاز)، والمجموع يتحدث مباشرة.
           </p>
         </div>
         {onClose && (
-          <button onClick={onClose} aria-label="إغلاق النموذج"
+          <button onClick={onClose} aria-label={t('إغلاق النموذج')}
             className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-white/5 text-ice-muted transition-colors hover:bg-white/10 hover:text-ice-white">
             <X className="h-4 w-4" />
           </button>
@@ -98,20 +99,20 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
       {/* Identity — read from the player record, never retyped */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-xs text-ice-muted arabic-text">اسم اللاعب</label>
+          <label className="mb-1 block text-xs text-ice-muted arabic-text">{t('اسم اللاعب')}</label>
           <p className={`${field} !bg-white/5 truncate`}>{player.name || 'غير معروف'}</p>
         </div>
         <div>
-          <label className="mb-1 block text-xs text-ice-muted arabic-text">النادي</label>
+          <label className="mb-1 block text-xs text-ice-muted arabic-text">{t('النادي')}</label>
           <p className={`${field} !bg-white/5 truncate`}>{player.club || '—'}</p>
         </div>
         <div>
-          <label htmlFor="ev-age" className="mb-1 block text-xs text-ice-muted arabic-text">الفئة المستهدفة</label>
-          <input id="ev-age" className={field} value={ageGroup} onChange={e => setAgeGroup(e.target.value)} placeholder="تحت 16" />
+          <label htmlFor="ev-age" className="mb-1 block text-xs text-ice-muted arabic-text">{t('الفئة المستهدفة')}</label>
+          <input id="ev-age" className={field} value={ageGroup} onChange={e => setAgeGroup(e.target.value)} placeholder={t('تحت 16')} />
         </div>
         <div>
           <label htmlFor="ev-date" className="mb-1 block text-xs text-ice-muted arabic-text">
-            {isScout ? 'تاريخ الاكتشاف' : 'تاريخ التقييم'}
+            {isScout ? t('تاريخ الاكتشاف') : t('تاريخ التقييم')}
           </label>
           <input id="ev-date" type="date" dir="ltr" className={field} value={date} onChange={e => setDate(e.target.value)} />
         </div>
@@ -120,7 +121,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
       <div className="mb-4 grid gap-4 lg:grid-cols-[230px_1fr]">
         {/* Pitch */}
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-          <label className="mb-2 block text-xs text-ice-muted arabic-text">مركز اللاعب في الملعب</label>
+          <label className="mb-2 block text-xs text-ice-muted arabic-text">{t('مركز اللاعب في الملعب')}</label>
           <div className="relative mx-auto aspect-[2/3] w-full max-w-[200px] overflow-hidden rounded-lg border-2 border-white/20 bg-gradient-to-b from-[#14532d] to-[#166534]">
             <div className="absolute inset-x-0 top-1/2 border-t-2 border-white/25" />
             <div className="absolute left-1/2 top-1/2 h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/25" />
@@ -142,20 +143,20 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
         {/* Opinion */}
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
           <label htmlFor="ev-op" className="mb-1 block text-xs text-ice-muted arabic-text">
-            {isScout ? 'رأي الكشاف' : 'رأي المدرب'}
+            {isScout ? t('رأي الكشاف') : t('رأي المدرب')}
           </label>
           <textarea id="ev-op" value={opinion} onChange={e => setOpinion(e.target.value)}
             className={`${field} min-h-[140px] resize-y`} placeholder="ملخص ما شاهدته: نقاط القوة، ما يحتاج تطويراً، والسياق." />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs text-ice-muted arabic-text">
-                {isScout ? 'اسم الكشاف' : 'اسم المدرب'}
+                {isScout ? t('اسم الكشاف') : t('اسم المدرب')}
               </label>
               <p className={`${field} !bg-white/5 truncate`}>{profile?.full_name || 'الحساب الحالي'}</p>
             </div>
             <div>
-              <label htmlFor="ev-match" className="mb-1 block text-xs text-ice-muted arabic-text">المباراة</label>
-              <input id="ev-match" className={field} value={matchName} onChange={e => setMatchName(e.target.value)} placeholder="الفريق × الفريق" />
+              <label htmlFor="ev-match" className="mb-1 block text-xs text-ice-muted arabic-text">{t('المباراة')}</label>
+              <input id="ev-match" className={field} value={matchName} onChange={e => setMatchName(e.target.value)} placeholder={t('الفريق × الفريق')} />
             </div>
           </div>
         </div>
@@ -205,20 +206,20 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
       {/* Total + actions */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-5">
         <div>
-          <span className="block text-xs text-ice-muted arabic-text">النتيجة الإجمالية</span>
+          <span className="block text-xs text-ice-muted arabic-text">{t('النتيجة الإجمالية')}</span>
           <span className="font-display text-4xl font-black text-gradient-teal">{overall}%</span>
           <span className="ms-2 text-xs text-ice-muted arabic-text">
-            متوسط المحاور الأربعة{isSuccess ? ' — النتيجة المحفوظة تُحتسب في قاعدة البيانات' : ''}
+            متوسط المحاور الأربعة{isSuccess ? t('— النتيجة المحفوظة تُحتسب في قاعدة البيانات') : ''}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {!canSave && (
             <span className="max-w-sm text-sm text-gold arabic-text">
-              الحفظ متاح لحساب كشاف فقط. يمكنك تعبئة التقرير وطباعته، ولن يُحفظ في قاعدة البيانات.
+              {t('الحفظ متاح لحساب كشاف فقط. يمكنك تعبئة التقرير وطباعته، ولن يُحفظ في قاعدة البيانات.')}
             </span>
           )}
           {error && <span className="text-sm text-gold arabic-text">تعذّر الحفظ: {error.message}</span>}
-          {isSuccess && <span className="text-sm text-teal-prime arabic-text">حُفظ التقرير</span>}
+          {isSuccess && <span className="text-sm text-teal-prime arabic-text">{t('حُفظ التقرير')}</span>}
           <button type="button" onClick={() => window.print()}
             className="flex items-center gap-2 rounded-lg border border-teal-prime/30 px-5 py-3 text-sm font-bold text-teal-prime transition-colors hover:bg-teal-prime/10 arabic-text">
             <Printer className="h-4 w-4" /> طباعة

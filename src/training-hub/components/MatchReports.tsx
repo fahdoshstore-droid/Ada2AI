@@ -4,6 +4,7 @@ import FootballTrackLinks from './FootballTrackLinks';
 import MatchReplay from './MatchReplay';
 import type { MotionReport } from './motionModel';
 import { yoloEndpoint, yoloFetch } from '@/lib/yoloApi';
+import { t } from '@/i18n'
 
 interface MatchOption {
   id: string;
@@ -59,11 +60,11 @@ type State =
 /** Server event-source keys in plain Arabic; unknown keys fall back to a generic label. */
 function eventSourceLabel(key: string): string {
   const k = key.toLowerCase();
-  if (k.includes('coach') || k.includes('manual')) return 'سجّلها المدرب';
-  if (k.includes('confirm') || k.includes('verified')) return 'مؤكدة';
-  if (k.includes('heuristic') || k.includes('inferred') || k.includes('estimat')) return 'تقدير تلقائي';
-  if (k.includes('detect') || k.includes('cv') || k.includes('vision')) return 'رصد تلقائي';
-  return 'مصدر آخر';
+  if (k.includes('coach') || k.includes('manual')) return t('سجّلها المدرب');
+  if (k.includes('confirm') || k.includes('verified')) return t('مؤكدة');
+  if (k.includes('heuristic') || k.includes('inferred') || k.includes('estimat')) return t('تقدير تلقائي');
+  if (k.includes('detect') || k.includes('cv') || k.includes('vision')) return t('رصد تلقائي');
+  return t('مصدر آخر');
 }
 
 export default function MatchReports({ matches, lang = 'ar' }: Props) {
@@ -133,7 +134,7 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
     <section dir={isRTL ? 'rtl' : 'ltr'} className="glass-card rounded-2xl p-6 mt-6">
       <div className="flex items-center gap-3 mb-5">
         <FileText className="w-5 h-5 text-teal-prime" />
-        <h2 className="text-lg font-bold text-ice-white arabic-text">تقارير تحليل المباريات</h2>
+        <h2 className="text-lg font-bold text-ice-white arabic-text">{t('تقارير تحليل المباريات')}</h2>
       </div>
 
       <div className="mb-5">
@@ -142,10 +143,10 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
           onChange={event => void loadReport(event.target.value)}
           className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-ice-white text-sm arabic-text focus:outline-none focus:ring-2 focus:ring-teal-prime/40"
         >
-          <option value="">— اختر مباراة محللة —</option>
+          <option value="">{t('— اختر مباراة محللة —')}</option>
           {matches.map(match => (
             <option key={match.id} value={match.id}>
-              {match.home_team || '؟'} × {match.away_team || '؟'}
+              {match.home_team || t('؟')} × {match.away_team || t('؟')}
               {match.competition ? ` · ${match.competition}` : ''}
               {match.match_date ? ` · ${match.match_date}` : ''}
             </option>
@@ -156,43 +157,43 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
       {state === 'loading' && (
         <div className="flex items-center gap-2 text-ice-muted arabic-text">
           <Loader2 className="w-4 h-4 animate-spin" />
-          جاري تحميل التقرير المحفوظ...
+          {t('جاري تحميل التقرير المحفوظ...')}
         </div>
       )}
 
       {!selectedMatchId && state === 'not_loaded' && (
         <div className="text-ice-muted text-sm arabic-text">
-          اختر مباراة لعرض تقريرها المحفوظ داخل لوحة المدرب.
+          {t('اختر مباراة لعرض تقريرها المحفوظ داخل لوحة المدرب.')}
         </div>
       )}
 
       {state === 'not_available' && (
         <div className="rounded-xl bg-gold/10 border border-gold/20 p-4 text-sm text-gold arabic-text">
-          لا يوجد تقرير تحليل محفوظ بنجاح لهذه المباراة.
+          {t('لا يوجد تقرير تحليل محفوظ بنجاح لهذه المباراة.')}
         </div>
       )}
 
       {state === 'identity_mismatch' && (
         <div className="rounded-xl bg-red-500/10 border border-red-400/20 p-4 text-sm text-red-400 arabic-text">
-          التقرير المحفوظ لا يخص هذه المباراة، فلم نعرضه.
+          {t('التقرير المحفوظ لا يخص هذه المباراة، فلم نعرضه.')}
         </div>
       )}
 
       {state === 'auth_failed' && (
         <div className="rounded-xl bg-red-500/10 border border-red-400/20 p-4 text-sm text-red-400 arabic-text">
-          انتهت صلاحية الدخول. سجّل الدخول من جديد.
+          {t('انتهت صلاحية الدخول. سجّل الدخول من جديد.')}
         </div>
       )}
 
       {state === 'backend_failed' && (
         <div className="rounded-xl bg-red-500/10 border border-red-400/20 p-4 text-sm text-red-400 arabic-text">
-          تعذّر تحميل التقرير. تأكد أن خدمة تحليل الفيديو تعمل ثم حاول مرة أخرى.
+          {t('تعذّر تحميل التقرير. تأكد أن خدمة تحليل الفيديو تعمل ثم حاول مرة أخرى.')}
         </div>
       )}
 
       {report && state === 'loaded' && (
         <div className="space-y-6">
-          <button type="button" onClick={() => setShowMotion(value => !value)} aria-expanded={showMotion} className="rounded-xl bg-teal-prime/20 px-5 py-3 text-teal-prime font-bold arabic-text">{showMotion ? 'إغلاق عرض الحركة' : 'عرض الحركة'}</button>
+          <button type="button" onClick={() => setShowMotion(value => !value)} aria-expanded={showMotion} className="rounded-xl bg-teal-prime/20 px-5 py-3 text-teal-prime font-bold arabic-text">{showMotion ? t('إغلاق عرض الحركة') : t('عرض الحركة')}</button>
           {showMotion && <>
             <MatchReplay key={`${report.match_id}:${report.run_id}`} lang={lang} savedReport={report} />
             <FootballTrackLinks matchId={selectedMatchId} />
@@ -201,58 +202,58 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
           <div className="rounded-xl bg-white/5 p-4">
             <div className="flex items-center gap-2 text-sm text-teal-prime arabic-text">
               <Activity className="w-4 h-4" />
-              تقرير محفوظ لهذه المباراة
+              {t('تقرير محفوظ لهذه المباراة')}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">ضبط الملعب</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('ضبط الملعب')}</div>
               <div className={`font-display font-bold text-lg ${calibrated ? 'text-teal-prime' : 'text-gold'}`}>
-                {calibrated ? 'مضبوط' : 'غير مضبوط بعد'}
+                {calibrated ? t('مضبوط') : t('غير مضبوط بعد')}
               </div>
               <div className="text-xs text-ice-muted mt-1 arabic-text">
-                {calibrated ? 'المسافات والسرعات محسوبة بالمتر.' : 'لا تُحسب المسافات والسرعات قبل ضبط الملعب.'}
+                {calibrated ? t('المسافات والسرعات محسوبة بالمتر.') : t('لا تُحسب المسافات والسرعات قبل ضبط الملعب.')}
               </div>
             </div>
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">أسماء اللاعبين</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('أسماء اللاعبين')}</div>
               <div className={`font-display font-bold text-lg ${identityConfirmed ? 'text-teal-prime' : 'text-gold'}`}>
-                {identityConfirmed ? 'محدَّدة' : 'غير محدَّدة'}
+                {identityConfirmed ? t('محدَّدة') : t('غير محدَّدة')}
               </div>
               <div className="text-xs text-ice-muted mt-1 arabic-text">
-                الأرقام مؤقتة حتى يحدد المدرب من هو كل لاعب.
+                {t('الأرقام مؤقتة حتى يحدد المدرب من هو كل لاعب.')}
               </div>
             </div>
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">مواقع اللاعبين</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('مواقع اللاعبين')}</div>
               <div className={`font-bold text-lg arabic-text ${calibrated ? 'text-teal-prime' : 'text-gold'}`}>
-                {calibrated ? 'على الملعب' : 'على الصورة فقط'}
+                {calibrated ? t('على الملعب') : t('على الصورة فقط')}
               </div>
               <div className="text-xs text-ice-muted mt-1 arabic-text">
-                مأخوذة من فيديو المباراة.
+                {t('مأخوذة من فيديو المباراة.')}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">لاعبون ظهروا في الفيديو</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('لاعبون ظهروا في الفيديو')}</div>
               <div className="font-display font-bold text-xl text-ice-white">{tracking?.person_tracks ?? 0}</div>
             </div>
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">وضوح الرصد</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('وضوح الرصد')}</div>
               <div className="font-display font-bold text-xl text-ice-white">{confidencePct ?? '—'}</div>
             </div>
             <div className="bg-white/5 rounded-xl p-4">
-              <div className="text-xs text-ice-muted arabic-text">لقطات مسجّلة</div>
+              <div className="text-xs text-ice-muted arabic-text">{t('لقطات مسجّلة')}</div>
               <div className="font-display font-bold text-xl text-ice-white">{report.event_provenance?.total_events ?? 0}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white/5 rounded-xl p-4">
-              <h3 className="text-sm font-bold text-ice-white mb-3 arabic-text">مصدر اللقطات المسجّلة</h3>
+              <h3 className="text-sm font-bold text-ice-white mb-3 arabic-text">{t('مصدر اللقطات المسجّلة')}</h3>
               {eventCounts.length ? (
                 eventCounts.map(([level, count]) => (
                   <div key={`${level}-${count}`} className="flex justify-between text-sm text-ice-muted">
@@ -261,21 +262,21 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
                   </div>
                 ))
               ) : (
-                <p className="text-ice-muted text-xs arabic-text">لا توجد لقطات مسجّلة.</p>
+                <p className="text-ice-muted text-xs arabic-text">{t('لا توجد لقطات مسجّلة.')}</p>
               )}
             </div>
             <div className="bg-white/5 rounded-xl p-4">
-              <h3 className="text-sm font-bold text-ice-white mb-3 arabic-text">ظهور اللاعبين</h3>
+              <h3 className="text-sm font-bold text-ice-white mb-3 arabic-text">{t('ظهور اللاعبين')}</h3>
               <div className="text-sm text-ice-muted arabic-text">
                 {tracking?.mean_frames_visible != null
                   ? `يظهر اللاعب في المتوسط في ${Math.round(tracking.mean_frames_visible)} لقطة.`
-                  : 'غير متاح.'}
+                  : t('غير متاح.')}
               </div>
             </div>
           </div>
 
           <div className="rounded-xl bg-white/5 p-4 text-sm text-ice-muted arabic-text">
-            هذا التقرير من تحليل محفوظ للفيديو. الأرقام تقريبية، ولا تُعرض المسافات والسرعات قبل ضبط الملعب.
+            {t('هذا التقرير من تحليل محفوظ للفيديو. الأرقام تقريبية، ولا تُعرض المسافات والسرعات قبل ضبط الملعب.')}
           </div>
         </div>
       )}

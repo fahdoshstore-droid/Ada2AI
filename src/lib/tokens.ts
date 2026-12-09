@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 export const statusColors = {
   queued:     { bg: 'rgba(245,158,11,0.1)',  border: 'rgba(245,158,11,0.2)',  text: '#F59E0B' },
   processing: { bg: 'rgba(59,130,246,0.1)',  border: 'rgba(59,130,246,0.2)',  text: '#3B82F6' },
@@ -9,9 +10,9 @@ export const statusColors = {
 export type StatusKey = keyof typeof statusColors
 
 export const statusLabels: Record<StatusKey, string> = {
-  queued:     'في الانتظار',
-  processing: 'جارٍ التحليل',
-  completed:  'مكتمل',
-  failed:     'فشل',
-  pending:    'معلق',
+  queued:     t('في الانتظار'),
+  processing: t('جارٍ التحليل'),
+  completed:  t('مكتمل'),
+  failed:     t('فشل'),
+  pending:    t('معلق'),
 }

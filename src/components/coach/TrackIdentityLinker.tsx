@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react'
 import { Link2, Link2Off, Loader2, UserCheck } from 'lucide-react'
 import type { Player } from '../../lib/supabase'
 import { useMatchTracks, useLinkTrack } from '../../hooks/useTrackLinks'
+import { t } from '@/i18n'
 
 interface Props {
   matchId: string
@@ -41,14 +42,14 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
   const byClub = useMemo(() => {
     const groups = new Map<string, Player[]>()
     for (const player of players) {
-      const club = player.club || 'بدون نادٍ'
+      const club = player.club || t('بدون نادٍ')
       const bucket = groups.get(club)
       if (bucket) bucket.push(player)
       else groups.set(club, [player])
     }
     return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0], 'ar'))
   }, [players])
-  const linkedCount = tracks.filter(t => linkByTrack.get(`${t.analysisId}:${t.trackId}`)?.player_id).length
+  const linkedCount = tracks.filter(trk => linkByTrack.get(`${trk.analysisId}:${trk.trackId}`)?.player_id).length
 
   if (loading) {
     return (
@@ -61,7 +62,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
   if (error) {
     return (
       <p className="glass-card rounded-2xl p-6 text-sm text-gold arabic-text" role="status">
-        تعذّر تحميل اللاعبين. حاول مرة أخرى.
+        {t('تعذّر تحميل اللاعبين. حاول مرة أخرى.')}
       </p>
     )
   }
@@ -69,7 +70,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
   if (!tracks.length) {
     return (
       <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-        لم يُرصد لاعبون في هذه المباراة بعد. ارفع فيديو المباراة وحلّله أولاً.
+        {t('لم يُرصد لاعبون في هذه المباراة بعد. ارفع فيديو المباراة وحلّله أولاً.')}
       </p>
     )
   }
@@ -78,9 +79,9 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
     <div className="glass-card rounded-2xl p-5 md:p-6" dir="rtl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-lg font-black tracking-tightest text-ice-white arabic-text">من هو كل لاعب؟</h3>
+          <h3 className="text-lg font-black tracking-tightest text-ice-white arabic-text">{t('من هو كل لاعب؟')}</h3>
           <p className="mt-1 max-w-xl text-sm text-ice-muted arabic-text">
-            كل رقم هنا لاعب ظهر في الفيديو، والرقم مؤقت وليس رقم القميص. اختر اسم اللاعب لكل رقم ليدخل في بطاقته.
+            {t('كل رقم هنا لاعب ظهر في الفيديو، والرقم مؤقت وليس رقم القميص. اختر اسم اللاعب لكل رقم ليدخل في بطاقته.')}
           </p>
         </div>
         <span className="rounded-full border border-teal-prime/30 px-3 py-1 text-xs font-bold text-teal-prime">
@@ -90,13 +91,13 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
 
       {!players.length && (
         <p className="mb-4 rounded-xl border border-gold/30 bg-gold/5 p-3 text-sm text-gold arabic-text">
-          لا يوجد لاعبون في قائمتك. أضف لاعبيك أولاً لتحدد أسماءهم هنا.
+          {t('لا يوجد لاعبون في قائمتك. أضف لاعبيك أولاً لتحدد أسماءهم هنا.')}
         </p>
       )}
 
       <ul className="flex flex-col divide-y divide-white/[0.06]">
-        {tracks.map(t => {
-          const key = `${t.analysisId}:${t.trackId}`
+        {tracks.map(trk => {
+          const key = `${trk.analysisId}:${trk.trackId}`
           const existing = linkByTrack.get(key)
           const linkedPlayer = existing?.player_id ? playerById.get(existing.player_id) : undefined
           const isLinked = !!existing?.player_id
@@ -107,28 +108,28 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
               <span
                 className="flex h-9 w-14 flex-none items-center justify-center rounded-lg border text-xs font-bold"
                 style={{
-                  color: t.team ? TEAM_COLOR[t.team] : '#8A97A6',
-                  borderColor: t.team ? `${TEAM_COLOR[t.team]}55` : 'rgba(238,239,238,.15)',
+                  color: trk.team ? TEAM_COLOR[trk.team] : '#8A97A6',
+                  borderColor: trk.team ? `${TEAM_COLOR[trk.team]}55` : 'rgba(238,239,238,.15)',
                 }}
-                title={t.team ? `الفريق ${t.team}` : 'فريق غير محدد'}
+                title={trk.team ? `الفريق ${trk.team}` : 'فريق غير محدد'}
               >
-                <span className="num">#{t.trackId}</span>
+                <span className="num">#{trk.trackId}</span>
               </span>
 
               <span className="flex-1 min-w-[140px] text-xs text-ice-muted arabic-text">
-                مرات الظهور: <span className="num text-ice-white">{t.framesVisible ?? 0}</span>
+                مرات الظهور: <span className="num text-ice-white">{trk.framesVisible ?? 0}</span>
                 <span className="mx-2 opacity-40">·</span>
                 {/* totalDistanceMeters comes from the backend's fixed 100 px/m
                     (graph.py), not from the pitch — it is not a distance, so it
                     is not shown until the match is calibrated. */}
-                <span className="text-ice-muted/70">المسافة تظهر بعد ضبط الملعب</span>
+                <span className="text-ice-muted/70">{t('المسافة تظهر بعد ضبط الملعب')}</span>
               </span>
 
               {isLinked ? (
                 <>
                   <span className="flex items-center gap-1.5 text-sm font-bold text-teal-prime arabic-text">
                     <UserCheck className="h-4 w-4" />
-                    {linkedPlayer?.name ?? 'لاعب مرتبط'}
+                    {linkedPlayer?.name ?? t('لاعب مرتبط')}
                   </span>
                   <button
                     type="button"
@@ -141,7 +142,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                 </>
               ) : (
                 <>
-                  <label className="sr-only" htmlFor={`sel-${key}`}>اختر اسم اللاعب رقم {t.trackId}</label>
+                  <label className="sr-only" htmlFor={`sel-${key}`}>اختر اسم اللاعب رقم {trk.trackId}</label>
                   <select
                     id={`sel-${key}`}
                     value={choice[key] ?? ''}
@@ -149,11 +150,11 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                     onChange={e => setChoice(c => ({ ...c, [key]: e.target.value }))}
                     className="min-w-[150px] rounded-lg border border-white/10 bg-[#05080f] px-3 py-2 text-sm text-ice-white outline-none focus:border-teal-prime/50 disabled:opacity-50 arabic-text"
                   >
-                    <option value="">— اختر لاعباً —</option>
+                    <option value="">{t('— اختر لاعباً —')}</option>
                     {byClub.map(([club, group]) => (
                       <optgroup key={club} label={club}>
                         {group.map(p => (
-                          <option key={p.id} value={p.id}>{p.name || 'بدون اسم'}{p.position ? ` · ${p.position}` : ''}</option>
+                          <option key={p.id} value={p.id}>{p.name || t('بدون اسم')}{p.position ? ` · ${p.position}` : ''}</option>
                         ))}
                       </optgroup>
                     ))}
@@ -165,8 +166,8 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                       const p = playerById.get(choice[key])
                       if (!p) return
                       link.mutate({
-                        analysisId: t.analysisId,
-                        trackId: t.trackId,
+                        analysisId: trk.analysisId,
+                        trackId: trk.trackId,
                         playerId: p.id,
                         playerProfileId: p.user_id ?? null,
                         existingLinkId: existing?.id ?? null,
@@ -175,7 +176,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                     className="flex items-center gap-1.5 rounded-lg bg-teal-prime px-4 py-2 text-xs font-bold text-navy-dark transition-opacity disabled:opacity-40 arabic-text"
                   >
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
-                    حفظ
+                    {t('حفظ')}
                   </button>
                 </>
               )}

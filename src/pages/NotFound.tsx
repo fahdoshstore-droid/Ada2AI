@@ -6,6 +6,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Home, ArrowRight } from 'lucide-react'
 import { Letterbox } from '../components/cinema/Cinema'
+import { t } from '@/i18n'
 
 export default function NotFound() {
   const navigate = useNavigate()
@@ -25,10 +26,10 @@ export default function NotFound() {
           404
         </p>
         <h1 className="mt-4 text-3xl font-black tracking-tightest text-ice-white md:text-5xl arabic-text">
-          الصفحة غير موجودة
+          {t('الصفحة غير موجودة')}
         </h1>
         <p className="mx-auto mt-4 max-w-md text-ice-muted arabic-text">
-          الرابط الذي تبحث عنه غير متاح أو تم نقله.
+          {t('الرابط الذي تبحث عنه غير متاح أو تم نقله.')}
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button
@@ -36,14 +37,14 @@ export default function NotFound() {
             className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-prime to-scout-blue px-6 py-3 text-sm font-bold text-navy-dark transition-shadow hover:shadow-lg hover:shadow-teal-prime/25 arabic-text"
           >
             <Home className="h-4 w-4" />
-            الصفحة الرئيسية
+            {t('الصفحة الرئيسية')}
           </button>
           <button
             onClick={() => navigate(-1)}
             className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm text-ice-muted transition-colors hover:text-ice-white arabic-text"
           >
             <ArrowRight className="h-4 w-4" />
-            رجوع
+            {t('رجوع')}
           </button>
         </div>
       </div>

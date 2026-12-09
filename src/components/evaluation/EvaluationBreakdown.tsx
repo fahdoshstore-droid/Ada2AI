@@ -7,6 +7,7 @@
  * keep showing their four axis percentages and nothing is invented for them.
  */
 import { AXES, MAX_SCORE, scoresFromDetails, type EvaluationDetails } from './axes'
+import { t } from '@/i18n'
 
 export default function EvaluationBreakdown({ details }: { details?: EvaluationDetails | null }) {
   const scores = scoresFromDetails(details)
@@ -18,7 +19,7 @@ export default function EvaluationBreakdown({ details }: { details?: EvaluationD
         تفصيل البنود ({AXES.reduce((n, a) => n + a.items.length, 0)} بنداً)
         {details?.source && (
           <span className="ms-2 font-normal text-ice-muted">
-            — {details.source === 'scout' ? 'تقرير كشاف' : 'تقييم مدرب'}
+            — {details.source === 'scout' ? t('تقرير كشاف') : t('تقييم مدرب')}
           </span>
         )}
       </summary>

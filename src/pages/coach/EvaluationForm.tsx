@@ -15,6 +15,7 @@ import { trackEvent } from '../../lib/analytics'
 import EvaluationReport from '../../components/evaluation/EvaluationReport'
 import { sportLabel } from '../../lib/sportLabel'
 import { ArrowRight, Loader2, AlertCircle } from 'lucide-react'
+import { t } from '@/i18n'
 
 export default function EvaluationForm() {
   const { playerId } = useParams<{ playerId: string }>()
@@ -25,7 +26,7 @@ export default function EvaluationForm() {
   // on the first render, so there is nothing to synchronise.
   const [loadingPlayer, setLoadingPlayer] = useState(!!playerId)
   const [playerError, setPlayerError] = useState<string | null>(
-    playerId ? null : 'معرّف اللاعب غير موجود',
+    playerId ? null : t('معرّف اللاعب غير موجود'),
   )
 
   useEffect(() => {
@@ -43,8 +44,8 @@ export default function EvaluationForm() {
       .maybeSingle()
       .then(({ data, error }) => {
         if (!active) return
-        if (error) setPlayerError('تعذّر تحميل بيانات اللاعب')
-        else if (!data) setPlayerError('اللاعب غير موجود')
+        if (error) setPlayerError(t('تعذّر تحميل بيانات اللاعب'))
+        else if (!data) setPlayerError(t('اللاعب غير موجود'))
         else setPlayer(data as Player)
         setLoadingPlayer(false)
       })
@@ -70,14 +71,14 @@ export default function EvaluationForm() {
         >
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
           <p className="text-ice-white font-bold text-lg mb-4 arabic-text">
-            {playerError || 'اللاعب غير موجود'}
+            {playerError || t('اللاعب غير موجود')}
           </p>
           <button
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 mx-auto px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
           >
             <ArrowRight className="w-4 h-4" />
-            رجوع
+            {t('رجوع')}
           </button>
         </motion.div>
       </div>
@@ -95,7 +96,7 @@ export default function EvaluationForm() {
           className="mb-6 flex items-center gap-1.5 text-sm text-ice-muted transition-colors hover:text-ice-white arabic-text"
         >
           <ArrowRight className="w-4 h-4" />
-          رجوع
+          {t('رجوع')}
         </button>
 
         <motion.div
@@ -105,11 +106,11 @@ export default function EvaluationForm() {
         >
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-teal-prime to-scout-blue text-lg font-bold text-white">
-              {(player.name || '؟').charAt(0)}
+              {(player.name || t('؟')).charAt(0)}
             </div>
             <div>
               <h1 className="text-lg font-black tracking-tightest text-ice-white arabic-text">
-                {player.name || 'لاعب'}
+                {player.name || t('لاعب')}
               </h1>
               <p className="text-xs text-ice-muted arabic-text">
                 {player.position || '—'} · {player.sport ? sportLabel(player.sport) : '—'} · {player.club || '—'}

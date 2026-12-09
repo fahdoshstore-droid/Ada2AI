@@ -21,6 +21,7 @@ import type { SavedFormation } from '../../services/formations'
 import { PITCH_LENGTH, PITCH_WIDTH, SPARSE_POINTS_THRESHOLD, buildDensityGrid, MAX_HEATMAP_ERROR_METERS } from '../../services/calibration'
 
 // ── Formations ──────────────────────────────────────────────
+import { t } from '@/i18n'
 
 interface PlayerPos { x: number; y: number }
 type Role = 'gk' | 'def' | 'mid' | 'fwd'
@@ -56,10 +57,10 @@ function classifyRole(position?: string | null): Role | null {
 }
 
 const ROLE_COLORS: Record<Role, { bg: string; border: string; glow: string; label: string }> = {
-  gk:  { bg: 'linear-gradient(135deg, #FF8C00, #FF6B35)', border: '#FF6B35', glow: '#FF6B3560', label: 'حارس' },
-  def: { bg: 'linear-gradient(135deg, #00D4FF, #0080FF)', border: '#00D4FF', glow: '#00D4FF60', label: 'مدافع' },
-  mid: { bg: 'linear-gradient(135deg, #00FF88, #00CC66)', border: '#00FF88', glow: '#00FF8860', label: 'وسط' },
-  fwd: { bg: 'linear-gradient(135deg, #FF4444, #CC2222)', border: '#FF4444', glow: '#FF444460', label: 'مهاجم' },
+  gk:  { bg: 'linear-gradient(135deg, #FF8C00, #FF6B35)', border: '#FF6B35', glow: '#FF6B3560', label: t('حارس') },
+  def: { bg: 'linear-gradient(135deg, #00D4FF, #0080FF)', border: '#00D4FF', glow: '#00D4FF60', label: t('مدافع') },
+  mid: { bg: 'linear-gradient(135deg, #00FF88, #00CC66)', border: '#00FF88', glow: '#00FF8860', label: t('وسط') },
+  fwd: { bg: 'linear-gradient(135deg, #FF4444, #CC2222)', border: '#FF4444', glow: '#FF444460', label: t('مهاجم') },
 }
 
 /** Fill slots of the matching role first, then put players with no (or a
@@ -99,10 +100,10 @@ function toField(px: number, py: number) {
 
 function movementMessage(mv: PlayerMovement): string {
   switch (mv.status) {
-    case 'not_linked': return 'لم يُربط هذا اللاعب بعد بلاعب ظهر في فيديو مباراة. حدّده في «تحليل المباراة» ← «هوية اللاعبين».'
-    case 'no_calibration': return 'اللاعب ظهر في مباراة محلَّلة، لكن ملعب تلك المباراة لم يُضبط بعد، فلا يمكن رسم حركته.'
+    case 'not_linked': return t('لم يُربط هذا اللاعب بعد بلاعب ظهر في فيديو مباراة. حدّده في «تحليل المباراة» ← «هوية اللاعبين».')
+    case 'no_calibration': return t('اللاعب ظهر في مباراة محلَّلة، لكن ملعب تلك المباراة لم يُضبط بعد، فلا يمكن رسم حركته.')
     case 'error_too_high': return `ضبط ملعب تلك المباراة غير دقيق${mv.errorMeters != null ? ` (هامش خطأ ${mv.errorMeters.toFixed(1)} م)` : ''}، والحد ${MAX_HEATMAP_ERROR_METERS} م. أعد ضبط الملعب لتظهر الحركة.`
-    case 'no_positions': return 'لا توجد مواقع محفوظة لهذا اللاعب في المباراة المحلَّلة.'
+    case 'no_positions': return t('لا توجد مواقع محفوظة لهذا اللاعب في المباراة المحلَّلة.')
     default: return ''
   }
 }
@@ -147,7 +148,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
   }
 
   const doSave = async (asNew: boolean) => {
-    if (!nameDraft.trim()) { setNotice('اكتب اسماً للتشكيل أولاً.'); return }
+    if (!nameDraft.trim()) { setNotice(t('اكتب اسماً للتشكيل أولاً.')); return }
     try {
       const row = await save({ id: asNew ? null : activeId, input: currentInput() })
       setActiveId(row.id)
@@ -161,7 +162,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
     setSelected(null)
     setConfirmDelete(false)
     if (!row) { setActiveId(null); setNameDraft(''); setManual(null); setOffsets({}); setNotice(null); return }
-    if (!(row.formation in FORMATIONS)) { setNotice('هذا التشكيل محفوظ بخطة غير معروفة.'); return }
+    if (!(row.formation in FORMATIONS)) { setNotice(t('هذا التشكيل محفوظ بخطة غير معروفة.')); return }
     const key = row.formation as FormationKey
     const count = FORMATIONS[key].length
     let missing = 0
@@ -252,28 +253,28 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
       {/* Saved formations */}
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <div className="min-w-[160px] flex-1">
-          <label htmlFor="saved-formation" className="mb-1 block text-xs text-ice-muted arabic-text">التشكيلات المحفوظة</label>
+          <label htmlFor="saved-formation" className="mb-1 block text-xs text-ice-muted arabic-text">{t('التشكيلات المحفوظة')}</label>
           <select
             id="saved-formation"
             value={activeId ?? ''}
             onChange={e => loadSaved(saved.find(r => r.id === e.target.value) ?? null)}
             className="w-full rounded-lg border border-white/10 bg-[#05080f] px-3 py-2 text-sm text-ice-white outline-none focus:border-teal-prime/50 arabic-text"
           >
-            <option value="">— تشكيل جديد —</option>
+            <option value="">{t('— تشكيل جديد —')}</option>
             {saved.map(r => (
               <option key={r.id} value={r.id}>{r.name} · {r.formation}</option>
             ))}
           </select>
         </div>
         <div className="min-w-[160px] flex-1">
-          <label htmlFor="formation-name" className="mb-1 block text-xs text-ice-muted arabic-text">اسم التشكيل</label>
+          <label htmlFor="formation-name" className="mb-1 block text-xs text-ice-muted arabic-text">{t('اسم التشكيل')}</label>
           <input
             id="formation-name"
             type="text"
             maxLength={80}
             value={nameDraft}
             onChange={e => { setNameDraft(e.target.value); setNotice(null) }}
-            placeholder="مثال: تشكيل مباراة الرفاع"
+            placeholder={t('مثال: تشكيل مباراة الرفاع')}
             className="w-full rounded-lg border border-white/10 bg-[#05080f] px-3 py-2 text-sm text-ice-white outline-none placeholder:text-ice-muted/50 focus:border-teal-prime/50 arabic-text"
           />
         </div>
@@ -284,16 +285,16 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
           className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-prime to-scout-blue px-4 py-2 text-sm font-bold text-navy-dark disabled:opacity-60 arabic-text"
         >
           <Save className="h-4 w-4" />
-          {saving ? 'جارٍ الحفظ…' : activeId ? 'حفظ التعديلات' : 'احفظ التشكيل'}
+          {saving ? t('جارٍ الحفظ…') : activeId ? t('حفظ التعديلات') : t('احفظ التشكيل')}
         </button>
         {activeId && (
           <button type="button" onClick={() => doSave(true)} disabled={saving}
             className="rounded-lg border border-teal-prime/40 px-3 py-2 text-sm text-teal-prime disabled:opacity-60 arabic-text">
-            احفظ كتشكيل جديد
+            {t('احفظ كتشكيل جديد')}
           </button>
         )}
         {activeId && !confirmDelete && (
-          <button type="button" onClick={() => setConfirmDelete(true)} aria-label="حذف التشكيل"
+          <button type="button" onClick={() => setConfirmDelete(true)} aria-label={t('حذف التشكيل')}
             className="rounded-lg border border-white/10 p-2 text-ice-muted hover:border-red-400/50 hover:text-red-400">
             <Trash2 className="h-4 w-4" />
           </button>
@@ -301,13 +302,13 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
         {activeId && confirmDelete && (
           <span className="flex items-center gap-2 text-xs text-red-400 arabic-text">
             حذف «{nameDraft}»؟
-            <button type="button" onClick={doDelete} disabled={removing} className="rounded-lg bg-red-500/15 px-2.5 py-1.5 font-bold text-red-400">حذف</button>
-            <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-2 py-1.5 text-ice-muted">إلغاء</button>
+            <button type="button" onClick={doDelete} disabled={removing} className="rounded-lg bg-red-500/15 px-2.5 py-1.5 font-bold text-red-400">{t('حذف')}</button>
+            <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-lg px-2 py-1.5 text-ice-muted">{t('إلغاء')}</button>
           </span>
         )}
         {(notice || saveError) && (
           <p role="status" className={`w-full text-xs arabic-text ${saveError ? 'text-red-400' : 'text-teal-prime'}`}>
-            {saveError ? 'تعذّر الحفظ. حاول مرة أخرى.' : notice}
+            {saveError ? t('تعذّر الحفظ. حاول مرة أخرى.') : notice}
           </p>
         )}
       </div>
@@ -315,7 +316,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
       {/* Formation selector */}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <div className="relative">
-          <label htmlFor="formation-select" className="sr-only">خطة اللعب</label>
+          <label htmlFor="formation-select" className="sr-only">{t('خطة اللعب')}</label>
           <select
             id="formation-select"
             value={formation}
@@ -441,7 +442,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
           {formation}
         </div>
         <div className="absolute bottom-3 right-3 rounded-lg px-2 py-1 text-xs arabic-text" style={{ background: 'rgba(0,0,0,0.5)', color: 'rgba(255,255,255,0.55)' }}>
-          اضغط على مركز لاختيار لاعب · اسحب للتحريك
+          {t('اضغط على مركز لاختيار لاعب · اسحب للتحريك')}
         </div>
         <div className="absolute left-3 top-3 flex flex-col gap-1">
           {Object.entries(ROLE_COLORS).map(([role, rc]) => (
@@ -454,7 +455,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
 
         {players.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-sm arabic-text" style={{ color: 'rgba(255,255,255,0.5)' }}>لا يوجد لاعبون في قائمتك بعد — أضف لاعبين لبناء التشكيل</p>
+            <p className="text-sm arabic-text" style={{ color: 'rgba(255,255,255,0.5)' }}>{t('لا يوجد لاعبون في قائمتك بعد — أضف لاعبين لبناء التشكيل')}</p>
           </div>
         )}
       </div>
@@ -464,25 +465,25 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
         <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-bold text-ice-white arabic-text">مركز {ROLE_COLORS[slots[selected].role].label}</p>
-            <button type="button" onClick={() => setSelected(null)} aria-label="إغلاق" className="rounded-lg p-1 text-ice-muted hover:text-ice-white">
+            <button type="button" onClick={() => setSelected(null)} aria-label={t('إغلاق')} className="rounded-lg p-1 text-ice-muted hover:text-ice-white">
               <X className="h-4 w-4" />
             </button>
           </div>
           <div>
-            <label htmlFor="slot-player" className="mb-1 block text-xs text-ice-muted arabic-text">اللاعب في هذا المركز</label>
+            <label htmlFor="slot-player" className="mb-1 block text-xs text-ice-muted arabic-text">{t('اللاعب في هذا المركز')}</label>
             <select
               id="slot-player"
               value={assignment[selected] ?? ''}
               onChange={e => assign(selected, e.target.value || null)}
               className="w-full rounded-lg border border-white/10 bg-[#05080f] px-3 py-2 text-sm text-ice-white outline-none focus:border-teal-prime/50 arabic-text"
             >
-              <option value="">— مركز شاغر —</option>
+              <option value="">{t('— مركز شاغر —')}</option>
               {players.map(p => {
                 const role = classifyRole(p.position)
                 const where = assignment.indexOf(p.id)
                 return (
                   <option key={p.id} value={p.id}>
-                    {p.name || 'بدون اسم'} · {role ? ROLE_COLORS[role].label : 'مركزه غير محدد'}{where !== -1 && where !== selected ? ' · في التشكيل (سيُبدَّل)' : ''}
+                    {p.name || t('بدون اسم')} · {role ? ROLE_COLORS[role].label : t('مركزه غير محدد')}{where !== -1 && where !== selected ? t('· في التشكيل (سيُبدَّل)') : ''}
                   </option>
                 )
               })}
@@ -495,17 +496,17 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="flex items-center gap-2 text-sm font-bold text-ice-white arabic-text">
                   <Footprints className="h-4 w-4 text-teal-prime" />
-                  حركة اللاعب في آخر مباراة محلَّلة
+                  {t('حركة اللاعب في آخر مباراة محلَّلة')}
                 </p>
                 {mv?.status === 'ok' && (
                   <label className="flex items-center gap-2 text-xs text-ice-muted arabic-text">
                     <input type="checkbox" checked={showMovement} onChange={e => setShowMovement(e.target.checked)} className="accent-teal-prime" />
-                    إظهارها على الملعب
+                    {t('إظهارها على الملعب')}
                   </label>
                 )}
               </div>
-              {movement.isLoading && <p className="text-xs text-ice-muted arabic-text">جارٍ التحميل…</p>}
-              {movement.isError && <p className="text-xs text-red-400 arabic-text">تعذّر تحميل حركة اللاعب. حاول مرة أخرى.</p>}
+              {movement.isLoading && <p className="text-xs text-ice-muted arabic-text">{t('جارٍ التحميل…')}</p>}
+              {movement.isError && <p className="text-xs text-red-400 arabic-text">{t('تعذّر تحميل حركة اللاعب. حاول مرة أخرى.')}</p>}
               {mv && mv.status !== 'ok' && (
                 <p className="flex items-start gap-2 text-xs leading-relaxed text-gold arabic-text">
                   <MapPin className="mt-0.5 h-3.5 w-3.5 flex-none" />
@@ -514,8 +515,8 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
               )}
               {mv?.status === 'ok' && (
                 <p className="text-xs leading-relaxed text-ice-muted arabic-text">
-                  {mv.points.length} موقعاً من فيديو المباراة، مرسومة على الملعب بعد ضبطه (هامش خطأ {mv.errorMeters?.toFixed(1)} م{mv.validated ? '' : '، دقة غير كافية'}).
-                  {sparse ? ' المواقع قليلة، فتظهر كنقاط وخط حركة بدل خريطة كثافة.' : ' الأماكن الأغمق هي التي قضى فيها وقتاً أطول.'}
+                  {mv.points.length} موقعاً من فيديو المباراة، مرسومة على الملعب بعد ضبطه (هامش خطأ {mv.errorMeters?.toFixed(1)} م{mv.validated ? '' : t('، دقة غير كافية')}).
+                  {sparse ? t('المواقع قليلة، فتظهر كنقاط وخط حركة بدل خريطة كثافة.') : t('الأماكن الأغمق هي التي قضى فيها وقتاً أطول.')}
                   {' '}اتجاه اللعب كما ظهر في الفيديو.
                   {mv.dropped > 0 && ` استُبعدت ${mv.dropped} مواقع وقعت خارج الملعب.`}
                 </p>
@@ -528,27 +529,27 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
       {/* Bench + count */}
       {bench.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-ice-muted arabic-text">الاحتياط:</span>
+          <span className="text-ice-muted arabic-text">{t('الاحتياط:')}</span>
           {bench.map(p => (
             <button
               key={p.id}
               type="button"
               onClick={() => { if (selected != null) assign(selected, p.id) }}
               disabled={selected == null}
-              title={selected == null ? 'اختر مركزاً أولاً' : 'ضعه في المركز المحدد'}
+              title={selected == null ? t('اختر مركزاً أولاً') : t('ضعه في المركز المحدد')}
               className="rounded-full border border-white/10 px-2.5 py-1 text-ice-white transition-colors enabled:hover:border-teal-prime/50 disabled:opacity-60 arabic-text"
             >
-              {p.name || 'بدون اسم'}
+              {p.name || t('بدون اسم')}
             </button>
           ))}
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
         <span className="arabic-text">
-          {players.length === 0 ? 'لم تُضف لاعبين بعد' : placedCount < slots.length ? `${placedCount} من ${slots.length} في التشكيل — ${slots.length - placedCount} مراكز شاغرة` : 'التشكيل مكتمل'}
+          {players.length === 0 ? t('لم تُضف لاعبين بعد') : placedCount < slots.length ? `${placedCount} من ${slots.length} في التشكيل — ${slots.length - placedCount} مراكز شاغرة` : 'التشكيل مكتمل'}
         </span>
         {players.some(p => !classifyRole(p.position)) && (
-          <span className="arabic-text" style={{ color: '#FFD700' }}>بعض اللاعبين بلا مركز مسجّل، فوُضعوا في المراكز المتبقية</span>
+          <span className="arabic-text" style={{ color: '#FFD700' }}>{t('بعض اللاعبين بلا مركز مسجّل، فوُضعوا في المراكز المتبقية')}</span>
         )}
       </div>
     </div>

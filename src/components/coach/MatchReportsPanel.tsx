@@ -12,6 +12,7 @@ import {
   listEligibleReports, getMatchReport, ApiAuthError,
   type EligibleReport, type MatchReport, type MatchSummary, type ExternalGoal,
 } from '../../services/matchIntelligence'
+import { t } from '@/i18n'
 
 
 function title(m: MatchSummary) {
@@ -68,25 +69,25 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
         </p>
       </div>
 
-      <Section heading="ملخص التقرير" icon={ShieldCheck}>
+      <Section heading={t('ملخص التقرير')} icon={ShieldCheck}>
         <p className="text-sm text-ice-white arabic-text">
           {isExternalOnly
-            ? 'أهداف المباراة وتشكيلة الفريقين.'
+            ? t('أهداف المباراة وتشكيلة الفريقين.')
             : `رصدت المنصة ${tracked} لاعبين من فيديو المباراة.`}
         </p>
       </Section>
 
       {ext?.goals && (ext.goals.first_half?.length || ext.goals.second_half?.length) ? (
-        <Section heading="الأهداف" icon={Target}>
+        <Section heading={t('الأهداف')} icon={Target}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <GoalsList goals={ext.goals.first_half} half="الشوط الأول" />
-            <GoalsList goals={ext.goals.second_half} half="الشوط الثاني" />
+            <GoalsList goals={ext.goals.first_half} half={t('الشوط الأول')} />
+            <GoalsList goals={ext.goals.second_half} half={t('الشوط الثاني')} />
           </div>
         </Section>
       ) : null}
 
       {ext?.formations && Object.keys(ext.formations).length > 0 && (
-        <Section heading="التشكيلات">
+        <Section heading={t('التشكيلات')}>
           <div className="flex flex-wrap gap-3">
             {Object.entries(ext.formations).map(([team, f]) => (
               <div key={team} className="rounded-lg bg-white/5 px-4 py-2">
@@ -99,7 +100,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
       )}
 
       {players.length > 0 && (
-        <Section heading="اللاعبون المرصودون" icon={Users}>
+        <Section heading={t('اللاعبون المرصودون')} icon={Users}>
           {teams.length > 0 && (
             <p className="mb-3 text-xs text-ice-muted arabic-text">
               {teams.map(t => `${t.team_label ?? 'مجموعة'}: ${t.player_count ?? 0}`).join(' · ')}
@@ -112,7 +113,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
                 <li key={p.track_id} className="rounded-lg bg-white/5 px-3 py-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-ice-white arabic-text">رقم {p.track_id}</span>
-                    <span className="text-ice-muted arabic-text">{p.team ? `مجموعة ${p.team === 1 ? 'أ' : 'ب'}` : ''}{frames != null ? ` · ظهر في ${frames} لقطات` : ''}</span>
+                    <span className="text-ice-muted arabic-text">{p.team ? `مجموعة ${p.team === 1 ? t('أ') : 'ب'}` : ''}{frames != null ? ` · ظهر في ${frames} لقطات` : ''}</span>
                   </div>
                 </li>
               )
@@ -122,14 +123,14 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
       )}
 
       {report.coach?.tactical_shape && players.length > 0 && (
-        <Section heading="الشكل التكتيكي">
-          <p className="text-sm text-ice-white arabic-text">{report.coach.tactical_shape.replace(/\bvs\b/gi, 'مقابل')}</p>
+        <Section heading={t('الشكل التكتيكي')}>
+          <p className="text-sm text-ice-white arabic-text">{report.coach.tactical_shape.replace(/\bvs\b/gi, t('مقابل'))}</p>
         </Section>
       )}
 
       {players.length > 0 && !dq?.player_identity_confirmed && (
         <p className="border-t border-white/10 pt-4 text-xs text-ice-muted arabic-text">
-          الأرقام مؤقتة لكل لاعب ظهر في الفيديو؛ يحدد المدرب أسماءهم من صفحة «تحليل المباراة».
+          {t('الأرقام مؤقتة لكل لاعب ظهر في الفيديو؛ يحدد المدرب أسماءهم من صفحة «تحليل المباراة».')}
         </p>
       )}
 
@@ -185,7 +186,7 @@ export default function MatchReportsPanel() {
         <h3 className="flex items-center gap-3 text-lg font-bold text-ice-white">
           <span className="font-display text-2xl font-black text-teal-prime/80" aria-hidden="true">03</span>
           <FileText className="h-5 w-5 text-teal-prime" />
-          <span className="arabic-text">تقارير تحليل المباريات</span>
+          <span className="arabic-text">{t('تقارير تحليل المباريات')}</span>
         </h3>
         {items.length > 0 && <span className="text-xs text-ice-muted arabic-text">{items.length} تقارير محفوظة</span>}
       </div>
@@ -199,17 +200,17 @@ export default function MatchReportsPanel() {
         <p className="flex items-center gap-2 text-sm text-red-400 arabic-text" role="alert">
           <AlertCircle className="h-4 w-4" />
           {list.error instanceof ApiAuthError
-            ? 'تعذّر التحقق من الصلاحية لدى خدمة التحليل. سجّل الدخول من جديد ثم حاول مرة أخرى.'
-            : 'خدمة تحليل المباريات لا تستجيب الآن. لم تُعرض أي بيانات بديلة.'}
+            ? t('تعذّر التحقق من الصلاحية لدى خدمة التحليل. سجّل الدخول من جديد ثم حاول مرة أخرى.')
+            : t('خدمة تحليل المباريات لا تستجيب الآن. لم تُعرض أي بيانات بديلة.')}
         </p>
       )}
       {list.isSuccess && items.length === 0 && (
-        <p className="text-sm text-ice-muted arabic-text">لا توجد مباريات لها تقرير تحليل محفوظ بعد.</p>
+        <p className="text-sm text-ice-muted arabic-text">{t('لا توجد مباريات لها تقرير تحليل محفوظ بعد.')}</p>
       )}
 
       {items.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <ul className="space-y-2 lg:col-span-1" aria-label="المباريات المحللة">
+          <ul className="space-y-2 lg:col-span-1" aria-label={t('المباريات المحللة')}>
             {items.map(item => {
               const active = selected.phase !== 'idle' && selected.id === item.match.id
               return (
@@ -225,7 +226,7 @@ export default function MatchReportsPanel() {
                       <p className="mt-0.5 text-[11px] text-ice-muted arabic-text">
                         {[item.match.competition, item.match.match_date ? new Date(item.match.match_date).toLocaleDateString('ar-SA') : null].filter(Boolean).join(' · ')}
                       </p>
-                      <p className="mt-1 text-[11px] text-teal-prime arabic-text">تقرير متاح</p>
+                      <p className="mt-1 text-[11px] text-teal-prime arabic-text">{t('تقرير متاح')}</p>
                     </div>
                     <ChevronLeft className="h-4 w-4 text-teal-prime" />
                   </button>
@@ -236,17 +237,17 @@ export default function MatchReportsPanel() {
 
           <div className="min-w-0 lg:col-span-2">
             {selected.phase === 'idle' && (
-              <p className="rounded-xl bg-white/5 p-6 text-sm text-ice-muted arabic-text">اختر مباراة لعرض تقرير تحليلها هنا.</p>
+              <p className="rounded-xl bg-white/5 p-6 text-sm text-ice-muted arabic-text">{t('اختر مباراة لعرض تقرير تحليلها هنا.')}</p>
             )}
             {selected.phase === 'loading' && (
               <p className="flex items-center gap-2 rounded-xl bg-white/5 p-6 text-sm text-ice-muted arabic-text" role="status">
                 <Loader2 className="h-4 w-4 animate-spin" /> جارٍ تحميل التقرير…
               </p>
             )}
-            {selected.phase === 'unavailable' && <p className="rounded-xl bg-white/5 p-6 text-sm text-gold arabic-text">التقرير غير متاح لهذه المباراة الآن.</p>}
-            {selected.phase === 'incomplete' && <p className="rounded-xl bg-white/5 p-6 text-sm text-gold arabic-text">تحليل هذه المباراة لم يكتمل بعد.</p>}
-            {selected.phase === 'auth' && <p className="rounded-xl bg-white/5 p-6 text-sm text-red-400 arabic-text">تعذّر التحقق من الصلاحية لعرض هذا التقرير.</p>}
-            {selected.phase === 'error' && <p className="rounded-xl bg-white/5 p-6 text-sm text-red-400 arabic-text">خدمة التحليل لم تستجب. حاول مرة أخرى.</p>}
+            {selected.phase === 'unavailable' && <p className="rounded-xl bg-white/5 p-6 text-sm text-gold arabic-text">{t('التقرير غير متاح لهذه المباراة الآن.')}</p>}
+            {selected.phase === 'incomplete' && <p className="rounded-xl bg-white/5 p-6 text-sm text-gold arabic-text">{t('تحليل هذه المباراة لم يكتمل بعد.')}</p>}
+            {selected.phase === 'auth' && <p className="rounded-xl bg-white/5 p-6 text-sm text-red-400 arabic-text">{t('تعذّر التحقق من الصلاحية لعرض هذا التقرير.')}</p>}
+            {selected.phase === 'error' && <p className="rounded-xl bg-white/5 p-6 text-sm text-red-400 arabic-text">{t('خدمة التحليل لم تستجب. حاول مرة أخرى.')}</p>}
             {selected.phase === 'ready' && current && <ReportView match={current.match} report={selected.report} />}
           </div>
         </div>

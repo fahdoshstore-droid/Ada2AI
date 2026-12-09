@@ -30,6 +30,7 @@
 import { supabase } from '../lib/supabase'
 
 // FIFA standard, same constants as backend/calibration/calibrator.py
+import { t } from '@/i18n'
 export const PITCH_LENGTH = 105
 export const PITCH_WIDTH = 68
 const HALF_L = PITCH_LENGTH / 2   // 52.5
@@ -49,24 +50,24 @@ export interface Landmark {
 
 export const LANDMARKS: Landmark[] = [
   // The seven the backend knows
-  { key: 'top_left_corner', label: 'الزاوية اليسرى العليا', pitch: [-HALF_L, -HALF_W], inBackend: true },
-  { key: 'top_right_corner', label: 'الزاوية اليمنى العليا', pitch: [HALF_L, -HALF_W], inBackend: true },
-  { key: 'bottom_left_corner', label: 'الزاوية اليسرى السفلى', pitch: [-HALF_L, HALF_W], inBackend: true },
-  { key: 'bottom_right_corner', label: 'الزاوية اليمنى السفلى', pitch: [HALF_L, HALF_W], inBackend: true },
-  { key: 'center_spot', label: 'نقطة المنتصف', pitch: [0, 0], inBackend: true },
-  { key: 'left_penalty_spot', label: 'نقطة الجزاء اليسرى', pitch: [-HALF_L + 11, 0], inBackend: true },
-  { key: 'right_penalty_spot', label: 'نقطة الجزاء اليمنى', pitch: [HALF_L - 11, 0], inBackend: true },
+  { key: 'top_left_corner', label: t('الزاوية اليسرى العليا'), pitch: [-HALF_L, -HALF_W], inBackend: true },
+  { key: 'top_right_corner', label: t('الزاوية اليمنى العليا'), pitch: [HALF_L, -HALF_W], inBackend: true },
+  { key: 'bottom_left_corner', label: t('الزاوية اليسرى السفلى'), pitch: [-HALF_L, HALF_W], inBackend: true },
+  { key: 'bottom_right_corner', label: t('الزاوية اليمنى السفلى'), pitch: [HALF_L, HALF_W], inBackend: true },
+  { key: 'center_spot', label: t('نقطة المنتصف'), pitch: [0, 0], inBackend: true },
+  { key: 'left_penalty_spot', label: t('نقطة الجزاء اليسرى'), pitch: [-HALF_L + 11, 0], inBackend: true },
+  { key: 'right_penalty_spot', label: t('نقطة الجزاء اليمنى'), pitch: [HALF_L - 11, 0], inBackend: true },
   // Added here: a single broadcast camera rarely shows both corners and both
   // penalty spots at once, so with the backend's seven alone a coach often
   // cannot find four clickable points. These are standard FIFA positions.
-  { key: 'left_penalty_area_top', label: 'زاوية منطقة الجزاء اليسرى العليا', pitch: [-HALF_L + PENALTY_DEPTH, -PENALTY_HALF_WIDTH], inBackend: false },
-  { key: 'left_penalty_area_bottom', label: 'زاوية منطقة الجزاء اليسرى السفلى', pitch: [-HALF_L + PENALTY_DEPTH, PENALTY_HALF_WIDTH], inBackend: false },
-  { key: 'right_penalty_area_top', label: 'زاوية منطقة الجزاء اليمنى العليا', pitch: [HALF_L - PENALTY_DEPTH, -PENALTY_HALF_WIDTH], inBackend: false },
-  { key: 'right_penalty_area_bottom', label: 'زاوية منطقة الجزاء اليمنى السفلى', pitch: [HALF_L - PENALTY_DEPTH, PENALTY_HALF_WIDTH], inBackend: false },
-  { key: 'halfway_top', label: 'طرف خط المنتصف الأعلى', pitch: [0, -HALF_W], inBackend: false },
-  { key: 'halfway_bottom', label: 'طرف خط المنتصف الأسفل', pitch: [0, HALF_W], inBackend: false },
-  { key: 'centre_circle_top', label: 'أعلى دائرة المنتصف', pitch: [0, -CENTRE_CIRCLE_R], inBackend: false },
-  { key: 'centre_circle_bottom', label: 'أسفل دائرة المنتصف', pitch: [0, CENTRE_CIRCLE_R], inBackend: false },
+  { key: 'left_penalty_area_top', label: t('زاوية منطقة الجزاء اليسرى العليا'), pitch: [-HALF_L + PENALTY_DEPTH, -PENALTY_HALF_WIDTH], inBackend: false },
+  { key: 'left_penalty_area_bottom', label: t('زاوية منطقة الجزاء اليسرى السفلى'), pitch: [-HALF_L + PENALTY_DEPTH, PENALTY_HALF_WIDTH], inBackend: false },
+  { key: 'right_penalty_area_top', label: t('زاوية منطقة الجزاء اليمنى العليا'), pitch: [HALF_L - PENALTY_DEPTH, -PENALTY_HALF_WIDTH], inBackend: false },
+  { key: 'right_penalty_area_bottom', label: t('زاوية منطقة الجزاء اليمنى السفلى'), pitch: [HALF_L - PENALTY_DEPTH, PENALTY_HALF_WIDTH], inBackend: false },
+  { key: 'halfway_top', label: t('طرف خط المنتصف الأعلى'), pitch: [0, -HALF_W], inBackend: false },
+  { key: 'halfway_bottom', label: t('طرف خط المنتصف الأسفل'), pitch: [0, HALF_W], inBackend: false },
+  { key: 'centre_circle_top', label: t('أعلى دائرة المنتصف'), pitch: [0, -CENTRE_CIRCLE_R], inBackend: false },
+  { key: 'centre_circle_bottom', label: t('أسفل دائرة المنتصف'), pitch: [0, CENTRE_CIRCLE_R], inBackend: false },
 ]
 
 export const landmarkByKey = new Map(LANDMARKS.map(l => [l.key, l]))

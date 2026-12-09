@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useOwnPlayer } from '../../hooks/useOwnPlayer'
 import { getSportIdentityForProfile } from '../../services/sportIdentity'
 import { sportLabel } from '../../lib/sportLabel'
+import { t } from '@/i18n'
 
 export default function OwnSportIdentity() {
   const { user, profile } = useAuth()
@@ -24,8 +25,8 @@ export default function OwnSportIdentity() {
   })
 
   if (!user || !isPlayer) return null
-  if (own.isPending) return <p className="text-sm text-ice-muted arabic-text" role="status">جارٍ تحميل هويتك الرياضية…</p>
-  if (own.isError) return <p className="text-sm text-gold arabic-text" role="alert">تعذّر تحميل هويتك الرياضية. حدّث الصفحة وحاول مرة أخرى.</p>
+  if (own.isPending) return <p className="text-sm text-ice-muted arabic-text" role="status">{t('جارٍ تحميل هويتك الرياضية…')}</p>
+  if (own.isError) return <p className="text-sm text-gold arabic-text" role="alert">{t('تعذّر تحميل هويتك الرياضية. حدّث الصفحة وحاول مرة أخرى.')}</p>
 
   const player = own.data
   const sportId = identity.data?.sport_id
@@ -34,8 +35,8 @@ export default function OwnSportIdentity() {
     return (
       <div className="flex flex-col items-start gap-4 border border-white/10 bg-white/[0.03] p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-lg font-black text-ice-white arabic-text">لم تُنشئ هويتك الرياضية بعد</p>
-          <p className="mt-1 text-sm text-ice-muted arabic-text">ثلاث خطوات: الرياضة والمركز، ثم بياناتك، ثم المراجعة والتأكيد. تأخذ دقيقتين.</p>
+          <p className="text-lg font-black text-ice-white arabic-text">{t('لم تُنشئ هويتك الرياضية بعد')}</p>
+          <p className="mt-1 text-sm text-ice-muted arabic-text">{t('ثلاث خطوات: الرياضة والمركز، ثم بياناتك، ثم المراجعة والتأكيد. تأخذ دقيقتين.')}</p>
         </div>
         <Link to="/player/onboarding" className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm arabic-text">
           <UserPlus className="h-4 w-4" /> أنشئ هويتك الآن
@@ -50,7 +51,7 @@ export default function OwnSportIdentity() {
         <p className="flex items-center gap-2 text-xs font-semibold text-teal-prime arabic-text">
           <BadgeCheck className="h-4 w-4" /> هويتك الرياضية
         </p>
-        <p className="mt-2 text-2xl font-black text-ice-white arabic-text">{player.name || 'بدون اسم'}</p>
+        <p className="mt-2 text-2xl font-black text-ice-white arabic-text">{player.name || t('بدون اسم')}</p>
         <p className="mt-1 text-sm text-ice-muted arabic-text">
           {[player.position, player.sport ? sportLabel(player.sport) : null, player.club].filter(Boolean).join(' · ')}
         </p>
@@ -65,7 +66,7 @@ export default function OwnSportIdentity() {
           عرض بطاقتي <ChevronLeft className="h-4 w-4" />
         </Link>
         <Link to="/player/dashboard" className="inline-flex items-center rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-ice-white transition-colors hover:border-teal-prime/50 arabic-text">
-          تحديث بياناتي
+          {t('تحديث بياناتي')}
         </Link>
       </div>
     </div>

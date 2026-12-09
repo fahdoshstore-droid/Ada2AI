@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 // ── Types ──────────────────────────────────────────────────────
+import { t } from '@/i18n'
 
 type Foot = 'right' | 'left' | 'both'
 
@@ -43,17 +44,17 @@ interface Step2 {
 
 // ── Constants ─────────────────────────────────────────────────
 
-const SPORTS = ['كرة القدم', 'كرة السلة', 'كرة الطائرة', 'سباحة', 'ألعاب القوى', 'أخرى']
+const SPORTS = ['كرة القدم', t('كرة السلة'), t('كرة الطائرة'), t('سباحة'), t('ألعاب القوى'), t('أخرى')]
 
 const POSITIONS: Record<string, string[]> = {
-  'كرة القدم': ['مهاجم', 'وسط', 'مدافع', 'حارس مرمى', 'جناح أيمن', 'جناح أيسر'],
-  'كرة السلة': ['مركز', 'جناح', 'جناح مهاجم', 'حارس', 'صانع اللعب'],
-  'كرة الطائرة': ['ضارب', 'مستقبل', 'موزع', 'قاطع'],
+  'كرة القدم': ['مهاجم', t('وسط'), t('مدافع'), t('حارس مرمى'), t('جناح أيمن'), t('جناح أيسر')],
+  'كرة السلة': ['مركز', t('جناح'), t('جناح مهاجم'), t('حارس'), t('صانع اللعب')],
+  'كرة الطائرة': ['ضارب', t('مستقبل'), t('موزع'), t('قاطع')],
 }
 
 const REGIONS = [
-  'الرياض', 'مكة المكرمة', 'المدينة المنورة', 'القصيم', 'المنطقة الشرقية',
-  'عسير', 'تبوك', 'حائل', 'نجران', 'جازان', 'الباحة', 'الجوف', 'الحدود الشمالية'
+  t('الرياض'), t('مكة المكرمة'), t('المدينة المنورة'), t('القصيم'), t('المنطقة الشرقية'),
+  t('عسير'), t('تبوك'), t('حائل'), t('نجران'), t('جازان'), t('الباحة'), t('الجوف'), t('الحدود الشمالية')
 ]
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -120,7 +121,7 @@ export default function PlayerOnboarding() {
       height_cm: step2.height_cm !== '' ? Number(step2.height_cm) : null,
       weight_kg: step2.weight_kg !== '' ? Number(step2.weight_kg) : null,
       club: step2.club || null,
-      nationality: 'سعودي',
+      nationality: t('سعودي'),
       is_verified: false,
     }
 
@@ -139,7 +140,7 @@ export default function PlayerOnboarding() {
       : await supabase.from('players').insert(payload).select('id').single()
 
     if (insertError) {
-      setError('فشل حفظ البيانات. حاول مرة أخرى.')
+      setError(t('فشل حفظ البيانات. حاول مرة أخرى.'))
       setSubmitting(false)
       trackEvent('onboarding_failed', { reason: insertError.message })
       return
@@ -170,7 +171,7 @@ export default function PlayerOnboarding() {
             مرحباً <span className="text-teal-prime">{profile?.full_name?.split(' ')[0] ?? ''}</span>
           </h1>
           <p className="text-ice-muted text-sm arabic-text">
-            أنشئ هويتك الرياضية في دقيقتين
+            {t('أنشئ هويتك الرياضية في دقيقتين')}
           </p>
 
           {/* Progress */}
@@ -215,17 +216,17 @@ export default function PlayerOnboarding() {
               <div className="glass-card rounded-2xl p-6">
                 <h2 className="text-lg font-black text-ice-white mb-5 flex items-center gap-2 arabic-text">
                   <Dumbbell className="w-5 h-5 text-teal-prime" />
-                  الرياضة والمركز
+                  {t('الرياضة والمركز')}
                 </h2>
 
                 {/* Sport */}
                 <div className="mb-5">
-                  <label className="block text-sm text-ice-muted mb-2 arabic-text">الرياضة *</label>
+                  <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('الرياضة *')}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {SPORTS.map((s) => (
                       <button
                         key={s}
-                        onClick={() => setStep1(prev => ({ ...prev, sport: s, position: POSITIONS[s] ? '' : 'عام' }))}
+                        onClick={() => setStep1(prev => ({ ...prev, sport: s, position: POSITIONS[s] ? '' : t('عام') }))}
                         className={`py-2.5 px-3 rounded-xl text-sm font-medium transition-all arabic-text ${
                           step1.sport === s
                             ? 'bg-teal-prime text-navy-dark'
@@ -241,7 +242,7 @@ export default function PlayerOnboarding() {
                 {/* Position */}
                 {step1.sport && POSITIONS[step1.sport] && (
                   <div className="mb-5">
-                    <label className="block text-sm text-ice-muted mb-2 arabic-text">المركز *</label>
+                    <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('المركز *')}</label>
                     <div className="grid grid-cols-2 gap-2">
                       {POSITIONS[step1.sport].map((p) => (
                         <button
@@ -263,22 +264,22 @@ export default function PlayerOnboarding() {
                 {/* Custom position for sports without predefined positions */}
                 {step1.sport && !POSITIONS[step1.sport] && (
                   <div className="mb-5">
-                    <label className="block text-sm text-ice-muted mb-2 arabic-text">المركز (اختياري)</label>
+                    <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('المركز (اختياري)')}</label>
                     <input
                       type="text"
                       value={step1.position === 'عام' ? '' : step1.position}
-                      onChange={(e) => setStep1(prev => ({ ...prev, position: e.target.value || 'عام' }))}
-                      placeholder="عام"
+                      onChange={(e) => setStep1(prev => ({ ...prev, position: e.target.value || t('عام') }))}
+                      placeholder={t('عام')}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base placeholder:text-ice-muted/50 focus:outline-none focus:border-teal-prime transition-colors arabic-text"
                       dir="rtl"
                     />
-                    <p className="text-ice-muted/60 text-xs mt-1 arabic-text">اتركه فارغاً ليكون "عام"</p>
+                    <p className="text-ice-muted/60 text-xs mt-1 arabic-text">{t('اتركه فارغاً ليكون "عام"')}</p>
                   </div>
                 )}
 
                 {/* Birth Year */}
                 <div>
-                  <label className="block text-sm text-ice-muted mb-2 arabic-text">سنة الميلاد *</label>
+                  <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('سنة الميلاد *')}</label>
                   <select
                     value={step1.birth_year}
                     onChange={(e) => setStep1(prev => ({ ...prev, birth_year: Number(e.target.value) }))}
@@ -309,13 +310,13 @@ export default function PlayerOnboarding() {
               <div className="glass-card rounded-2xl p-6">
                 <h2 className="text-lg font-black text-ice-white mb-5 flex items-center gap-2 arabic-text">
                   <User className="w-5 h-5 text-teal-prime" />
-                  البيانات التفصيلية
+                  {t('البيانات التفصيلية')}
                 </h2>
 
                 {/* Height / Weight */}
                 <div className="grid grid-cols-2 gap-4 mb-5">
                   <div>
-                    <label className="block text-sm text-ice-muted mb-2 arabic-text">الطول (سم)</label>
+                    <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('الطول (سم)')}</label>
                     <input
                       type="number"
                       value={step2.height_cm}
@@ -327,7 +328,7 @@ export default function PlayerOnboarding() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-ice-muted mb-2 arabic-text">الوزن (كغ)</label>
+                    <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('الوزن (كغ)')}</label>
                     <input
                       type="number"
                       value={step2.weight_kg}
@@ -342,10 +343,10 @@ export default function PlayerOnboarding() {
 
                 {/* Dominant Foot */}
                 <div className="mb-5">
-                  <label className="block text-sm text-ice-muted mb-2 arabic-text">القدم المفضلة *</label>
+                  <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('القدم المفضلة *')}</label>
                   <div className="flex gap-2">
                     {(['right', 'left', 'both'] as Foot[]).map((f) => {
-                      const labels = { right: 'يمنى', left: 'يسرى', both: 'كلتاهما' }
+                      const labels = { right: t('يمنى'), left: t('يسرى'), both: t('كلتاهما') }
                       return (
                         <button
                           key={f}
@@ -365,12 +366,12 @@ export default function PlayerOnboarding() {
 
                 {/* Club */}
                 <div className="mb-5">
-                  <label className="block text-sm text-ice-muted mb-2 arabic-text">النادي الحالي (اختياري)</label>
+                  <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('النادي الحالي (اختياري)')}</label>
                   <input
                     type="text"
                     value={step2.club}
                     onChange={(e) => setStep2(prev => ({ ...prev, club: e.target.value }))}
-                    placeholder="اسم النادي"
+                    placeholder={t('اسم النادي')}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base placeholder:text-ice-muted/50 focus:outline-none focus:border-teal-prime transition-colors arabic-text"
                     dir="rtl"
                   />
@@ -378,14 +379,14 @@ export default function PlayerOnboarding() {
 
                 {/* Region */}
                 <div>
-                  <label className="block text-sm text-ice-muted mb-2 arabic-text">المنطقة *</label>
+                  <label className="block text-sm text-ice-muted mb-2 arabic-text">{t('المنطقة *')}</label>
                   <select
                     value={step2.region}
                     onChange={(e) => setStep2(prev => ({ ...prev, region: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base focus:outline-none focus:border-teal-prime transition-colors arabic-text"
                     dir="rtl"
                   >
-                    <option value="" className="bg-navy-dark">اختر المنطقة</option>
+                    <option value="" className="bg-navy-dark">{t('اختر المنطقة')}</option>
                     {REGIONS.map((r) => (
                       <option key={r} value={r} className="bg-navy-dark">{r}</option>
                     ))}
@@ -407,20 +408,20 @@ export default function PlayerOnboarding() {
               <div className="glass-card rounded-2xl p-6">
                 <h2 className="text-lg font-black text-ice-white mb-5 flex items-center gap-2 arabic-text">
                   <Check className="w-5 h-5 text-teal-prime" />
-                  مراجعة البيانات
+                  {t('مراجعة البيانات')}
                 </h2>
 
                 <div className="space-y-3 mb-6">
                   {[
-                    { label: 'الاسم', value: profile?.full_name ?? '-' },
-                    { label: 'الرياضة', value: step1.sport },
-                    { label: 'المركز', value: step1.position },
+                    { label: t('الاسم'), value: profile?.full_name ?? '-' },
+                    { label: t('الرياضة'), value: step1.sport },
+                    { label: t('المركز'), value: step1.position },
                     { label: 'العمر', value: `${CURRENT_YEAR - step1.birth_year} سنة` },
-                    { label: 'القدم', value: { right: 'يمنى', left: 'يسرى', both: 'كلتاهما' }[step2.dominant_foot] },
+                    { label: t('القدم'), value: { right: t('يمنى'), left: t('يسرى'), both: t('كلتاهما') }[step2.dominant_foot] },
                     { label: 'الطول', value: step2.height_cm ? `${step2.height_cm} سم` : 'غير محدد' },
                     { label: 'الوزن', value: step2.weight_kg ? `${step2.weight_kg} كغ` : 'غير محدد' },
-                    { label: 'النادي', value: step2.club || 'غير محدد' },
-                    { label: 'المنطقة', value: step2.region },
+                    { label: t('النادي'), value: step2.club || t('غير محدد') },
+                    { label: t('المنطقة'), value: step2.region },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex justify-between items-center py-2 border-b border-white/5">
                       <span className="text-sm text-ice-muted arabic-text">{label}</span>
@@ -446,7 +447,7 @@ export default function PlayerOnboarding() {
               className="flex items-center gap-2 px-5 py-3 rounded-xl glass-card text-ice-muted hover:text-ice-white transition-colors arabic-text"
             >
               <ChevronRight className="w-4 h-4" />
-              السابق
+              {t('السابق')}
             </button>
           )}
 
@@ -459,19 +460,19 @@ export default function PlayerOnboarding() {
               disabled={step === 1 ? !step1Valid : !step2Valid}
               className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-teal-prime/25 transition-all arabic-text"
             >
-              التالي
+              {t('التالي')}
               <ChevronLeft className="w-4 h-4" />
             </button>
           )}
           {step < 3 && (step === 1 ? !step1Valid : !step2Valid) && (
-            <p className="text-ice-muted/60 text-xs arabic-text text-center mt-2">يُرجى إكمال جميع الحقول المطلوبة</p>
+            <p className="text-ice-muted/60 text-xs arabic-text text-center mt-2">{t('يُرجى إكمال جميع الحقول المطلوبة')}</p>
           )}
 
           {step === 3 && (
             <>
               <p className="text-xs text-ice-muted arabic-text text-center mb-3">
                 بالتسجيل أنت توافق على{' '}
-                <Link to="/privacy" className="text-teal-prime hover:underline">سياسة الخصوصية</Link>
+                <Link to="/privacy" className="text-teal-prime hover:underline">{t('سياسة الخصوصية')}</Link>
               </p>
               <button
               onClick={handleSubmit}
@@ -481,12 +482,12 @@ export default function PlayerOnboarding() {
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  جارٍ الحفظ...
+                  {t('جارٍ الحفظ...')}
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  أنشئ هويتي الرياضية
+                  {t('أنشئ هويتي الرياضية')}
                 </>
               )}
             </button>

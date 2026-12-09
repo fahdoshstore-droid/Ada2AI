@@ -33,6 +33,7 @@ import { useMatchTracks } from '../../hooks/useTrackLinks'
 import { useAnalysedMatchIds } from '../../hooks/useTrackLinks'
 import { useMatches } from '../../hooks/useMatches'
 import { useCoachPlayers } from '../../hooks/useCoachPlayers'
+import { t } from '@/i18n'
 
 interface AnalysedMatch {
   id: string
@@ -53,10 +54,10 @@ async function fetchAnalysedMatches(): Promise<AnalysedMatch[]> {
 /** Colour is provenance. Teal = measured by the vision pipeline, blue = entered
  *  by the coach, gold = present but unconfirmed, grey = not available at all. */
 const PROVENANCE = [
-  { dot: 'bg-teal-prime', label: 'رصد تلقائي', note: 'من الفيديو' },
-  { dot: 'bg-scout-blue', label: 'إدخال المدرب', note: 'أحداث وتقييم' },
-  { dot: 'bg-gold', label: 'غير مؤكد', note: 'لاعب لم يُحدَّد اسمه' },
-  { dot: 'bg-ice-muted', label: 'غير متاح', note: 'لا يُعرض رقم' },
+  { dot: 'bg-teal-prime', label: t('رصد تلقائي'), note: t('من الفيديو') },
+  { dot: 'bg-scout-blue', label: t('إدخال المدرب'), note: t('أحداث وتقييم') },
+  { dot: 'bg-gold', label: t('غير مؤكد'), note: t('لاعب لم يُحدَّد اسمه') },
+  { dot: 'bg-ice-muted', label: t('غير متاح'), note: t('لا يُعرض رقم') },
 ] as const
 
 export default function CoachMatchAnalysis() {
@@ -90,7 +91,7 @@ export default function CoachMatchAnalysis() {
   return (
     <div className="bg-[#000A0F]">
       {/* Header — working register: no hero photograph, type does the work. */}
-      <section className="relative flex min-h-[62svh] items-end overflow-hidden pb-12 pt-36 md:min-h-[68svh] md:pb-16" aria-label="تحليل المباراة">
+      <section className="relative flex min-h-[62svh] items-end overflow-hidden pb-12 pt-36 md:min-h-[68svh] md:pb-16" aria-label={t('تحليل المباراة')}>
         <img src={matchAerial} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '30% 50%' }} />
         <div className="absolute inset-0 bg-gradient-to-l from-[#000A0F] via-[#000A0F]/60 to-[#000A0F]/5" aria-hidden="true" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#000A0F] via-transparent to-[#000A0F]/50" aria-hidden="true" />
@@ -101,12 +102,12 @@ export default function CoachMatchAnalysis() {
           <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-teal-prime">
             <span className="h-px w-10 bg-teal-prime" />
             <Radar className="h-4 w-4" />
-            <span className="arabic-text">من اللقطة إلى المعلومة</span>
+            <span className="arabic-text">{t('من اللقطة إلى المعلومة')}</span>
           </div>
 
           <h1 className="text-4xl font-black leading-[1.22] tracking-tightest md:text-6xl lg:text-7xl">
-            <SplitReveal text="تحليل" immediate delay={0.25} className="block text-teal-prime arabic-text" />
-            <SplitReveal text="المباراة" immediate delay={0.45} className="block text-ice-white arabic-text" />
+            <SplitReveal text={t('تحليل')} immediate delay={0.25} className="block text-teal-prime arabic-text" />
+            <SplitReveal text={t('المباراة')} immediate delay={0.45} className="block text-ice-white arabic-text" />
           </h1>
 
           <motion.div
@@ -115,12 +116,11 @@ export default function CoachMatchAnalysis() {
             transition={{ duration: 0.9, ease: EASE, delay: 0.85 }}
           >
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ice-white/75 arabic-text">
-              تقارير المباريات المحفوظة، وتحديد من هو كل لاعب ظهر في الفيديو،
-              ثم فيديو المباراة مع مواقع اللاعبين.
+              {t('تقارير المباريات المحفوظة، وتحديد من هو كل لاعب ظهر في الفيديو، ثم فيديو المباراة مع مواقع اللاعبين.')}
             </p>
 
             {/* Provenance legend — the page's one colour rule, stated once. */}
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3" aria-label="دلالة الألوان">
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3" aria-label={t('دلالة الألوان')}>
               {PROVENANCE.map(item => (
                 <li key={item.label} className="flex items-center gap-2 text-sm">
                   <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
@@ -134,7 +134,7 @@ export default function CoachMatchAnalysis() {
       </section>
 
       {/* 01 — saved reports */}
-      <section className="relative overflow-hidden py-12 md:py-16" aria-label="تقارير المباريات المحللة" data-testid="coach-match-reports">
+      <section className="relative overflow-hidden py-12 md:py-16" aria-label={t('تقارير المباريات المحللة')} data-testid="coach-match-reports">
         <GhostNumber n="01" className="-top-6 start-[-2%]" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Stagger gap={0.1} className="mb-8 flex items-center gap-3">
@@ -144,7 +144,7 @@ export default function CoachMatchAnalysis() {
             <StaggerItem y={16}>
               <h2 className="flex items-center gap-3 text-xl font-bold text-ice-white md:text-2xl">
                 <FileText className="h-5 w-5 text-teal-prime" />
-                <span className="arabic-text">التقارير المحفوظة</span>
+                <span className="arabic-text">{t('التقارير المحفوظة')}</span>
               </h2>
             </StaggerItem>
           </Stagger>
@@ -157,17 +157,17 @@ export default function CoachMatchAnalysis() {
           <SideReveal from="start">
             {matches.isPending && (
               <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text" role="status">
-                جارٍ تحميل قائمة المباريات المحللة…
+                {t('جارٍ تحميل قائمة المباريات المحللة…')}
               </p>
             )}
             {matches.isError && (
               <p className="text-xs text-ice-muted/70 arabic-text" role="status">
-                تقارير الإعادة الكاملة تظهر هنا أيضاً عند تشغيل خدمة تحليل الفيديو على جهاز التحليل.
+                {t('تقارير الإعادة الكاملة تظهر هنا أيضاً عند تشغيل خدمة تحليل الفيديو على جهاز التحليل.')}
               </p>
             )}
             {matches.isSuccess && matches.data.length === 0 && (
               <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-                لا توجد مباريات محللة محفوظة بعد.
+                {t('لا توجد مباريات محللة محفوظة بعد.')}
               </p>
             )}
             {matches.isSuccess && matches.data.length > 0 && <MatchReports matches={matches.data} lang="ar" />}
@@ -176,7 +176,7 @@ export default function CoachMatchAnalysis() {
       </section>
 
       {/* 02 — the hinge: which track is which player */}
-      <section className="relative overflow-hidden py-12 md:py-16" aria-label="هوية اللاعبين">
+      <section className="relative overflow-hidden py-12 md:py-16" aria-label={t('هوية اللاعبين')}>
         <GhostNumber n="02" className="-top-6 end-[-2%]" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Stagger gap={0.1} className="mb-8 flex items-center gap-3">
@@ -186,24 +186,24 @@ export default function CoachMatchAnalysis() {
             <StaggerItem y={16}>
               <h2 className="flex items-center gap-3 text-xl font-bold text-ice-white md:text-2xl">
                 <Users className="h-5 w-5 text-teal-prime" />
-                <span className="arabic-text">هوية اللاعبين</span>
+                <span className="arabic-text">{t('هوية اللاعبين')}</span>
               </h2>
             </StaggerItem>
           </Stagger>
 
           <SideReveal from="end">
             <div className="mb-4">
-              <label htmlFor="link-match" className="mb-1 block text-xs text-ice-muted arabic-text">المباراة</label>
+              <label htmlFor="link-match" className="mb-1 block text-xs text-ice-muted arabic-text">{t('المباراة')}</label>
               <select
                 id="link-match"
                 value={linkMatchId}
                 onChange={event => setLinkMatchId(event.target.value)}
                 className="w-full max-w-md rounded-xl border border-white/10 bg-[#05080f] px-4 py-3 text-sm text-ice-white outline-none focus:border-teal-prime/50 arabic-text"
               >
-                <option value="">— اختر مباراة —</option>
+                <option value="">{t('— اختر مباراة —')}</option>
                 {linkable.map(match => (
                   <option key={match.id} value={match.id}>
-                    {match.home_team || '؟'} × {match.away_team || '؟'}
+                    {match.home_team || t('؟')} × {match.away_team || t('؟')}
                     {match.match_date ? ` · ${match.match_date}` : ''}
                   </option>
                 ))}
@@ -212,7 +212,7 @@ export default function CoachMatchAnalysis() {
 
             {linkable.length === 0 && (
               <p className="glass-card rounded-2xl p-6 text-sm text-gold arabic-text">
-                لا توجد مباراة محلَّلة بعد. يظهر اللاعبون هنا بعد تحليل فيديو مباراة.
+                {t('لا توجد مباراة محلَّلة بعد. يظهر اللاعبون هنا بعد تحليل فيديو مباراة.')}
               </p>
             )}
 
@@ -220,7 +220,7 @@ export default function CoachMatchAnalysis() {
               ? <TrackIdentityLinker matchId={linkMatchId} players={roster} />
               : linkable.length > 0 && (
                 <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-                  اختر مباراة لترى اللاعبين الذين ظهروا فيها، وحدّد من هو كل واحد منهم من قائمة لاعبيك. بدون ذلك تبقى أرقامهم بلا اسم.
+                  {t('اختر مباراة لترى اللاعبين الذين ظهروا فيها، وحدّد من هو كل واحد منهم من قائمة لاعبيك. بدون ذلك تبقى أرقامهم بلا اسم.')}
                 </p>
               )}
           </SideReveal>
@@ -228,7 +228,7 @@ export default function CoachMatchAnalysis() {
       </section>
 
       {/* 03 — the units: pixels into metres */}
-      <section className="relative overflow-hidden py-12 md:py-16" aria-label="ضبط الملعب">
+      <section className="relative overflow-hidden py-12 md:py-16" aria-label={t('ضبط الملعب')}>
         <GhostNumber n="03" className="-top-6 start-[-2%]" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Stagger gap={0.1} className="mb-8 flex items-center gap-3">
@@ -238,7 +238,7 @@ export default function CoachMatchAnalysis() {
             <StaggerItem y={16}>
               <h2 className="flex items-center gap-3 text-xl font-bold text-ice-white md:text-2xl">
                 <Ruler className="h-5 w-5 text-teal-prime" />
-                <span className="arabic-text">ضبط الملعب</span>
+                <span className="arabic-text">{t('ضبط الملعب')}</span>
               </h2>
             </StaggerItem>
           </Stagger>
@@ -247,14 +247,14 @@ export default function CoachMatchAnalysis() {
             {!linkMatchId
               ? (
                 <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-                  اختر المباراة في القسم 02 أولاً. ضبط الملعب يُحفظ لكل مباراة على حدة.
+                  {t('اختر المباراة في القسم 02 أولاً. ضبط الملعب يُحفظ لكل مباراة على حدة.')}
                 </p>
               )
               : analysisId
                 ? <PitchCalibrator analysisId={analysisId} matchId={linkMatchId} />
                 : (
                   <p className="glass-card rounded-2xl p-6 text-sm text-gold arabic-text">
-                    لا يوجد تحليل محفوظ لهذه المباراة.
+                    {t('لا يوجد تحليل محفوظ لهذه المباراة.')}
                   </p>
                 )}
           </SideReveal>
@@ -262,7 +262,7 @@ export default function CoachMatchAnalysis() {
       </section>
 
       {/* 04 — خريطة التمركز، tied to Sport ID */}
-      <section className="relative overflow-hidden py-12 md:py-16" aria-label="خريطة التمركز">
+      <section className="relative overflow-hidden py-12 md:py-16" aria-label={t('خريطة التمركز')}>
         <GhostNumber n="04" className="-top-6 end-[-2%]" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Stagger gap={0.1} className="mb-8 flex items-center gap-3">
@@ -272,7 +272,7 @@ export default function CoachMatchAnalysis() {
             <StaggerItem y={16}>
               <h2 className="flex items-center gap-3 text-xl font-bold text-ice-white md:text-2xl">
                 <MapPin className="h-5 w-5 text-teal-prime" />
-                <span className="arabic-text">خريطة التمركز</span>
+                <span className="arabic-text">{t('خريطة التمركز')}</span>
               </h2>
             </StaggerItem>
           </Stagger>
@@ -280,26 +280,26 @@ export default function CoachMatchAnalysis() {
           <SideReveal from="end">
             {!linkMatchId ? (
               <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-                اختر المباراة في القسم 02 أولاً.
+                {t('اختر المباراة في القسم 02 أولاً.')}
               </p>
             ) : linkedTracks.length === 0 ? (
               <p className="glass-card rounded-2xl p-6 text-sm text-ice-muted arabic-text">
-                لم تحدّد أي لاعب بعد. حدّد اللاعبين في القسم 02، ثم تظهر خريطة كل لاعب هنا.
+                {t('لم تحدّد أي لاعب بعد. حدّد اللاعبين في القسم 02، ثم تظهر خريطة كل لاعب هنا.')}
               </p>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="heatmap-player" className="mb-1 block text-xs text-ice-muted arabic-text">اللاعب</label>
+                  <label htmlFor="heatmap-player" className="mb-1 block text-xs text-ice-muted arabic-text">{t('اللاعب')}</label>
                   <select
                     id="heatmap-player"
                     value={heatmapTrackId}
                     onChange={event => setHeatmapTrackId(event.target.value)}
                     className="w-full max-w-md rounded-xl border border-white/10 bg-[#05080f] px-4 py-3 text-sm text-ice-white outline-none focus:border-teal-prime/50 arabic-text"
                   >
-                    <option value="">— اختر لاعباً —</option>
+                    <option value="">{t('— اختر لاعباً —')}</option>
                     {linkedTracks.map(({ link, player }) => (
                       <option key={link.id} value={link.track_id}>
-                        {player.name || 'بدون اسم'} · رقم {link.track_id}
+                        {player.name || t('بدون اسم')} · رقم {link.track_id}
                       </option>
                     ))}
                   </select>
@@ -326,7 +326,7 @@ export default function CoachMatchAnalysis() {
       </section>
 
       {/* 05 — the clip itself */}
-      <section className="relative overflow-hidden pb-20 pt-6 md:pb-28" aria-label="الفيديو ومواقع اللاعبين">
+      <section className="relative overflow-hidden pb-20 pt-6 md:pb-28" aria-label={t('الفيديو ومواقع اللاعبين')}>
         <GhostNumber n="05" className="-top-6 start-[-2%]" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Stagger gap={0.1} className="mb-8 flex items-center gap-3">
@@ -336,7 +336,7 @@ export default function CoachMatchAnalysis() {
             <StaggerItem y={16}>
               <h2 className="flex items-center gap-3 text-xl font-bold text-ice-white md:text-2xl">
                 <Film className="h-5 w-5 text-teal-prime" />
-                <span className="arabic-text">الفيديو ومواقع اللاعبين</span>
+                <span className="arabic-text">{t('الفيديو ومواقع اللاعبين')}</span>
               </h2>
             </StaggerItem>
           </Stagger>

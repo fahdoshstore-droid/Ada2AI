@@ -7,37 +7,38 @@ import { useAuth } from '../contexts/AuthContext';
 import { useOwnPlayer } from '../hooks/useOwnPlayer';
 import { motion, useInView } from 'framer-motion';
 import { Badge, Shield, BarChart3, Eye, QrCode, TrendingUp, Share2 } from 'lucide-react';
+import { t } from '@/i18n'
 
 const features = [
   {
     icon: QrCode,
-    title: 'بطاقة رقمية موحدة',
-    desc: 'بطاقة رقمية لكل لاعب تجمع بياناته وتقييماته في مكان واحد',
+    title: t('بطاقة رقمية موحدة'),
+    desc: t('بطاقة رقمية لكل لاعب تجمع بياناته وتقييماته في مكان واحد'),
   },
   {
     icon: BarChart3,
-    title: 'إحصائيات اللاعب',
-    desc: 'السرعة والتمرير والتسديد وغيرها، بجانب الأهداف والمباريات',
+    title: t('إحصائيات اللاعب'),
+    desc: t('السرعة والتمرير والتسديد وغيرها، بجانب الأهداف والمباريات'),
   },
   {
     icon: Shield,
-    title: 'رقم هوية ثابت',
-    desc: 'رقم هوية رياضية لكل لاعب، وعلامة توثيق حين تتحقق المنصة من بياناته',
+    title: t('رقم هوية ثابت'),
+    desc: t('رقم هوية رياضية لكل لاعب، وعلامة توثيق حين تتحقق المنصة من بياناته'),
   },
   {
     icon: Eye,
-    title: 'ظهور أمام الكشافين',
-    desc: 'يظهر ملف اللاعب في لوحة الكشافين وترتيب المواهب على المنصة',
+    title: t('ظهور أمام الكشافين'),
+    desc: t('يظهر ملف اللاعب في لوحة الكشافين وترتيب المواهب على المنصة'),
   },
   {
     icon: TrendingUp,
-    title: 'تتبع التطور',
-    desc: 'تقييمات المدرب محفوظة بتاريخها، فيُرى تطور اللاعب من تقييم إلى آخر',
+    title: t('تتبع التطور'),
+    desc: t('تقييمات المدرب محفوظة بتاريخها، فيُرى تطور اللاعب من تقييم إلى آخر'),
   },
   {
     icon: Share2,
-    title: 'ملف قابل للمشاركة',
-    desc: 'رابط واحد لملف اللاعب يُرسل إلى الأندية والكشافين',
+    title: t('ملف قابل للمشاركة'),
+    desc: t('رابط واحد لملف اللاعب يُرسل إلى الأندية والكشافين'),
   },
 ];
 
@@ -53,27 +54,27 @@ export default function SportID() {
   const role = profile?.user_type;
   const cta =
     !user
-      ? { label: 'أنشئ حساب لاعب واحصل على هويتك', to: '/login?signup=player' }
+      ? { label: t('أنشئ حساب لاعب واحصل على هويتك'), to: '/login?signup=player' }
       : role === 'player'
       ? own.data
-        ? { label: 'عرض بطاقتي الرياضية', to: `/player/${own.data.id}` }
-        : { label: 'احصل على هويتك الرياضية', to: '/player/onboarding' }
+        ? { label: t('عرض بطاقتي الرياضية'), to: `/player/${own.data.id}` }
+        : { label: t('احصل على هويتك الرياضية'), to: '/player/onboarding' }
       : role === 'coach'
-        ? { label: 'قيّم لاعبيك من لوحة المدرب', to: '/coach' }
+        ? { label: t('قيّم لاعبيك من لوحة المدرب'), to: '/coach' }
         : role === 'scout'
-          ? { label: 'تصفّح هويات اللاعبين', to: '/scout' }
-          : { label: 'تصفّح ترتيب المواهب', to: '/rankings' };
+          ? { label: t('تصفّح هويات اللاعبين'), to: '/scout' }
+          : { label: t('تصفّح ترتيب المواهب'), to: '/rankings' };
   
   return (
     <div>
       <PageHeader
-        eyebrow="المنتج الرئيسي"
+        eyebrow={t('المنتج الرئيسي')}
         image={sportIdBoots}
         imagePosition="20% 78%"
         icon={Badge}
-        titleTop="الهوية"
-        titleBottom="الرياضية"
-        description="بطاقة رقمية لكل لاعب تجمع بياناته وتقييم مدربه وتحليل أدائه، ويمكن مشاركتها مع الأندية والكشافين."
+        titleTop={t('الهوية')}
+        titleBottom={t('الرياضية')}
+        description={t('بطاقة رقمية لكل لاعب تجمع بياناته وتقييم مدربه وتحليل أدائه، ويمكن مشاركتها مع الأندية والكشافين.')}
       >
         <button onClick={() => navigate(cta.to)} className="btn-primary mt-8 rounded-xl px-8 py-4 arabic-text">
           {cta.label}
@@ -89,9 +90,9 @@ export default function SportID() {
       <section className="relative py-24" ref={ref}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="tracking-tightest text-3xl md:text-4xl font-black text-gradient-teal mb-4 arabic-text">مميزات الهوية الرياضية</h2>
+            <h2 className="tracking-tightest text-3xl md:text-4xl font-black text-gradient-teal mb-4 arabic-text">{t('مميزات الهوية الرياضية')}</h2>
             <p className="text-ice-muted text-lg max-w-2xl mx-auto arabic-text">
-              كل ما يحتاجه اللاعب لبناء ملفه الرياضي الاحترافي
+              {t('كل ما يحتاجه اللاعب لبناء ملفه الرياضي الاحترافي')}
             </p>
           </div>
           
@@ -130,11 +131,10 @@ export default function SportID() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="tracking-tightest text-3xl md:text-4xl font-black mb-6">
-                <span className="text-gradient-teal arabic-text">بطاقة اللاعب الذكية</span>
+                <span className="text-gradient-teal arabic-text">{t('بطاقة اللاعب الذكية')}</span>
               </h2>
               <p className="text-ice-muted text-lg leading-relaxed mb-8 arabic-text">
-                كل بطاقة تحتوي على بيانات شاملة تشمل المعلومات الشخصية، الإحصائيات، 
-                التقييمات، الإنجازات، والفيديوهات. يمكن مشاركة البطاقة بسهولة مع الأندية والكشافين.
+                {t('كل بطاقة تحتوي على بيانات شاملة تشمل المعلومات الشخصية، الإحصائيات، التقييمات، الإنجازات، والفيديوهات. يمكن مشاركة البطاقة بسهولة مع الأندية والكشافين.')}
               </p>
             </motion.div>
             
@@ -152,21 +152,21 @@ export default function SportID() {
                   <div className="mb-6 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 text-xs font-semibold text-teal-prime">
                       <span className="h-px w-8 bg-teal-prime" />
-                      <span className="arabic-text">الهوية الرياضية · جناح</span>
+                      <span className="arabic-text">{t('الهوية الرياضية · جناح')}</span>
                     </div>
-                    <span className="rounded-full border border-gold/50 px-2.5 py-0.5 text-[10px] text-gold arabic-text">مثال توضيحي</span>
+                    <span className="rounded-full border border-gold/50 px-2.5 py-0.5 text-[10px] text-gold arabic-text">{t('مثال توضيحي')}</span>
                   </div>
                   <h3 className="text-5xl font-black leading-[1.15] tracking-tightest">
-                    <span className="block text-ice-white arabic-text">عبدالله</span>
-                    <span className="block text-teal-prime arabic-text">ناصر</span>
+                    <span className="block text-ice-white arabic-text">{t('عبدالله')}</span>
+                    <span className="block text-teal-prime arabic-text">{t('ناصر')}</span>
                   </h3>
                   <div className="mt-6 h-px bg-teal-prime/40" />
                   <div className="mt-6 flex items-end gap-8">
                     <div>
-                      <p className="text-[11px] text-ice-muted arabic-text">التقييم العام</p>
+                      <p className="text-[11px] text-ice-muted arabic-text">{t('التقييم العام')}</p>
                       <span className="font-display text-7xl font-black leading-none text-teal-prime">78</span>
                     </div>
-                    {[{ l: 'أهداف', v: 12 }, { l: 'صناعة', v: 9 }, { l: 'مباريات', v: 24 }].map(x => (
+                    {[{ l: t('أهداف'), v: 12 }, { l: t('صناعة'), v: 9 }, { l: t('مباريات'), v: 24 }].map(x => (
                       <div key={x.l}>
                         <p className="text-[11px] text-ice-muted arabic-text">{x.l}</p>
                         <span className="font-display text-3xl font-bold leading-none text-ice-white">{x.v}</span>
@@ -187,7 +187,7 @@ export default function SportID() {
                     ))}
                   </div>
                   <p className="mt-7 border-t border-white/10 pt-4 text-[11px] tracking-wide text-ice-muted" dir="ltr">ADA2AI · SPORT ID · SID-2026-00001</p>
-                  <p className="mt-1 text-[11px] text-ice-muted/80 arabic-text">لاعب وأرقام توضيحية لشكل البطاقة، وليست بيانات لاعب حقيقي.</p>
+                  <p className="mt-1 text-[11px] text-ice-muted/80 arabic-text">{t('لاعب وأرقام توضيحية لشكل البطاقة، وليست بيانات لاعب حقيقي.')}</p>
                 </div>
               </div>
             </motion.div>

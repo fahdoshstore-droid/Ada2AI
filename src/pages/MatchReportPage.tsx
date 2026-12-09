@@ -7,13 +7,14 @@ import { ClipboardList } from 'lucide-react'
 import PageHeader from '../components/cinema/PageHeader'
 import MatchReport from '../components/match-report/MatchReport'
 import { useAuth } from '../contexts/AuthContext'
+import { t } from '@/i18n'
 
 export default function MatchReportPage() {
   const { profile } = useAuth()
   const role = profile?.user_type ?? 'player'
   return (
     <div className="min-h-screen bg-navy">
-      <PageHeader eyebrow="بعد صافرة النهاية" icon={ClipboardList} titleTop="تقرير" titleBottom="المباراة" compact />
+      <PageHeader eyebrow={t('بعد صافرة النهاية')} icon={ClipboardList} titleTop={t('تقرير')} titleBottom={t('المباراة')} compact />
       <div className="px-4 pb-16 pt-6">
         <MatchReport role={role} />
       </div>
