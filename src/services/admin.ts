@@ -11,7 +11,7 @@ import { trackEvent } from '../lib/analytics'
 import type { VideoAnalysis } from './analysis'
 import { t } from '@/i18n'
 
-const CLUB_NAME = t('الروضة')
+const CLUB_NAME = 'الروضة' // i18n-ignore: database value
 
 /** جلب كل لاعبي النادي */
 export async function getClubPlayers(): Promise<Player[]> {

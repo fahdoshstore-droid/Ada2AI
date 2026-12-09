@@ -42,8 +42,9 @@ for (const f of files) {
       used.add(k)
       if (!entries.has(k)) problems.push(`${rel}:${i + 1}: no English for t('${k}')`)
     }
-    l = l.replace(T_CALL, 't(').replace(/\{\/\*.*?\*\/\}/g, '').replace(/\/\*.*?\*\//g, '')
-    if (l.includes('/*') ) { inBlock = true; l = l.slice(0, l.indexOf('/*')) }
+    l = l.replace(T_CALL, 't(').replace(/\{\/\*.*?\*\/\}/g, '').replace(/^\s*\/\*.*?\*\//, '').replace(/\s\/\*[^'"`]*?\*\/(?=\s|$|\})/g, '')
+    // a block comment only opens at the start of a line (never inside a string like 'image/*')
+    if (/^\s*\/\*/.test(l) && !l.includes('*/')) { inBlock = true; return }
     l = l.replace(/\/\/.*$/, (s) => (AR.test(s) ? '' : s))
     if (/^\s*\*/.test(l)) return
     if (AR.test(l)) problems.push(`${rel}:${i + 1}: Arabic outside t(): ${l.trim().slice(0, 90)}`)

@@ -22,11 +22,11 @@ import type { StatusKey } from '../lib/tokens'
 // but Record<StatusKey, string> requires it. Map to the same Arabic as 'queued'.
 import { t } from '@/i18n'
 const DB_STATUS_MAP: Record<StatusKey, string> = {
-  queued: t('قيد المعالجة'),
-  processing: t('قيد المعالجة'),
-  completed: t('مكتمل'),
-  failed: t('فشل'),
-  pending: t('قيد المعالجة'),
+  queued: 'قيد المعالجة', // i18n-ignore: database value
+  processing: 'قيد المعالجة', // i18n-ignore: database value
+  completed: 'مكتمل', // i18n-ignore: database value
+  failed: 'فشل', // i18n-ignore: database value
+  pending: 'قيد المعالجة', // i18n-ignore: database value
 }
 
 const DB_TO_UI: Record<string, StatusKey> = {
@@ -114,7 +114,7 @@ export async function createAnalysisRecord(
     .insert({
       uploaded_by: uploadedBy,
       video_url: videoUrl,
-      status: t('قيد المعالجة'),
+      status: 'قيد المعالجة', // i18n-ignore: database value
       title: overrides?.title ?? t('تحليل فيديو'),
       date: overrides?.date ?? new Date().toISOString().slice(0, 10),
     })
@@ -148,7 +148,7 @@ export async function saveAnalysisResults(
 ): Promise<void> {
   const { error } = await supabase
     .from('video_analyses')
-    .update({ status: t('مكتمل'), analysis_data: results })
+    .update({ status: 'مكتمل', analysis_data: results }) // i18n-ignore: database value
     .eq('id', id)
 
   if (error) throw new Error(error.message)
@@ -175,7 +175,7 @@ export async function getCompletedAnalyses(
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', t('مكتمل'))
+    .eq('status', 'مكتمل') // i18n-ignore: database value
     .order('updated_at', { ascending: false })
     .limit(limit)
 
@@ -188,7 +188,7 @@ export async function getFailedAnalyses(): Promise<VideoAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', t('فشل'))
+    .eq('status', 'فشل') // i18n-ignore: database value
     .order('updated_at', { ascending: false })
     .limit(20)
 
