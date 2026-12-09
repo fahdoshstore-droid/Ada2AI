@@ -92,7 +92,7 @@ export default function RawdhaDashboard() {
               {t('اللاعبون النشطون')}
             </h2>
             <span className="text-xs text-ice-muted arabic-text">
-              {players.length} لاعب
+              {t('{length} لاعب', { length: players.length })}
             </span>
           </div>
 

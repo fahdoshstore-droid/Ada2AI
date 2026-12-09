@@ -233,7 +233,7 @@ export default function RealMatchAnalysis() {
                   }}
                 >
                   <span className="absolute -top-4 start-0 whitespace-nowrap bg-[#000A0F]/80 px-1.5 py-0.5 text-[8px] font-bold text-[#FFB800] md:text-[10px] arabic-text">
-                    المساحة المركزية المقترحة (افتراضي)
+                    {t('المساحة المركزية المقترحة (افتراضي)')}
                   </span>
                 </div>
               )}
@@ -317,15 +317,15 @@ export default function RealMatchAnalysis() {
               />
               <div className="relative mt-1 h-3">
                 <div className="absolute inset-x-0 top-0 h-1 rounded-full bg-white/10" style={{ backgroundImage: `linear-gradient(90deg,#00DCC8,#00DCC8 ${progress * 100}%,transparent ${progress * 100}%)` }} />
-                {evidenceTimes.map((t, i) => (
+                {evidenceTimes.map((ts, i) => (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => seek(t)}
-                    title={`كشف كرة عند ${formatTime(t)}`}
+                    onClick={() => seek(ts)}
+                    title={t('كشف كرة عند {time}', { time: formatTime(ts) })}
                     className="absolute top-0 h-3 w-1 -translate-x-1/2 rounded-sm bg-[#FF6B6B] hover:scale-150"
-                    style={{ left: `${(t / duration) * 100}%` }}
-                    aria-label={`الانتقال إلى ${formatTime(t)}`}
+                    style={{ left: `${(ts / duration) * 100}%` }}
+                    aria-label={t('الانتقال إلى {time}', { time: formatTime(ts) })}
                   />
                 ))}
               </div>
@@ -353,7 +353,7 @@ export default function RealMatchAnalysis() {
                 {t('التفسير التكتيكي — ادعاء مقابل سيناريو')}
               </span>
               <span className="border border-[#FFB800] bg-[#FFB800]/15 px-2 py-0.5 font-display text-[10px] font-black tracking-wider text-[#FFB800] md:text-xs">
-                النتيجة: {TACTICAL.verdict}
+                {t('النتيجة: {verdict}', { verdict: TACTICAL.verdict })}
               </span>
             </div>
 
@@ -395,7 +395,7 @@ export default function RealMatchAnalysis() {
 
             <div className="mt-3 border border-[#FFB800]/40 bg-[#FFB800]/5 p-3">
               <p className="text-xs leading-relaxed text-[#FFB800] arabic-text">
-                <span className="font-bold">الخلاصة ({TACTICAL.verdict}): </span>{TACTICAL.verdictNote}
+                <span className="font-bold">{t('الخلاصة ({verdict}):', { verdict: TACTICAL.verdict })}{' '}</span>{TACTICAL.verdictNote}
               </p>
             </div>
 
@@ -409,7 +409,7 @@ export default function RealMatchAnalysis() {
               {data.tactical.questions.map((q, i) => (
                 <div key={i} className="border border-white/10 bg-white/[0.02] p-3">
                   <p className="text-sm font-bold text-ice-white arabic-text">{i + 1}. {q.q}</p>
-                  <p className="mt-1 text-xs font-bold text-[#FFB800] arabic-text">النتيجة: {q.verdict}</p>
+                  <p className="mt-1 text-xs font-bold text-[#FFB800] arabic-text">{t('النتيجة: {verdict}', { verdict: q.verdict })}</p>
                   <p className="mt-1 text-xs leading-relaxed text-ice-muted/80 arabic-text">{q.reason}</p>
                 </div>
               ))}

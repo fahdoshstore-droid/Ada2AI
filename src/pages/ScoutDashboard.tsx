@@ -133,7 +133,7 @@ export default function ScoutDashboard() {
         <div className="sticky top-0 z-10 glass-premium depth-lg border-b border-white/[0.06]">
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
             <span className="text-sm text-ice-muted arabic-text">
-              {compareList.length} / 2 لاعبين محددين للمقارنة
+              {t('{length} / 2 لاعبين محددين للمقارنة', { length: compareList.length })}
             </span>
             {compareList.length === 2 && (
               <button
@@ -237,7 +237,7 @@ export default function ScoutDashboard() {
                 </button>
               </div>
               <p className="text-xs text-ice-muted/70 arabic-text sm:col-span-2 lg:col-span-4">
-                تُطبَّق على لاعبي الصفحة الحالية — {players.length} من {pagePlayers.length}
+                {t('تُطبَّق على لاعبي الصفحة الحالية — {length} من {length2}', { length: players.length, length2: pagePlayers.length })}
               </p>
             </div>
           )}

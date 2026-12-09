@@ -53,13 +53,13 @@ export function setLang(lang: Lang): void {
   window.location.reload()
 }
 
-type Vars = Record<string, string | number>
+type Vars = Record<string, string | number | null | undefined>
 
 /** Translate Arabic source text; `{name}` placeholders are filled from vars. */
 export function t(ar: string, vars?: Vars): string {
   let out = current === 'en' ? (EN[ar] ?? ar) : ar
   if (vars) {
-    for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v))
+    for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v == null ? '' : String(v))
   }
   return out
 }

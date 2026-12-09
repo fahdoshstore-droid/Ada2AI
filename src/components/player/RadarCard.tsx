@@ -43,7 +43,7 @@ export default function RadarCard({ eyebrow, headline, headlineCaption, color, a
   const values = axes.map(a => a.value)
   const best = axes.reduce((b, a) => (a.value > b.value ? a : b))
   const worst = axes.reduce((w, a) => (a.value < w.value ? a : w))
-  const summary = axes.map(a => `${a.label} ${a.value}`).join('، ')
+  const summary = axes.map(a => `${a.label} ${a.value}`).join(`${t('،')} `)
 
   return (
     <figure className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-5" dir="rtl">

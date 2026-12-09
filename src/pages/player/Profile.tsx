@@ -131,7 +131,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
             {justCreated && (
               <div role="status" className="mb-8 border border-teal-prime/40 bg-teal-prime/[0.07] p-5">
                 <p className="flex items-center gap-2 text-base font-black text-teal-prime arabic-text">
-                  <CheckCircle className="h-5 w-5" /> تم إنشاء هويتك الرياضية
+                  <CheckCircle className="h-5 w-5" /> {t('تم إنشاء هويتك الرياضية')}
                 </p>
                 <p className="mt-1 text-sm text-ice-muted arabic-text">
                   {t('هذه بطاقتك كما يراها المدربون والكشافون. أضف فيديو لك لتكتمل، وسيظهر تقييم مدربك هنا حين يقيّمك.')}

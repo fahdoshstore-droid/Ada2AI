@@ -39,7 +39,7 @@ export default function OwnSportIdentity() {
           <p className="mt-1 text-sm text-ice-muted arabic-text">{t('ثلاث خطوات: الرياضة والمركز، ثم بياناتك، ثم المراجعة والتأكيد. تأخذ دقيقتين.')}</p>
         </div>
         <Link to="/player/onboarding" className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm arabic-text">
-          <UserPlus className="h-4 w-4" /> أنشئ هويتك الآن
+          <UserPlus className="h-4 w-4" /> {t('أنشئ هويتك الآن')}
         </Link>
       </div>
     )
@@ -49,7 +49,7 @@ export default function OwnSportIdentity() {
     <div className="grid gap-6 border border-teal-prime/30 bg-teal-prime/[0.04] p-6 sm:grid-cols-[1fr_auto] sm:items-center" data-testid="own-sport-identity">
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold text-teal-prime arabic-text">
-          <BadgeCheck className="h-4 w-4" /> هويتك الرياضية
+          <BadgeCheck className="h-4 w-4" /> {t('هويتك الرياضية')}
         </p>
         <p className="mt-2 text-2xl font-black text-ice-white arabic-text">{player.name || t('بدون اسم')}</p>
         <p className="mt-1 text-sm text-ice-muted arabic-text">
@@ -57,13 +57,13 @@ export default function OwnSportIdentity() {
         </p>
         {sportId && (
           <p className="mt-3 text-xs text-ice-muted arabic-text">
-            رقم الهوية: <bdi dir="ltr" className="font-display font-bold tracking-wider text-ice-white">{sportId}</bdi>
+            {t('رقم الهوية:')} <bdi dir="ltr" className="font-display font-bold tracking-wider text-ice-white">{sportId}</bdi>
           </p>
         )}
       </div>
       <div className="flex flex-wrap gap-3">
         <Link to={`/player/${player.id}`} className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm arabic-text">
-          عرض بطاقتي <ChevronLeft className="h-4 w-4" />
+          {t('عرض بطاقتي')} <ChevronLeft className="h-4 w-4" />
         </Link>
         <Link to="/player/dashboard" className="inline-flex items-center rounded-full border border-white/15 px-6 py-3 text-sm font-bold text-ice-white transition-colors hover:border-teal-prime/50 arabic-text">
           {t('تحديث بياناتي')}

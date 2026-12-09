@@ -25,28 +25,28 @@ export interface Axis {
 export const AXES: readonly Axis[] = [
   {
     key: 'technical', label: t('الفني'), color: '#F4A582',
-    items: ['التمرير القصير', t('التمرير الطويل'), t('دقة التمرير'), t('الاستلام الموجه'), t('وضعية الجسم'), t('المسح'), t('التصويب'), t('إتقان الكرات الرأسية')],
+    items: ['التمرير القصير', 'التمرير الطويل', 'دقة التمرير', 'الاستلام الموجه', 'وضعية الجسم', 'المسح', 'التصويب', 'إتقان الكرات الرأسية'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
     key: 'tactical', label: t('التكتيكي'), color: '#5BC0EB',
-    items: ['الألعاب المركزية', t('خلق المساحة'), t('إجادة الأدوار التكتيكية'), t('الوعي التكتيكي'), t('الانضباط التكتيكي'), t('الحالة الدفاعية'), t('الحالة الهجومية'), t('الكرات الثابتة')],
+    items: ['الألعاب المركزية', 'خلق المساحة', 'إجادة الأدوار التكتيكية', 'الوعي التكتيكي', 'الانضباط التكتيكي', 'الحالة الدفاعية', 'الحالة الهجومية', 'الكرات الثابتة'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
     key: 'physical', label: t('البدني'), color: '#A8B0BD',
-    items: ['البنية الجسمانية', t('التحمل الهوائي'), t('المرونة'), t('السرعة'), t('القوة'), t('الرشاقة'), t('التوافق'), t('التوازن')],
+    items: ['البنية الجسمانية', 'التحمل الهوائي', 'المرونة', 'السرعة', 'القوة', 'الرشاقة', 'التوافق', 'التوازن'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
     key: 'mental', label: t('الذهني'), color: '#7BD389',
-    items: ['الشخصية', t('سرعة اتخاذ القرار'), t('سرعة ردة الفعل'), t('القدرة على الاستيعاب'), t('التطور'), t('الانضباط الانفعالي'), t('التواصل'), t('القيادة')],
+    items: ['الشخصية', 'سرعة اتخاذ القرار', 'سرعة ردة الفعل', 'القدرة على الاستيعاب', 'التطور', 'الانضباط الانفعالي', 'التواصل', 'القيادة'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
 ] as const
 
 /** Pitch slots, x/y as percentages of the pitch box, attacking end at the top. */
 export const POSITIONS: readonly [string, string, number, number][] = [
-  ['ST', t('مهاجم'), 50, 10], ['LW', t('جناح أيسر'), 16, 22], ['RW', t('جناح أيمن'), 84, 22],
-  ['CAM', t('صانع'), 50, 32], ['LM', t('وسط أيسر'), 14, 42], ['RM', t('وسط أيمن'), 86, 42],
-  ['CM', t('محور'), 50, 50], ['CDM', t('ارتكاز'), 50, 62], ['LB', t('ظهير أيسر'), 14, 74],
-  ['CB', t('قلب دفاع'), 50, 78], ['RB', t('ظهير أيمن'), 86, 74], ['GK', t('حارس'), 50, 92],
+  ['ST', 'مهاجم', 50, 10], ['LW', 'جناح أيسر', 16, 22], ['RW', 'جناح أيمن', 84, 22], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CAM', 'صانع', 50, 32], ['LM', 'وسط أيسر', 14, 42], ['RM', 'وسط أيمن', 86, 42], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CM', 'محور', 50, 50], ['CDM', 'ارتكاز', 50, 62], ['LB', 'ظهير أيسر', 14, 74], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CB', 'قلب دفاع', 50, 78], ['RB', 'ظهير أيمن', 86, 74], ['GK', 'حارس', 50, 92], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
 ]
 
 /** Mid-point of the 1-5 scale: the starting value, and what "not judged" means. */

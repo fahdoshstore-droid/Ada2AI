@@ -87,7 +87,7 @@ export default function PositionHeatmap({ history, homography, calibrationValida
         {reprojectionErrorMeters == null || !Number.isFinite(reprojectionErrorMeters)
           ? t('دقة ضبط الملعب غير معروفة، فلا يمكن رسم الخريطة بثقة.')
           : <>{t('هامش خطأ ضبط الملعب')}<bdi className="font-display">{reprojectionErrorMeters.toFixed(1)}</bdi>{t('م، أكثر من الحد المسموح للرسم (')}<bdi className="font-display">{MAX_HEATMAP_ERROR_METERS}</bdi>{t('م)، فستظهر المواقع في غير مكانها.')}</>}
-        {' '}أعد ضبط الملعب في القسم 03 بسبع نقاط على الأقل موزّعة عليه.
+        {' '}{t('أعد ضبط الملعب في القسم 03 بسبع نقاط على الأقل موزّعة عليه.')}
       </div>
     )
   }
@@ -101,7 +101,7 @@ export default function PositionHeatmap({ history, homography, calibrationValida
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-bold text-ice-white">
           <MapPin className="h-4 w-4 text-teal-prime" />
-          <span className="arabic-text">خريطة التمركز — {label}</span>
+          <span className="arabic-text">{t('خريطة التمركز — {label}', { label })}</span>
         </h4>
         {!calibrationValidated && (
           <span className="rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold arabic-text">{t('دقة الضبط غير كافية')}</span>
@@ -145,9 +145,9 @@ export default function PositionHeatmap({ history, homography, calibrationValida
 
       <p className="text-[11px] leading-relaxed text-ice-muted arabic-text">
         {sparse
-          ? `${points.length} مواقع فقط، وخريطة الكثافة تحتاج ${SPARSE_POINTS_THRESHOLD} على الأقل، فتظهر كنقاط كما رُصدت. السبب أن التحليل الحالي يرصد لقطة واحدة من كل 30.`
-          : `${points.length} موقعاً على الملعب.`}
-        {dropped > 0 && ` استُبعدت ${dropped} مواقع وقعت خارج الملعب.`}
+          ? t('{count} مواقع فقط، وخريطة الكثافة تحتاج {threshold} على الأقل، فتظهر كنقاط كما رُصدت. السبب أن التحليل الحالي يرصد لقطة واحدة من كل 30.', { count: points.length, threshold: SPARSE_POINTS_THRESHOLD })
+          : t('{count} موقعاً على الملعب.', { count: points.length })}
+        {dropped > 0 && ` ${t('استُبعدت {count} مواقع وقعت خارج الملعب.', { count: dropped })}`}
       </p>
     </div>
   )

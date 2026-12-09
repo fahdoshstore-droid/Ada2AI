@@ -16,7 +16,7 @@ import { t } from '@/i18n'
 
 
 function title(m: MatchSummary) {
-  return `${m.home_team || '؟'} × ${m.away_team || '؟'}`
+  return `${m.home_team || t('؟')} × ${m.away_team || t('؟')}`
 }
 
 function Section({ heading, icon: Icon, children }: { heading: string; icon?: React.ElementType; children: React.ReactNode }) {
@@ -61,7 +61,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
       {/* Overview */}
       <div>
         <p className="text-xs font-semibold text-teal-prime arabic-text">
-          تقرير محفوظ{match.competition ? ` · ${match.competition}` : ''}{match.season ? ` · ${match.season}` : ''}
+          {t('تقرير محفوظ')}{match.competition ? ` · ${match.competition}` : ''}{match.season ? ` · ${match.season}` : ''}
         </p>
         <h3 className="mt-1 text-2xl font-black text-ice-white arabic-text">{title(match)}</h3>
         <p className="mt-1 text-xs text-ice-muted arabic-text">
@@ -73,7 +73,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
         <p className="text-sm text-ice-white arabic-text">
           {isExternalOnly
             ? t('أهداف المباراة وتشكيلة الفريقين.')
-            : `رصدت المنصة ${tracked} لاعبين من فيديو المباراة.`}
+            : t('رصدت المنصة {tracked} لاعبين من فيديو المباراة.', { tracked })}
         </p>
       </Section>
 
@@ -103,7 +103,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
         <Section heading={t('اللاعبون المرصودون')} icon={Users}>
           {teams.length > 0 && (
             <p className="mb-3 text-xs text-ice-muted arabic-text">
-              {teams.map(t => `${t.team_label ?? 'مجموعة'}: ${t.player_count ?? 0}`).join(' · ')}
+              {teams.map(tm => `${tm.team_label ?? t('مجموعة')}: ${tm.player_count ?? 0}`).join(' · ')}
             </p>
           )}
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -112,8 +112,8 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
               return (
                 <li key={p.track_id} className="rounded-lg bg-white/5 px-3 py-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-ice-white arabic-text">رقم {p.track_id}</span>
-                    <span className="text-ice-muted arabic-text">{p.team ? `مجموعة ${p.team === 1 ? t('أ') : 'ب'}` : ''}{frames != null ? ` · ظهر في ${frames} لقطات` : ''}</span>
+                    <span className="font-bold text-ice-white arabic-text">{t('رقم {id}', { id: p.track_id })}</span>
+                    <span className="text-ice-muted arabic-text">{p.team ? t('مجموعة {team}', { team: p.team === 1 ? t('أ') : t('ب') }) : ''}{frames != null ? ` · ${t('ظهر في {frames} لقطات', { frames })}` : ''}</span>
                   </div>
                 </li>
               )
@@ -188,12 +188,12 @@ export default function MatchReportsPanel() {
           <FileText className="h-5 w-5 text-teal-prime" />
           <span className="arabic-text">{t('تقارير تحليل المباريات')}</span>
         </h3>
-        {items.length > 0 && <span className="text-xs text-ice-muted arabic-text">{items.length} تقارير محفوظة</span>}
+        {items.length > 0 && <span className="text-xs text-ice-muted arabic-text">{t('{count} تقارير محفوظة', { count: items.length })}</span>}
       </div>
 
       {list.isPending && (
         <p className="flex items-center gap-2 text-sm text-ice-muted arabic-text" role="status">
-          <Loader2 className="h-4 w-4 animate-spin" /> جارٍ تحميل التقارير المحفوظة…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t('جارٍ تحميل التقارير المحفوظة…')}
         </p>
       )}
       {list.isError && (
@@ -241,7 +241,7 @@ export default function MatchReportsPanel() {
             )}
             {selected.phase === 'loading' && (
               <p className="flex items-center gap-2 rounded-xl bg-white/5 p-6 text-sm text-ice-muted arabic-text" role="status">
-                <Loader2 className="h-4 w-4 animate-spin" /> جارٍ تحميل التقرير…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t('جارٍ تحميل التقرير…')}
               </p>
             )}
             {selected.phase === 'unavailable' && <p className="rounded-xl bg-white/5 p-6 text-sm text-gold arabic-text">{t('التقرير غير متاح لهذه المباراة الآن.')}</p>}

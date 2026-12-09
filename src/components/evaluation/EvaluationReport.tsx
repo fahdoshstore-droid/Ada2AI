@@ -42,7 +42,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
   const [opinion, setOpinion] = useState('')
   const [axisNotes, setAxisNotes] = useState<string[]>(() => AXES.map(() => ''))
   const [matchName, setMatchName] = useState('')
-  const [ageGroup, setAgeGroup] = useState(player.age ? `تحت ${player.age + 1}` : '')
+  const [ageGroup, setAgeGroup] = useState(player.age ? t('تحت {age}', { age: player.age + 1 }) : '')
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
 
   const axisPcts = useMemo(() => scores.map(axisPercent), [scores])
@@ -85,7 +85,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
             {isScout ? t('نموذج تقييم الكشاف') : t('تقييم المدرب')}
           </h2>
           <p className="mt-1 text-sm text-ice-muted arabic-text">
-            اضغط الأرقام لتغيير التقييم (1 ضعيف … 5 ممتاز)، والمجموع يتحدث مباشرة.
+            {t('اضغط الأرقام لتغيير التقييم (1 ضعيف … 5 ممتاز)، والمجموع يتحدث مباشرة.')}
           </p>
         </div>
         {onClose && (
@@ -100,7 +100,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="mb-1 block text-xs text-ice-muted arabic-text">{t('اسم اللاعب')}</label>
-          <p className={`${field} !bg-white/5 truncate`}>{player.name || 'غير معروف'}</p>
+          <p className={`${field} !bg-white/5 truncate`}>{player.name || t('غير معروف')}</p>
         </div>
         <div>
           <label className="mb-1 block text-xs text-ice-muted arabic-text">{t('النادي')}</label>
@@ -128,7 +128,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
             {POSITIONS.map(([code, title, x, y]) => {
               const on = picked.includes(code)
               return (
-                <button key={code} type="button" title={title} aria-pressed={on}
+                <button key={code} type="button" title={t(title)} aria-pressed={on}
                   onClick={() => setPicked(p => (on ? p.filter(c => c !== code) : [...p, code]))}
                   style={{ left: `${x}%`, top: `${y}%` }}
                   className={`absolute z-[2] flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-[10px] font-bold transition-colors ${
@@ -146,13 +146,13 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
             {isScout ? t('رأي الكشاف') : t('رأي المدرب')}
           </label>
           <textarea id="ev-op" value={opinion} onChange={e => setOpinion(e.target.value)}
-            className={`${field} min-h-[140px] resize-y`} placeholder="ملخص ما شاهدته: نقاط القوة، ما يحتاج تطويراً، والسياق." />
+            className={`${field} min-h-[140px] resize-y`} placeholder={t('ملخص ما شاهدته: نقاط القوة، ما يحتاج تطويراً، والسياق.')} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs text-ice-muted arabic-text">
                 {isScout ? t('اسم الكشاف') : t('اسم المدرب')}
               </label>
-              <p className={`${field} !bg-white/5 truncate`}>{profile?.full_name || 'الحساب الحالي'}</p>
+              <p className={`${field} !bg-white/5 truncate`}>{profile?.full_name || t('الحساب الحالي')}</p>
             </div>
             <div>
               <label htmlFor="ev-match" className="mb-1 block text-xs text-ice-muted arabic-text">{t('المباراة')}</label>
@@ -177,12 +177,12 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
             <ul className="space-y-0">
               {axis.items.map((item, ii) => (
                 <li key={item} className="flex items-center justify-between gap-2 border-b border-white/[0.05] py-1.5 text-[13px] last:border-0">
-                  <span className="text-ice-white/80 arabic-text">{item}</span>
-                  <span className="flex flex-shrink-0 gap-1" role="group" aria-label={`${axis.label} — ${item}`}>
+                  <span className="text-ice-white/80 arabic-text">{t(item)}</span>
+                  <span className="flex flex-shrink-0 gap-1" role="group" aria-label={`${axis.label} — ${t(item)}`}>
                     {[1, 2, 3, 4, 5].map(n => {
                       const on = scores[ai][ii] === n
                       return (
-                        <button key={n} type="button" aria-pressed={on} aria-label={`${n} من 5`}
+                        <button key={n} type="button" aria-pressed={on} aria-label={t('{n} من 5', { n })}
                           onClick={() => setScore(ai, ii, n)}
                           style={on ? { background: axis.color, borderColor: axis.color, color: '#000' } : undefined}
                           className={`h-6 w-6 rounded-md border text-xs font-bold transition-colors ${
@@ -195,7 +195,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
                 </li>
               ))}
             </ul>
-            <label htmlFor={`ev-n-${axis.key}`} className="mb-1 mt-3 block text-xs text-ice-muted arabic-text">ملاحظات {axis.label}</label>
+            <label htmlFor={`ev-n-${axis.key}`} className="mb-1 mt-3 block text-xs text-ice-muted arabic-text">{t('ملاحظات {axis}', { axis: axis.label })}</label>
             <textarea id={`ev-n-${axis.key}`} value={axisNotes[ai]}
               onChange={e => setAxisNotes(p => p.map((v, i) => (i === ai ? e.target.value : v)))}
               className={`${field} min-h-[56px] resize-y`} />
@@ -209,7 +209,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
           <span className="block text-xs text-ice-muted arabic-text">{t('النتيجة الإجمالية')}</span>
           <span className="font-display text-4xl font-black text-gradient-teal">{overall}%</span>
           <span className="ms-2 text-xs text-ice-muted arabic-text">
-            متوسط المحاور الأربعة{isSuccess ? t('— النتيجة المحفوظة تُحتسب في قاعدة البيانات') : ''}
+            {t('متوسط المحاور الأربعة')}{isSuccess ? t('— النتيجة المحفوظة تُحتسب في قاعدة البيانات') : ''}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -218,15 +218,15 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
               {t('الحفظ متاح لحساب كشاف فقط. يمكنك تعبئة التقرير وطباعته، ولن يُحفظ في قاعدة البيانات.')}
             </span>
           )}
-          {error && <span className="text-sm text-gold arabic-text">تعذّر الحفظ: {error.message}</span>}
+          {error && <span className="text-sm text-gold arabic-text">{t('تعذّر الحفظ: {error}', { error: error.message })}</span>}
           {isSuccess && <span className="text-sm text-teal-prime arabic-text">{t('حُفظ التقرير')}</span>}
           <button type="button" onClick={() => window.print()}
             className="flex items-center gap-2 rounded-lg border border-teal-prime/30 px-5 py-3 text-sm font-bold text-teal-prime transition-colors hover:bg-teal-prime/10 arabic-text">
-            <Printer className="h-4 w-4" /> طباعة
+            <Printer className="h-4 w-4" /> {t('طباعة')}
           </button>
           <button type="button" onClick={save} disabled={isPending || !canSave}
             className="flex items-center gap-2 rounded-lg bg-teal-prime px-5 py-3 text-sm font-bold text-navy-dark transition-opacity disabled:opacity-50 arabic-text">
-            {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} حفظ التقرير
+            {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {t('حفظ التقرير')}
           </button>
         </div>
       </div>

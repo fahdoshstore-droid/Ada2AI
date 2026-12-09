@@ -27,14 +27,14 @@ function AnalysisCard({ a }: { a: SavedAnalysis }) {
         <div className="space-y-5 p-6 lg:col-span-3">
           <div>
             <p className="text-xs font-semibold text-teal-prime arabic-text">
-              تحليل محفوظ{a.match?.competition ? ` · ${a.match.competition}` : ''}
+              {t('تحليل محفوظ')}{a.match?.competition ? ` · ${a.match.competition}` : ''}
             </p>
             <h3 className="mt-2 text-3xl font-black tracking-tightest text-ice-white arabic-text">
               {home} <span className="text-ice-muted">×</span> {away}
             </h3>
             <p className="mt-1 text-sm text-ice-muted arabic-text">
               {a.match?.match_date ? new Date(a.match.match_date).toLocaleDateString('ar-SA') : ''}
-              {a.match?.home_score != null && a.match?.away_score != null ? ` · النتيجة ${a.match.home_score}-${a.match.away_score}` : ''}
+              {a.match?.home_score != null && a.match?.away_score != null ? ` · ${t('النتيجة {home}-{away}', { home: a.match.home_score, away: a.match.away_score })}` : ''}
             </p>
           </div>
 
@@ -78,15 +78,15 @@ function AnalysisCard({ a }: { a: SavedAnalysis }) {
                 key={`${p.team}-${p.track_id}`}
                 className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[9px] font-bold ${p.team === 1 ? 'bg-teal-prime text-navy-dark' : 'bg-scout-blue text-white'}`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
-                title={`رقم ${p.track_id}`}
+                title={t('رقم {id}', { id: p.track_id })}
               >
                 {p.track_id}
               </span>
             ))}
           </div>
           <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-ice-muted arabic-text">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-teal-prime" /> مجموعة أ ({t1.length})</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-scout-blue" /> مجموعة ب ({t2.length})</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-teal-prime" /> {t('مجموعة أ ({count})', { count: t1.length })}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-scout-blue" /> {t('مجموعة ب ({count})', { count: t2.length })}</span>
           </div>
         </div>
       </div>

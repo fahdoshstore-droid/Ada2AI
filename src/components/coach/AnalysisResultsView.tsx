@@ -66,7 +66,7 @@ export function AnalysisResultsView({ results, playerName }: Props) {
   if (results.error) {
     return (
       <div className="bg-red-400/10 rounded-lg p-3 border border-red-400/20" dir="rtl">
-        <p className="text-sm text-red-400 arabic-text">⚠️ فشل التحليل: {results.error}</p>
+        <p className="text-sm text-red-400 arabic-text">{t('⚠️ فشل التحليل: {error}', { error: results.error })}</p>
       </div>
     )
   }
@@ -75,7 +75,7 @@ export function AnalysisResultsView({ results, playerName }: Props) {
     <div className="space-y-4" dir="rtl">
       {playerName && (
         <p className="text-xs text-ice-muted arabic-text mb-2">
-          نتائج تحليل: <span className="text-ice-white font-medium">{playerName}</span>
+          {t('نتائج تحليل:')} <span className="text-ice-white font-medium">{playerName}</span>
           {results.version && (
             <span className="text-ice-muted/50 mr-2">({results.version})</span>
           )}
@@ -127,9 +127,9 @@ export function AnalysisResultsView({ results, playerName }: Props) {
           {results.movement_zones.map(zone => (
             <StatBar
               key={zone.zone}
-              label={zone.zone}
+              label={t(zone.zone)}
               value={zone.percentage}
-              color={zone.zone === 'دفاعي' ? '#00D4FF' : zone.zone === 'وسط' ? '#00FF88' : '#FF4444'}
+              color={zone.zone === 'دفاعي' ? '#00D4FF' : zone.zone === 'وسط' ? '#00FF88' : '#FF4444'} /* i18n-ignore: backend zone value */
             />
           ))}
         </div>

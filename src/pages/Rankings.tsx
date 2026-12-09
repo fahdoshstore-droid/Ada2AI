@@ -130,7 +130,7 @@ export default function Rankings() {
 
           {unratedCount > 0 && topPlayers.length > 0 && (
             <p className="mb-6 text-center text-xs text-ice-muted arabic-text">
-              {unratedCount} لاعبين لم يُقيَّموا بعد ولا يظهرون في الترتيب.
+              {t('{unratedCount} لاعبين لم يُقيَّموا بعد ولا يظهرون في الترتيب.', { unratedCount })}
             </p>
           )}
           {topPlayers.length === 0 ? (

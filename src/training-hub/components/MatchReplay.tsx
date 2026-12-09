@@ -446,7 +446,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
 
           <div className="mt-3 flex items-center gap-2 flex-wrap text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
             <span className="px-2 py-1 rounded-lg" style={{ background: "rgba(0,220,200,0.12)", color: "#00DCC8" }}>
-              {replayStats.players} لاعباً ظهروا في الفيديو
+              {t('{players} لاعباً ظهروا في الفيديو', { players: replayStats.players })}
             </span>
             <span className="px-2 py-1 rounded-lg" style={{ background: "rgba(255,184,0,0.12)", color: "#FFB800" }}>
               {t('لم يُحدَّد فريق كل لاعب بدقة')}

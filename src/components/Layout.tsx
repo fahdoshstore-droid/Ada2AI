@@ -277,7 +277,7 @@ export default function Layout() {
                         to="/sport-id"
                         className="block text-center px-5 py-3 rounded-lg text-sm font-semibold border border-teal-prime/20 text-teal-prime arabic-text"
                       >
-                        مرحباً، {user.email}
+                        {t('مرحباً، {email}', { email: user.email })}
                       </Link>
                       <button 
                         onClick={handleLogout}
@@ -377,7 +377,7 @@ export default function Layout() {
 
           <div className="mt-12 pt-8 border-t border-white/[0.04] flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-ice-muted/40">
-              &copy; 2026 Ada2AI. جميع الحقوق محفوظة.
+              &copy; 2026 Ada2AI. {t('جميع الحقوق محفوظة.')}
             </p>
             <div className="flex items-center gap-6 text-sm text-ice-muted/40">
               <Link to="/privacy" className="hover:text-teal-prime transition-colors arabic-text">{t('سياسة الخصوصية والاستخدام')}</Link>

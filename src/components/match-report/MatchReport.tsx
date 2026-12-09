@@ -73,7 +73,7 @@ function ExampleHeatmap({ track }: { track: ExampleTrack }) {
     ctx.globalCompositeOperation = 'lighter'
     const cx = (track.x / 100) * W
     const cy = (track.y / 100) * H
-    const spread = track.pos === 'حارس' ? 26 : track.pos === 'قلب دفاع' ? 55 : 80
+    const spread = track.pos === 'حارس' ? 26 : track.pos === 'قلب دفاع' ? 55 : 80 // i18n-ignore: example-data position code
     for (let k = 0; k < 46; k++) {
       const px = cx + (r() - 0.5) * spread * 1.6
       const py = cy + (r() - 0.4) * spread * 2.2
@@ -146,7 +146,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
     [role, tracks],
   )
   const track = visible.find(trk => trk.index === selected) ?? visible[0]
-  const label = (trk: ExampleTrack) => (trk.linked ? trk.name! : `مسار ${trk.track}`)
+  const label = (trk: ExampleTrack) => (trk.linked ? trk.name! : t('مسار {track}', { track: trk.track }))
   const linkedCount = tracks.filter(trk => trk.linked).length
   const ratedCount = tracks.filter(trk => trk.rating != null).length
 
@@ -155,7 +155,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
     setTracks(prev => {
       const n = prev.filter(trk => trk.linked).length + 1
       return prev.map(trk => trk.index === index
-        ? { ...trk, linked: true, name: `لاعب ${n}`, sportId: `SID-2026-9${String(index + 1).padStart(4, '0')}` } : trk)
+        ? { ...trk, linked: true, name: t('لاعب {n}', { n }), sportId: `SID-2026-9${String(index + 1).padStart(4, '0')}` } : trk)
     })
     setSelected(index)
   }
@@ -171,18 +171,18 @@ export default function MatchReport({ role }: { role: ReportRole }) {
       {/* Layer 1 — the live club account */}
       {role !== 'scout' && <section className={card} aria-label={t('فريقي')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[17px] font-bold text-ice-white arabic-text">{teamName ? `فريقي · ${teamName}` : 'فريقي'}</h2>
+          <h2 className="text-[17px] font-bold text-ice-white arabic-text">{teamName ? `${t('فريقي')} · ${teamName}` : t('فريقي')}</h2>
           <Chip kind="cv">{t('بيانات حيّة')}</Chip>
         </div>
         {loading ? <p className="text-sm text-ice-muted arabic-text">{t('جارٍ التحميل…')}</p>
-          : error ? <p className="text-sm text-gold arabic-text">تعذّر قراءة بيانات فريقك: {error}</p>
+          : error ? <p className="text-sm text-gold arabic-text">{t('تعذّر قراءة بيانات فريقك: {error}', { error })}</p>
           : state && (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {([
                   [state.players.length, t('لاعب مسجَّل')],
                   [state.players.filter(p => p.sportId).length, t('له Sport ID')],
-                  [`${state.analysedMatchIds.length} / ${state.matches.length}`, 'مباريات محلَّلة'],
+                  [`${state.analysedMatchIds.length} / ${state.matches.length}`, t('مباريات محلَّلة')],
                   [state.evaluations, t('تقييم محفوظ')],
                 ] as const).map(([value, text]) => (
                   <div key={text} className="rounded-xl bg-white/5 p-2 text-center">
@@ -193,7 +193,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
               </div>
               {!hasRealMatch && (
                 <p className="rounded-xl border border-gold/30 bg-gold/5 p-3 text-[13px] leading-relaxed text-gold arabic-text">
-                  {state.players.length === 0 ? t('حسابك غير مربوط بفريق بعد.') : ''}لا توجد مباراة محلَّلة لفريقك بعد، فالتقرير أدناه مثال توضيحي وليس مباراة حقيقية.
+                  {state.players.length === 0 ? `${t('حسابك غير مربوط بفريق بعد.')} ` : ''}{t('لا توجد مباراة محلَّلة لفريقك بعد، فالتقرير أدناه مثال توضيحي وليس مباراة حقيقية.')}
                   {t('يتحول إلى تقرير حقيقي عند إضافة مباراة لفريقك وتحليل فيديوها وربط مساراتها.')}
                   {role === 'coach' && (
                     <button onClick={() => navigate('/coach/match-analysis')} className="ms-2 font-bold underline">{t('افتح تحليل المباراة')}</button>
@@ -231,7 +231,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
       </section>
 
       <div className="grid grid-cols-3 gap-2">
-        {([[`${linkedCount} / ${tracks.length}`, 'مسارات مربوطة بهوية'], [`${ratedCount} / ${tracks.length}`, 'لاعبون قيّمهم المدرب'], [NOT_AVAILABLE.length, 'مؤشرات غير متاحة']] as const).map(([value, text]) => (
+        {([[`${linkedCount} / ${tracks.length}`, t('مسارات مربوطة بهوية')], [`${ratedCount} / ${tracks.length}`, t('لاعبون قيّمهم المدرب')], [NOT_AVAILABLE.length, t('مؤشرات غير متاحة')]] as const).map(([value, text]) => (
           <div key={text} className="rounded-xl bg-white/5 p-2 text-center">
             <b className="block font-display text-lg text-ice-white">{value}</b>
             <span className="text-[11px] text-ice-muted arabic-text">{text}</span>
@@ -259,7 +259,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
                 <li key={minute + event} className="grid grid-cols-[48px_1fr_auto] items-center gap-2.5 border-t border-white/10 py-2 text-sm first:border-t-0">
                   <span className="font-display font-extrabold text-ice-white" dir="ltr">{minute}′</span>
                   <span className="text-ice-white arabic-text"><b>{event}</b> · {who}</span>
-                  <span className={`text-xs arabic-text ${opponent ? 'text-scout-blue' : 'text-teal-prime'}`}>{opponent ? t('المنافس') : 'فريقك'}</span>
+                  <span className={`text-xs arabic-text ${opponent ? 'text-scout-blue' : 'text-teal-prime'}`}>{opponent ? t('المنافس') : t('فريقك')}</span>
                 </li>
               ))}
             </ul>
@@ -330,7 +330,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
 
           {role !== 'player' && (
             <section className={card}>
-              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[17px] font-bold text-ice-white arabic-text">{t('اللاعبون والمسارات')}</h2><span className="text-[11px] text-ice-muted arabic-text">{linkedCount} من {tracks.length} مربوطة</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[17px] font-bold text-ice-white arabic-text">{t('اللاعبون والمسارات')}</h2><span className="text-[11px] text-ice-muted arabic-text">{t('{linked} من {total} مربوطة', { linked: linkedCount, total: tracks.length })}</span></div>
               <p className="text-[13px] text-ice-muted arabic-text">{t('كل مسار مجهول إلى أن يربطه المدرب بلاعب له Sport ID. الدائرة المتقطعة تعني هوية غير مؤكدة.')}</p>
               <div className="relative mx-auto aspect-[68/105] w-full max-w-[340px] overflow-hidden rounded-xl border border-white/10 bg-[#06231c]">
                 <PitchLines />
@@ -349,13 +349,13 @@ export default function MatchReport({ role }: { role: ReportRole }) {
                   <div key={trk.index} role="button" tabIndex={0} aria-pressed={trk.index === track.index}
                     onClick={() => setSelected(trk.index)} onKeyDown={e => { if (e.key === 'Enter') setSelected(trk.index) }}
                     className={`grid w-full cursor-pointer grid-cols-[64px_1fr_auto_auto] items-center gap-2.5 border-t border-white/10 px-1.5 py-2.5 first:border-t-0 ${trk.index === track.index ? 'rounded-lg bg-[#0D1E35]' : ''}`}>
-                    <span className="text-[11px] font-bold text-ice-muted arabic-text">{trk.pos}</span>
+                    <span className="text-[11px] font-bold text-ice-muted arabic-text">{t(trk.pos)}</span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold text-ice-white arabic-text">{label(trk)}</span>
                       {trk.linked
                         ? <><span className="font-display text-[11px] text-ice-muted" dir="ltr">{trk.sportId}</span> <span className="text-xs font-bold text-teal-prime arabic-text">{t('مربوط')}</span></>
                         : <span className="text-xs font-bold text-gold arabic-text">{t('هوية غير مؤكدة')}</span>}
-                      {trk.goals > 0 && <span className="text-[11px] text-ice-muted arabic-text"> · {trk.goals} هدف</span>}
+                      {trk.goals > 0 && <span className="text-[11px] text-ice-muted arabic-text"> · {t('{goals} هدف', { goals: trk.goals })}</span>}
                     </span>
                     {!trk.linked && role === 'coach'
                       ? <button onClick={e => { e.stopPropagation(); linkExample(trk.index) }} className="whitespace-nowrap rounded-lg border border-gold px-2 py-1 text-xs font-bold text-gold arabic-text">{t('اربط بلاعب')}</button>
@@ -371,7 +371,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <h2 className="text-[17px] font-bold text-ice-white arabic-text">{label(track)}</h2>
-                <div className="text-[11px] text-ice-muted arabic-text">{track.pos} · <span className="font-display" dir="ltr">{track.track}</span>{track.linked ? <> · <span className="font-display" dir="ltr">{track.sportId}</span></> : t('· هوية غير مؤكدة')}</div>
+                <div className="text-[11px] text-ice-muted arabic-text">{t(track.pos)} · <span className="font-display" dir="ltr">{track.track}</span>{track.linked ? <> · <span className="font-display" dir="ltr">{track.sportId}</span></> : t('· هوية غير مؤكدة')}</div>
               </div>
               <span className={`min-w-[46px] rounded-lg px-1.5 py-0.5 text-center font-display text-sm font-extrabold ${ratingClass(track.rating)}`}>{ratingText(track.rating)}</span>
             </div>
@@ -392,7 +392,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
 
             <h3 className="flex items-center gap-2 text-sm font-bold text-ice-muted arabic-text">{t('تقييم المدرب')}<Chip kind="coach">{t('إدخال المدرب')}</Chip></h3>
             {track.evaluation
-              ? <div className="flex flex-col gap-2">{['فني', t('تكتيكي'), t('بدني'), t('ذهني')].map((axis, i) => <Bar key={axis} label={axis} value={track.evaluation![i]} max={10} text={track.evaluation![i].toFixed(1)} />)}</div>
+              ? <div className="flex flex-col gap-2">{[t('فني'), t('تكتيكي'), t('بدني'), t('ذهني')].map((axis, i) => <Bar key={axis} label={axis} value={track.evaluation![i]} max={10} text={track.evaluation![i].toFixed(1)} />)}</div>
               : <p className="text-[13px] text-ice-muted arabic-text">{track.linked ? t('لم يقيّم المدرب هذا اللاعب في هذه المباراة بعد.') : t('لا يمكن التقييم قبل ربط المسار بلاعب.')}</p>}
 
             {track.linked && (
@@ -414,16 +414,16 @@ export default function MatchReport({ role }: { role: ReportRole }) {
           <div className="flex flex-col gap-4">
             <section className="flex flex-col gap-3.5 rounded-[18px] border border-teal-prime bg-gradient-to-br from-[#0D1E35] to-[#07161F] p-[18px]">
               <div>
-                <div className="text-[11px] text-ice-muted arabic-text">الهوية الرياضية · Sport ID {real ? '' : t('· مثال')}</div>
+                <div className="text-[11px] text-ice-muted arabic-text">{t('الهوية الرياضية')} · Sport ID {real ? '' : t('· مثال')}</div>
                 <div className="text-xl font-black text-ice-white arabic-text">{real ? real.player.name : shown.name}</div>
                 <div className="font-display text-[15px] font-extrabold text-teal-prime" dir="ltr" style={{ textAlign: 'right' }}>{real ? real.sportId ?? '—' : shown.sportId}</div>
-                <div className="text-[11px] text-ice-muted arabic-text">كرة قدم · {real ? real.player.position || '—' : shown.pos} {real?.player.club ? ` · ${real.player.club}` : ''}</div>
+                <div className="text-[11px] text-ice-muted arabic-text">{t('كرة قدم')} · {real ? real.player.position || '—' : t(shown.pos)} {real?.player.club ? ` · ${real.player.club}` : ''}</div>
               </div>
               {real
                 ? <p className="text-[13px] text-ice-muted arabic-text">{t('هذه هويتك الحقيقية. أرقام المباريات تُضاف إليها بعد أول مباراة محلَّلة.')}</p>
                 : <>
                     <div className="grid grid-cols-3 gap-2">
-                      {([['تقييم المدرب', ratingText(shown.rating)], ['نشاط من 100', shown.activity], ['أهداف', shown.goals]] as const).map(([text, value]) => (
+                      {([[t('تقييم المدرب'), ratingText(shown.rating)], [t('نشاط من 100'), shown.activity], [t('أهداف'), shown.goals]] as const).map(([text, value]) => (
                         <div key={text} className="rounded-xl bg-white/5 p-2 text-center">
                           <b className="block font-display text-lg text-ice-white">{value}</b>
                           <span className="text-[11px] text-ice-muted arabic-text">{text}</span>

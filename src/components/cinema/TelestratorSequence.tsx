@@ -84,7 +84,7 @@ const STEPS = [
   { key: 'board', ar: t('اللوحة'), title: t('اللوحة التكتيكية'), body: t('تُسطَّح الصورة إلى لوحة علوية نظيفة تلخّص ما رأيناه.') },
 ] as const
 const DURATIONS = [2600, 1900, 2600, 3600, 3800] // ms for steps 0‥4; step 5 is the resting state
-const MODE = ['REPLAY · إعادة', t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('BOARD · لوحة')]
+const MODE = [t('REPLAY · إعادة'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('ANALYSIS · تحليل'), t('BOARD · لوحة')]
 
 const OBSERVATIONS: { color: string; ar: string; en: string }[] = [
   { color: TEAL, ar: t('حامل الكرة تحت ضغط لاعبَين'), en: 'BALL CARRIER · PRESSURE' },

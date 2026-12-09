@@ -112,9 +112,9 @@ function RoleMismatch({ required, current, onSwitch }: { required: string[]; cur
     <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[#000A0F] px-4 pt-20">
       <div className="w-full max-w-md border border-white/10 bg-white/[0.03] p-8 text-center">
         <p className="text-xs font-semibold text-teal-prime arabic-text">{area}</p>
-        <h1 className="mt-3 text-2xl font-black text-ice-white arabic-text">هذه الصفحة لحسابات {needed}</h1>
+        <h1 className="mt-3 text-2xl font-black text-ice-white arabic-text">{t('هذه الصفحة لحسابات {needed}', { needed })}</h1>
         <p className="mt-3 text-sm leading-relaxed text-ice-muted arabic-text">
-          أنت مسجّل الدخول بحساب {ROLE_LABEL[current] ?? current}. افتح لوحتك، أو سجّل الدخول بحساب {needed} لعرض {area}.
+          {t('أنت مسجّل الدخول بحساب {current}. افتح لوحتك، أو سجّل الدخول بحساب {needed} لعرض {area}.', { current: ROLE_LABEL[current] ?? current, needed, area })}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link to={roleDashboard(current as Parameters<typeof roleDashboard>[0])} className="btn-primary justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm arabic-text">

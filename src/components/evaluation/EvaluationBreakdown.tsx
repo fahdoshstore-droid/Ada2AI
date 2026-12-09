@@ -16,7 +16,7 @@ export default function EvaluationBreakdown({ details }: { details?: EvaluationD
   return (
     <details className="mt-5 border-t border-white/5 pt-4">
       <summary className="cursor-pointer list-none text-xs font-bold text-teal-prime transition-colors hover:text-teal-glow arabic-text">
-        تفصيل البنود ({AXES.reduce((n, a) => n + a.items.length, 0)} بنداً)
+        {t('تفصيل البنود ({count} بنداً)', { count: AXES.reduce((n, a) => n + a.items.length, 0) })}
         {details?.source && (
           <span className="ms-2 font-normal text-ice-muted">
             — {details.source === 'scout' ? t('تقرير كشاف') : t('تقييم مدرب')}
@@ -33,8 +33,8 @@ export default function EvaluationBreakdown({ details }: { details?: EvaluationD
                 const score = scores[ai][ii]
                 return (
                   <li key={item} className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-1 text-xs last:border-0">
-                    <span className="text-ice-muted arabic-text">{item}</span>
-                    <span className="flex flex-shrink-0 items-center gap-1" aria-label={`${score} من ${MAX_SCORE}`}>
+                    <span className="text-ice-muted arabic-text">{t(item)}</span>
+                    <span className="flex flex-shrink-0 items-center gap-1" aria-label={t('{score} من {max}', { score, max: MAX_SCORE })}>
                       {Array.from({ length: MAX_SCORE }, (_, i) => (
                         <span key={i} aria-hidden="true" className="h-1.5 w-1.5 rounded-full"
                           style={{ background: i < score ? axis.color : 'rgba(255,255,255,0.12)' }} />
@@ -56,9 +56,9 @@ export default function EvaluationBreakdown({ details }: { details?: EvaluationD
 
       {(details?.positions?.length || details?.match) && (
         <p className="mt-4 border-t border-white/5 pt-3 text-[11px] text-ice-muted arabic-text">
-          {details.positions?.length ? `المراكز: ${details.positions.join(' · ')}` : ''}
+          {details.positions?.length ? t('المراكز: {positions}', { positions: details.positions.join(' · ') }) : ''}
           {details.positions?.length && details.match ? ' — ' : ''}
-          {details.match ? `المباراة: ${details.match}` : ''}
+          {details.match ? t('المباراة: {match}', { match: details.match }) : ''}
         </p>
       )}
     </details>

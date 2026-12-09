@@ -149,7 +149,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
             </span>
             {calibration.reprojection_error_meters !== null && (
               <span className="font-display text-xs text-ice-muted">
-                هامش الخطأ {calibration.reprojection_error_meters.toFixed(1)} م · {calibration.correspondences.length} نقاط
+                {t('هامش الخطأ {error} م · {count} نقاط', { error: calibration.reprojection_error_meters.toFixed(1), count: calibration.correspondences.length })}
               </span>
             )}
           </div>
@@ -253,7 +253,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
           <div className="space-y-4">
             <div>
               <label htmlFor="landmark" className="mb-1 block text-xs text-ice-muted arabic-text">
-                المعلم التالي ({points.length} من {RECOMMENDED_POINTS} الموصى بها)
+                {t('المعلم التالي ({length} من {RECOMMENDED_POINTS} الموصى بها)', { length: points.length, RECOMMENDED_POINTS })}
               </label>
               <select
                 id="landmark"
@@ -306,7 +306,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 </div>
                 <p className="text-[11px] leading-relaxed text-ice-muted arabic-text">{solved.note}</p>
                 <p className="mt-1 text-[11px] text-ice-muted arabic-text">
-                  الدقة الجيدة: هامش خطأ أقل من {HOLDOUT_TOLERANCE_METERS} م، وتحتاج {MIN_POINTS_FOR_HOLDOUT} نقاط على الأقل.
+                  {t('الدقة الجيدة: هامش خطأ أقل من {HOLDOUT_TOLERANCE_METERS} م، وتحتاج {MIN_POINTS_FOR_HOLDOUT} نقاط على الأقل.', { HOLDOUT_TOLERANCE_METERS, MIN_POINTS_FOR_HOLDOUT })}
                 </p>
               </div>
             )}
@@ -361,7 +361,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-ice-muted arabic-text">
             {t('«قبل الضبط» هو الرقم المحفوظ حالياً، وهو غير صحيح لأنه محسوب من الصورة لا من الملعب.')}
-            «بعد الضبط» محسوب على الملعب الحقيقي، ويغطي آخر {POSITIONAL_HISTORY_CAP} موضعاً لكل لاعب فقط، فليس مسافة المباراة كاملة.
+            {t('«بعد الضبط» محسوب على الملعب الحقيقي، ويغطي آخر {POSITIONAL_HISTORY_CAP} موضعاً لكل لاعب فقط، فليس مسافة المباراة كاملة.', { POSITIONAL_HISTORY_CAP })}
           </p>
         </div>
       )}

@@ -167,7 +167,7 @@ export default function CoachDashboard() {
                         aria-expanded={showAllMatches}
                         className="text-sm text-teal-prime hover:underline arabic-text"
                       >
-                        {showAllMatches ? t('عرض أقل') : `عرض الكل (${matches.length})`}
+                        {showAllMatches ? t('عرض أقل') : t('عرض الكل ({count})', { count: matches.length })}
                       </button>
                     )}
                   </div>
@@ -186,7 +186,7 @@ export default function CoachDashboard() {
                           <StaggerItem key={match.id} x={24} y={0} className="flex items-center justify-between rounded-xl bg-white/5 p-4">
                             <div className="flex items-center gap-3">
                               <div className={`h-2 w-2 rounded-full ${isWin ? 'bg-teal-prime' : isDraw ? 'bg-scout-blue' : 'bg-red-400'}`} />
-                              <span className="font-medium text-ice-white arabic-text">{match.home_team && match.away_team ? `${match.home_team} vs ${match.away_team}` : 'مباراة'}</span>
+                              <span className="font-medium text-ice-white arabic-text">{match.home_team && match.away_team ? `${match.home_team} vs ${match.away_team}` : t('مباراة')}</span>
                             </div>
                             <div className="flex items-center gap-4">
                               <span className="font-display font-bold text-ice-white">{score}</span>
@@ -220,7 +220,7 @@ export default function CoachDashboard() {
                         aria-expanded={showAllPlayers}
                         className="text-sm text-teal-prime hover:underline arabic-text"
                       >
-                        {showAllPlayers ? t('عرض أقل') : `عرض الكل (${players.length})`}
+                        {showAllPlayers ? t('عرض أقل') : t('عرض الكل ({count})', { count: players.length })}
                       </button>
                     )}
                   </div>

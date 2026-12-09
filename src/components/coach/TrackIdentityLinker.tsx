@@ -54,7 +54,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
   if (loading) {
     return (
       <p className="glass-card flex items-center gap-2 rounded-2xl p-6 text-sm text-ice-muted arabic-text" role="status">
-        <Loader2 className="h-4 w-4 animate-spin" /> جارٍ تحميل لاعبي المباراة…
+        <Loader2 className="h-4 w-4 animate-spin" /> {t('جارٍ تحميل لاعبي المباراة…')}
       </p>
     )
   }
@@ -85,7 +85,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
           </p>
         </div>
         <span className="rounded-full border border-teal-prime/30 px-3 py-1 text-xs font-bold text-teal-prime">
-          <span className="num">{linkedCount}</span> / <span className="num">{tracks.length}</span> محدَّد
+          <span className="num">{linkedCount}</span> / <span className="num">{tracks.length}</span> {t('محدَّد')}
         </span>
       </div>
 
@@ -111,13 +111,13 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                   color: trk.team ? TEAM_COLOR[trk.team] : '#8A97A6',
                   borderColor: trk.team ? `${TEAM_COLOR[trk.team]}55` : 'rgba(238,239,238,.15)',
                 }}
-                title={trk.team ? `الفريق ${trk.team}` : 'فريق غير محدد'}
+                title={trk.team ? t('الفريق {team}', { team: trk.team }) : t('فريق غير محدد')}
               >
                 <span className="num">#{trk.trackId}</span>
               </span>
 
               <span className="flex-1 min-w-[140px] text-xs text-ice-muted arabic-text">
-                مرات الظهور: <span className="num text-ice-white">{trk.framesVisible ?? 0}</span>
+                {t('مرات الظهور:')} <span className="num text-ice-white">{trk.framesVisible ?? 0}</span>
                 <span className="mx-2 opacity-40">·</span>
                 {/* totalDistanceMeters comes from the backend's fixed 100 px/m
                     (graph.py), not from the pitch — it is not a distance, so it
@@ -137,12 +137,12 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                     onClick={() => existing && unlink.mutate(existing.id)}
                     className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-ice-muted transition-colors hover:border-gold/40 hover:text-gold disabled:opacity-50 arabic-text"
                   >
-                    <Link2Off className="h-3.5 w-3.5" /> إلغاء
+                    <Link2Off className="h-3.5 w-3.5" /> {t('إلغاء')}
                   </button>
                 </>
               ) : (
                 <>
-                  <label className="sr-only" htmlFor={`sel-${key}`}>اختر اسم اللاعب رقم {trk.trackId}</label>
+                  <label className="sr-only" htmlFor={`sel-${key}`}>{t('اختر اسم اللاعب رقم {id}', { id: trk.trackId })}</label>
                   <select
                     id={`sel-${key}`}
                     value={choice[key] ?? ''}
@@ -187,7 +187,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
 
       {(link.error || unlink.error) && (
         <p className="mt-4 text-sm text-gold arabic-text">
-          تعذّر الحفظ: {(link.error ?? unlink.error)?.message}
+          {t('تعذّر الحفظ: {error}', { error: (link.error ?? unlink.error)?.message })}
         </p>
       )}
     </div>
