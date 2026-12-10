@@ -170,7 +170,7 @@ function HeroSection() {
             transition={{ duration: 0.9, ease: EASE, delay: 1.6 }}
             className="mt-6 max-w-xl text-base leading-relaxed text-ice-white/90 [text-shadow:0_1px_16px_rgba(0,10,15,0.8)] md:text-lg arabic-text"
           >
-            {t('منصة Ada2AI هي المنصة السعودية الرائعة في اكتشاف وتحليل المواهب الرياضية. نقدم حلولاً ذكية للكشافين والمدربين والأندية لاكتشاف النجوم قبل الجميع.')}
+            {t('منصة Ada2AI هي المنصة السعودية الرائدة في اكتشاف وتحليل المواهب الرياضية. نقدم حلولاً ذكية للكشافين والمدربين والأندية لاكتشاف النجوم قبل الجميع.')}
           </motion.p>
 
           <motion.div
