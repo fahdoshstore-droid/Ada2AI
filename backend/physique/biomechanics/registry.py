@@ -54,7 +54,8 @@ MOVEMENT_RULES: dict[MovementRuleKey, MovementRule] = {
     MovementRuleKey.LEG_PRESS:        MovementRule(MovementRuleKey.LEG_PRESS, "Leg Press", ["hip", "knee", "ankle"]),
     MovementRuleKey.HACK_SQUAT:       MovementRule(MovementRuleKey.HACK_SQUAT, "Hack Squat", ["hip", "knee"]),
     MovementRuleKey.LATERAL_RAISE:    MovementRule(MovementRuleKey.LATERAL_RAISE, "Lateral Raise", ["shoulder"]),
-    MovementRuleKey.ROMANIAN_DEADLIFT: MovementRule(MovementRuleKey.ROMANIAN_DEADLIFT, "Romanian Deadlift", ["hip", "lumbar", "knee"]),
+    MovementRuleKey.ROMANIAN_DEADLIFT: MovementRule(MovementRuleKey.ROMANIAN_DEADLIFT, "Romanian Deadlift", ["hip", "lumbar", "knee"],
+                                                  implemented=True),  # see physique/analysis/rdl.py
     MovementRuleKey.HIP_THRUST:       MovementRule(MovementRuleKey.HIP_THRUST, "Hip Thrust", ["hip", "knee"]),
     MovementRuleKey.WALKING_LUNGES:   MovementRule(MovementRuleKey.WALKING_LUNGES, "Walking Lunges", ["hip", "knee", "ankle"]),
 }

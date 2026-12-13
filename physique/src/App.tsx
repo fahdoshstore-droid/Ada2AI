@@ -5,6 +5,8 @@ import { useAuth } from "./hooks/useAuth";
 import { Landing } from "./pages/Landing";
 import { Auth } from "./pages/Auth";
 import { Onboard } from "./pages/Onboard";
+import { Coaches } from "./pages/Coaches";
+import { CoachProfile } from "./pages/CoachProfile";
 import { AthleteDashboard } from "./pages/app/AthleteDashboard";
 import { CoachDashboard } from "./pages/app/CoachDashboard";
 import { AdminDashboard } from "./pages/app/AdminDashboard";
@@ -17,6 +19,9 @@ import { CoachWorkouts } from "./pages/app/CoachWorkouts";
 import { CoachNutrition } from "./pages/app/CoachNutrition";
 import { ProgramBuilder } from "./pages/app/ProgramBuilder";
 import { CheckIn } from "./pages/app/CheckIn";
+import { FormCheck } from "./pages/app/FormCheck";
+import { FormReviews } from "./pages/app/FormReviews";
+import { PlanRequests } from "./pages/app/PlanRequests";
 import { CoachCheckIns } from "./pages/app/CoachCheckIns";
 import { InjuryPrevention } from "./pages/InjuryPrevention";
 import { SupplementsGuide } from "./pages/SupplementsGuide";
@@ -37,6 +42,8 @@ export default function App() {
         <Route path="/injury-prevention" element={<InjuryPrevention />} />
         <Route path="/supplements" element={<SupplementsGuide />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/coaches" element={<Coaches />} />
+        <Route path="/coaches/:coachId" element={<CoachProfile />} />
         <Route
           path="/onboard"
           element={
@@ -149,6 +156,30 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={["athlete"]}>
                 <CheckIn />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="form-check"
+            element={
+              <ProtectedRoute allowedRoles={["athlete"]}>
+                <FormCheck />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="plan-requests"
+            element={
+              <ProtectedRoute allowedRoles={["coach"]}>
+                <PlanRequests />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="form-reviews"
+            element={
+              <ProtectedRoute allowedRoles={["coach"]}>
+                <FormReviews />
               </ProtectedRoute>
             }
           />

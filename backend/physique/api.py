@@ -9,6 +9,8 @@ from fastapi import APIRouter
 
 from .ai_provider import get_provider_status
 from .routers.admin import router as admin_router
+from .routers.analysis import router as analysis_router
+from .routers.plan_updates import router as plan_updates_router
 from .routers.checkins import router as checkins_router
 from .routers.coach import router as coach_router
 from .routers.me import router as me_router
@@ -23,6 +25,8 @@ router.include_router(nutrition_router)
 router.include_router(programs_router)
 router.include_router(checkins_router)
 router.include_router(uploads_router)
+router.include_router(analysis_router)
+router.include_router(plan_updates_router)
 router.include_router(admin_router)
 
 

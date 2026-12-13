@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Rear Delt Dumbbell Raise">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="142" cy="110" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="206" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M142.0 110.0L187.0 84.0" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M142.0 110.0L140.1 154.0" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M140.1 154.0L148.0 206.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M187.0 84.0L158.0 76.4" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M158.0 76.4L143.0 100.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="202.4" cy="72.8" r="10" fill="#00DCC8"/></g>
+<path d="M148.0 107.0L146.1 151.0" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M146.1 151.0L154.0 203.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M154.0 203.0L169.0 203.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M193.0 81.0L190.3 110.9" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M190.3 110.9L194.9 138.5" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M142.0 110.0L187.0 84.0" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M142.0 110.0L187.0 84.0" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M187.0 84.0L202.4 72.8" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="202.4" cy="72.8" r="10.5" fill="#a9b8cc"/>
+<path d="M142.0 110.0L140.1 154.0" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M140.1 154.0L148.0 206.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M148.0 206.0L163.0 206.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M187.0 84.0L184.3 113.9" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M184.3 113.9L188.9 141.5" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="186.2" cy="93.0" r="19" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<rect x="180.9" y="135.0" width="16" height="13" rx="3.5" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.2"/>
+<g opacity=".35"><rect x="135.0" y="93.5" width="16" height="13" rx="3.5" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.2"/></g>
+<path d="M188.9 141.5Q157.7 129.9 143.0 100.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M150.5 105.0L143.0 100.0L142.4 109.0" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

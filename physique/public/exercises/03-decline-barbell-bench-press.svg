@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Decline Barbell Bench Press">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="205" cy="128" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="186" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+<path d="M112 150L210 122" stroke="#1e2a40" stroke-width="16" stroke-linecap="round"/><path d="M112 150L210 122" stroke="#3a4a66" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M205.0 128.0L155.5 144.1" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M205.0 128.0L249.0 128.3" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M249.0 128.3L244.0 170.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M155.5 144.1L164.9 115.6" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M164.9 115.6L160.0 88.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="137.5" cy="149.9" r="10" fill="#00DCC8"/></g>
+<path d="M211.0 125.0L255.0 125.3" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M255.0 125.3L250.0 167.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M250.0 167.0L265.0 167.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M161.5 141.1L189.5 130.2" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M189.5 130.2L162.0 125.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M205.0 128.0L155.5 144.1" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M205.0 128.0L155.5 144.1" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M155.5 144.1L137.5 149.9" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="137.5" cy="149.9" r="10.5" fill="#a9b8cc"/>
+<path d="M205.0 128.0L249.0 128.3" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M249.0 128.3L244.0 170.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M244.0 170.0L259.0 170.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M155.5 144.1L183.5 133.2" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M183.5 133.2L156.0 128.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="167.9" cy="140.1" r="22" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<circle cx="156.0" cy="128.0" r="13" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="156.0" cy="128.0" r="5.5" fill="#c4d0e0"/>
+<g opacity=".35"><circle cx="160.0" cy="88.0" r="13" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="160.0" cy="88.0" r="5.5" fill="#c4d0e0"/></g>
+<path d="M156.0 128.0Q169.2 109.1 160.0 88.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M167.2 93.3L160.0 88.0L159.0 96.9" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

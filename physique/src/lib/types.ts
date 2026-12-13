@@ -95,6 +95,97 @@ export interface CoachAthlete {
   updated_at: string;
 }
 
+export type BillingInterval = "month" | "quarter" | "year";
+
+export interface CoachOffer {
+  id: string;
+  coach_id: string;
+  name: string;
+  description: string | null;
+  price_amount: number;
+  currency: string;
+  billing_interval: BillingInterval;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SubscriptionStatus =
+  | "pending"
+  | "active"
+  | "paused"
+  | "cancelled"
+  | "expired";
+
+export interface Subscription {
+  id: string;
+  athlete_id: string;
+  coach_id: string;
+  offer_id: string | null;
+  status: SubscriptionStatus;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CoachRequestStatus = "pending" | "accepted" | "rejected" | "cancelled";
+
+/** A coaching request an athlete sends to a coach. RLS: athlete inserts own,
+ *  coach/athlete read own, athlete cancels own, coach decides. */
+export interface CoachRequest {
+  id: string;
+  athlete_id: string;
+  coach_id: string;
+  offer_id: string | null;
+  message: string | null;
+  status: CoachRequestStatus;
+  rejection_reason: string | null;
+  responded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** A request joined with its athlete's public profile (for the coach UI). */
+export interface CoachRequestWithAthlete extends CoachRequest {
+  athlete: { name: string | null; avatar_url: string | null; sport_id: string | null } | null;
+}
+
+export interface AppNotification {
+  id: string;
+  recipient_id: string;
+  actor_id: string | null;
+  type: string;
+  title: string;
+  body: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+/** Athlete dashboard coaching state machine (spec §22). */
+export type CoachingState =
+  | "NO_COACH"
+  | "PENDING_REQUEST"
+  | "ACCEPTED"
+  | "REJECTED";
+
+/** Public coach card data for the marketplace (RLS-safe, no emails/uuids). */
+export interface CoachCard {
+  coach_id: string;
+  display_name: string | null;
+  bio: string | null;
+  specialties: string[];
+  years_experience: number | null;
+  competition_background: string | null;
+  avatar_url: string | null;
+  is_verified: boolean;
+  is_accepting_athletes: boolean;
+  offers: CoachOffer[];
+}
+
 export interface Exercise {
   id: string;
   name: string;
@@ -300,6 +391,47 @@ export interface AiReport {
   updated_at: string;
 }
 
+export interface CheckInImageQuality {
+  status: "PASS" | "WARNING" | "FAIL";
+  confidence: number;
+  reason: string;
+}
+
+export interface CheckInAnalysisBaseline {
+  available: boolean;
+  previous_check_in_id: string | null;
+  comparison_scope: string | null;
+}
+
+export interface CheckInAnalysisObservation {
+  angle: "front" | "side" | "back";
+  area: string;
+  trend: "IMPROVING" | "STABLE" | "DECREASING" | "UNCERTAIN";
+  confidence: number;
+  observation: string;
+  evidence: string;
+}
+
+export interface CheckInImageAnalysis {
+  id: string;
+  check_in_id: string;
+  athlete_id: string;
+  analysis_version: string;
+  status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+  quality: Record<"front" | "side" | "back", CheckInImageQuality>;
+  baseline: CheckInAnalysisBaseline;
+  observations: CheckInAnalysisObservation[];
+  summary: {
+    overall: string;
+    positive_changes: string[];
+    stable_areas: string[];
+    uncertain_areas: string[];
+  };
+  model: string | null;
+  error_message: string | null;
+  created_at: string | null;
+}
+
 // ── Backend API contracts (mirror backend/physique/schemas.py) ────────
 export interface MeResponse {
   uid: string;
@@ -398,4 +530,135 @@ export function photoLabelFromPath(path: string): string {
   const base = path.split("/").pop() ?? path;
   const prefix = base.split("-")[0] ?? "";
   return prefix || "photo";
+}
+
+// ── Exercise Library ────────────────────────────────────────────────
+export interface ExerciseLibrary {
+  id: string;
+  name: string;
+  name_ar: string | null;
+  category: "compound" | "isolation" | "accessory" | "mobility" | "cardio" | null;
+  muscle_groups: string[];
+  movement_rule_key: string | null;
+  equipment: string | null;
+  video_demo_url: string | null;
+  image_url: string | null;
+  instructions: string | null;
+  common_mistakes: string | null;
+  coach_note: string | null;
+  is_cv_supported: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// Program block joined with exercise library details
+export interface ProgramBlockWithExercise extends ProgramBlock {
+  exercise: ExerciseLibrary | null;
+}
+
+
+/* ───────── Video form analysis (Phase 2 · Romanian deadlift MVP) ───────── */
+export type AnalysisStatus = "queued" | "processing" | "done" | "failed";
+export type FindingSeverity = "fix" | "good" | "info" | "warn";
+
+export interface AnalysisFinding {
+  key: string;
+  severity: FindingSeverity;
+  title: string;
+  detail: string;
+  title_ar?: string;
+  detail_ar?: string;
+}
+
+export interface AnalysisRep {
+  index: number;
+  hinge_deg: number;
+  knee_bottom_deg: number;
+  down_s: number;
+  up_s: number;
+  pause_s: number;
+}
+
+export interface AnalysisReport {
+  movement: string;
+  version: string;
+  status: "ok" | "insufficient";
+  duration_s: number;
+  quality: {
+    valid_frame_pct: number;
+    side_on: boolean;
+    scale: "cm" | "relative";
+    confidence: "high" | "medium" | "low";
+  };
+  reps: AnalysisRep[];
+  summary: Record<string, number>;
+  quality_notes: AnalysisFinding[];
+  findings: AnalysisFinding[];
+  disclaimer: string;
+  disclaimer_ar?: string;
+}
+
+export interface VideoAnalysis {
+  id: string;
+  athlete_id: string;
+  movement: string;
+  load_kg: number | null;
+  video_path: string;
+  annotated_video_path: string | null;
+  report_image_path: string | null;
+  status: AnalysisStatus;
+  report: AnalysisReport | null;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+  /** Present on coach queries that embed the athlete (physique_athletes FK). */
+  athlete?: { display_name: string | null } | null;
+}
+
+
+/* ───────── Subscriptions (no payment) + plan-update requests ───────── */
+/** Subscription row with the joins the plan UI reads. */
+export interface SubscriptionView extends Subscription {
+  offer?: Pick<CoachOffer, "name" | "price_amount" | "currency" | "billing_interval"> | null;
+  athlete?: { display_name: string | null } | null;
+}
+
+export type PlanUpdateKind = "training" | "nutrition";
+export type PlanUpdateStatus = "requested" | "draft_ready" | "applied" | "rejected";
+
+export interface PlanUpdateRequest {
+  id: string;
+  athlete_id: string;
+  coach_id: string;
+  kind: PlanUpdateKind;
+  note: string;
+  status: PlanUpdateStatus;
+  coach_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+  athlete?: { display_name: string | null } | null;
+}
+
+export interface TrainingDraft {
+  name: string;
+  goal: string | null;
+  duration_weeks: number;
+  rationale: string;
+  days: {
+    day_number: number;
+    name: string;
+    focus: string | null;
+    blocks: { exercise_name: string; sets: number; reps: string; rpe: number; rest_seconds: number }[];
+  }[];
+}
+
+export interface NutritionDraft {
+  goal: string | null;
+  calories_kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  water_ml: number;
+  meal_timing_notes: string;
+  rationale: string;
 }
