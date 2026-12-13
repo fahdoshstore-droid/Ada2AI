@@ -611,4 +611,6 @@ export interface VideoAnalysis {
   error: string | null;
   created_at: string;
   completed_at: string | null;
+  /** Present on coach queries that embed the athlete (physique_athletes FK). */
+  athlete?: { display_name: string | null } | null;
 }

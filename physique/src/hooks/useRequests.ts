@@ -290,6 +290,12 @@ export function notificationLabel(n: AppNotification): {
         title: "تم رفض طلب التدريب",
         body: n.body && n.body.trim() ? n.body : "لم تتم الموافقة على طلبك.",
       };
+    case "form_analysis_ready":
+      // DB body: "<athlete> · Romanian deadlift · 3 reps"
+      return {
+        title: "تحليل فورم جديد",
+        body: n.body && n.body.trim() ? n.body : "أرسل متدرب تحليل فورم جديداً.",
+      };
     case "coach_selection_reminder":
       // DB copy is already Arabic; pass through as-is.
       return { title: n.title, body: n.body ?? "" };

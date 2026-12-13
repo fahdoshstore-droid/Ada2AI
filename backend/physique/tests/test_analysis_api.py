@@ -162,6 +162,55 @@ def test_run_success_stores_outputs_and_report(env, monkeypatch, tmp_path):
     assert c.post(f"/analysis/{row['id']}/run").json()["status"] == "done" and not calls
 
 
+def _run_ok(c, fake, monkeypatch):
+    row = create(c).json()
+    fake.files[row["video_path"]] = b"\x00" * 64
+
+    def fake_run(src, out_dir, **kw):
+        import os
+        os.makedirs(out_dir, exist_ok=True)
+        v, i = os.path.join(out_dir, "a.mp4"), os.path.join(out_dir, "r.png")
+        open(v, "wb").write(b"V"); open(i, "wb").write(b"I")
+        return type("O", (), {"report": {"status": "ok", "reps": [{}, {}, {}]}, "video_path": v, "image_path": i})()
+
+    monkeypatch.setattr("physique.analysis.pipeline.run_analysis", fake_run)
+    return row
+
+
+def test_active_coach_is_notified_once(env, monkeypatch):
+    c, fake = env
+    coach = str(uuid.uuid4())
+    fake.tables["physique_coach_athletes"] = [{"coach_id": coach, "athlete_id": ME, "status": "active"}]
+    monkeypatch.setattr(mod, "get_athlete_profile", lambda uid: {"athlete_id": uid, "height_cm": 180, "display_name": "Fahad"})
+    row = _run_ok(c, fake, monkeypatch)
+    assert c.post(f"/analysis/{row['id']}/run").status_code == 200
+    c.post(f"/analysis/{row['id']}/run")  # idempotent re-run must not notify again
+    notes = fake.tables["physique_notifications"]
+    assert len(notes) == 1
+    n = notes[0]
+    assert (n["recipient_id"], n["actor_id"], n["type"]) == (coach, ME, "form_analysis_ready")
+    assert n["entity_type"] == "video_analysis" and n["entity_id"] == row["id"]
+    assert "Fahad" in n["body"] and "3 reps" in n["body"]
+
+
+def test_no_notification_without_active_coach_or_for_ended_relation(env, monkeypatch):
+    c, fake = env
+    fake.tables["physique_coach_athletes"] = [{"coach_id": str(uuid.uuid4()), "athlete_id": ME, "status": "ended"}]
+    row = _run_ok(c, fake, monkeypatch)
+    assert c.post(f"/analysis/{row['id']}/run").json()["status"] == "done"
+    assert not fake.tables.get("physique_notifications")
+
+
+def test_notification_failure_never_breaks_the_analysis(env, monkeypatch):
+    c, fake = env
+    fake.tables["physique_coach_athletes"] = [{"coach_id": str(uuid.uuid4()), "athlete_id": ME, "status": "active"}]
+    orig = fake.table
+    fake.table = lambda name: (_ for _ in ()).throw(RuntimeError("db down")) if name == "physique_notifications" else orig(name)
+    row = _run_ok(c, fake, monkeypatch)
+    r = c.post(f"/analysis/{row['id']}/run")
+    assert r.status_code == 200 and r.json()["status"] == "done"
+
+
 def test_cannot_run_someone_elses_analysis(env):
     c, fake = env
     fake.tables[mod.TABLE] = [{"id": "abc", "athlete_id": OTHER, "status": "queued", "video_path": f"{OTHER}/x.mp4", "movement": "romanian_deadlift"}]

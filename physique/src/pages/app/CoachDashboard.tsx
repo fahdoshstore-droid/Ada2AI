@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { useCoachProfile } from "../../hooks/useProfile";
+import { useCoachFormChecks } from "../../hooks/useFormChecks";
 import {
   useCoachPendingRequests,
   useAcceptRequest,
@@ -95,6 +96,7 @@ export function CoachDashboard() {
   const { data: profile, isLoading } = useCoachProfile();
 
   const pendingRequests = useCoachPendingRequests();
+  const formChecks = useCoachFormChecks(3);
   const acceptRequest = useAcceptRequest();
   const rejectRequest = useRejectRequest();
   const [rejectingId, setRejectingId] = useState<string | null>(null);
@@ -408,6 +410,44 @@ export function CoachDashboard() {
         </Card>
 
         <div className="space-y-6">
+          {/* ── Form checks ── */}
+          <Card>
+            <SectionTitle hint="Latest">Form checks</SectionTitle>
+            {formChecks.isLoading ? (
+              <LoadingState label="Loading form checks…" />
+            ) : formChecks.data?.length ? (
+              <>
+                <ul className="space-y-2">
+                  {formChecks.data.map((x) => (
+                    <li key={x.id}>
+                      <Link
+                        to={`/app/form-reviews?id=${x.id}`}
+                        className="ada-inset flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition hover:bg-white/[0.05]"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-ada-text">
+                            {x.athlete?.display_name?.trim() || "Athlete"}
+                          </span>
+                          <span className="block text-xs text-ada-muted">
+                            {new Date(x.created_at).toLocaleDateString()}
+                          </span>
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap font-mono-num text-xs text-ada-teal">
+                          {x.status === "done" ? `${x.report?.reps.length ?? 0} reps` : "failed"}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/app/form-reviews" className="mt-3 inline-block text-sm text-ada-teal hover:underline">
+                  Open all form checks →
+                </Link>
+              </>
+            ) : (
+              <p className="text-sm text-ada-muted">No form checks from your athletes yet.</p>
+            )}
+          </Card>
+
           {/* ── Latest check-in ── */}
           <Card>
             <SectionTitle hint="Latest">Latest check-in</SectionTitle>

@@ -16,6 +16,9 @@ function navigateFor(n: AppNotification): string {
   // reminder goes straight to the marketplace.
   if (n.type === "coach_request_rejected") return "/coaches";
   if (n.type === "coach_selection_reminder") return "/coaches";
+  if (n.type === "form_analysis_ready") {
+    return n.entity_id ? `/app/form-reviews?id=${n.entity_id}` : "/app/form-reviews";
+  }
   return "/app";
 }
 
@@ -61,7 +64,7 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div className="absolute left-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0f12] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.7)] sm:left-auto sm:right-0">
+        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0f12] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.7)]">
           <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
             <span className="text-sm font-semibold text-ada-text">الإشعارات</span>
             {count > 0 ? (

@@ -80,6 +80,33 @@ def _update(client, analysis_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     return (res.data or [{}])[0]
 
 
+def _notify_coach(client, athlete_id: str, analysis_id: str, report: dict[str, Any]) -> None:
+    """Tell the athlete's active coach a form check is ready (existing physique_notifications table).
+
+    Best-effort: a notification problem must never fail or roll back a finished analysis.
+    One analysis -> at most one notification, because /run returns early for finished rows.
+    """
+    try:
+        rel = client.table("physique_coach_athletes").select("coach_id") \
+            .eq("athlete_id", athlete_id).eq("status", "active").limit(1).execute()
+        if not rel.data:
+            return
+        name = ((get_athlete_profile(athlete_id) or {}).get("display_name") or "").strip() or "Athlete"
+        reps = len(report.get("reps") or [])
+        ok = report.get("status") == "ok"
+        client.table("physique_notifications").insert({
+            "recipient_id": rel.data[0]["coach_id"],
+            "actor_id": athlete_id,
+            "type": "form_analysis_ready",
+            "title": "New form check",
+            "body": f"{name} · Romanian deadlift · " + (f"{reps} reps" if ok else "needs a clearer video"),
+            "entity_type": "video_analysis",
+            "entity_id": analysis_id,
+        }).execute()
+    except Exception:  # noqa: BLE001
+        log.exception("coach notification failed for analysis %s", analysis_id)
+
+
 @router.post("/analysis", status_code=status.HTTP_201_CREATED)
 def create_analysis(body: AnalysisCreate, user: AuthUser = Depends(require_athlete)) -> dict[str, Any]:
     if body.movement not in MOVEMENTS:
@@ -163,7 +190,7 @@ def run_analysis_endpoint(analysis_id: str, user: AuthUser = Depends(require_ath
             with open(out.image_path, "rb") as fh:
                 client.storage.from_(BUCKET).upload(f"{out_prefix}/report.png", fh.read(),
                                                     {"content-type": "image/png", "upsert": "true"})
-        return _update(client, analysis_id, {
+        finished = _update(client, analysis_id, {
             "status": "done",
             "report": out.report,
             "annotated_video_path": f"{out_prefix}/annotated.mp4",
@@ -173,6 +200,8 @@ def run_analysis_endpoint(analysis_id: str, user: AuthUser = Depends(require_ath
             "completed_at": _iso(_now()),
             "error": None,
         })
+        _notify_coach(client, user.uid, analysis_id, out.report)
+        return finished
     except Exception as exc:  # noqa: BLE001
         user_facing = type(exc).__name__ == "VideoError"
         if not user_facing:
