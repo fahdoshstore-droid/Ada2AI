@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
-<rect width="320" height="220" rx="18" fill="#0f172a"/>
-<g stroke="#94a3b8" stroke-width="10" stroke-linecap="round"><circle cx="135" cy="68" r="16"/><path d="M155 83l80 20"/><path d="M195 103l50 45"/><path d="M150 100l55 60"/><path d="M205 160l55 10"/></g>
-<g stroke="#38bdf8" stroke-width="10" stroke-linecap="round"><path d="M160 75h45"/><path d="M155 65v20"/><path d="M205 65v20"/></g>
-<g stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"><path d="M155 65c35 20 70 25 95 20"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Incline Dumbbell Curl">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="190" cy="150" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="206" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+<path d="M140 176L206 118" stroke="#1e2a40" stroke-width="16" stroke-linecap="round"/><path d="M140 176L206 118" stroke="#3a4a66" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M190.0 150.0L160.2 107.4" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M190.0 150.0L231.7 164.1" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M231.7 164.1L234.0 206.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M160.2 107.4L166.0 136.8" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M166.0 136.8L186.2 117.4" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="149.3" cy="91.8" r="10" fill="#00DCC8"/></g>
+<path d="M196.0 147.0L237.7 161.1" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M237.7 161.1L240.0 203.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M240.0 203.0L255.0 203.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M166.2 104.4L157.4 133.1" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M157.4 133.1L156.2 161.1" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M190.0 150.0L160.2 107.4" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M190.0 150.0L160.2 107.4" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M160.2 107.4L149.3 91.8" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="149.3" cy="91.8" r="10.5" fill="#a9b8cc"/>
+<path d="M190.0 150.0L231.7 164.1" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M231.7 164.1L234.0 206.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M234.0 206.0L249.0 206.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M160.2 107.4L151.4 136.1" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M151.4 136.1L150.2 164.1" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="154.9" cy="124.6" r="19" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<rect x="142.2" y="157.6" width="16" height="13" rx="3.5" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.2"/>
+<g opacity=".35"><rect x="178.2" y="110.9" width="16" height="13" rx="3.5" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.2"/></g>
+<path d="M150.2 164.1Q181.3 150.8 186.2 117.4" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M189.5 125.8L186.2 117.4L180.6 124.5" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
-<rect width="320" height="220" rx="18" fill="#0f172a"/>
-<g stroke="#94a3b8" stroke-width="10" stroke-linecap="round"><circle cx="125" cy="76" r="16"/><path d="M145 78h100"/><path d="M165 78l15 62"/><path d="M180 140h95"/><path d="M150 78l-28 20"/><path d="M235 78l20 24"/></g>
-<g stroke="#38bdf8" stroke-width="10" stroke-linecap="round"><path d="M85 45h215"/><path d="M100 36v18"/><path d="M290 36v18"/></g>
-<g stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"><path d="M90 34c75-24 130-20 195 8"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Incline Barbell Bench Press">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="190" cy="148" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="190" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+<path d="M128 168L200 112" stroke="#1e2a40" stroke-width="16" stroke-linecap="round"/><path d="M128 168L200 112" stroke="#3a4a66" stroke-width="1.5" stroke-linecap="round" opacity=".6"/><path d="M200 112L200 206" stroke="#3a4a66" stroke-width="0.1" stroke-linecap="round"/>
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M190.0 148.0L160.2 105.4" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M190.0 148.0L234.0 148.4" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M234.0 148.4L240.0 190.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M160.2 105.4L163.4 75.6" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M163.4 75.6L152.0 50.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="149.3" cy="89.8" r="10" fill="#00DCC8"/></g>
+<path d="M196.0 145.0L240.0 145.4" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M240.0 145.4L246.0 187.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M246.0 187.0L261.0 187.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M166.2 102.4L183.8 78.1" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M183.8 78.1L158.0 89.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M190.0 148.0L160.2 105.4" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M190.0 148.0L160.2 105.4" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M160.2 105.4L149.3 89.8" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="149.3" cy="89.8" r="10.5" fill="#a9b8cc"/>
+<path d="M190.0 148.0L234.0 148.4" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M234.0 148.4L240.0 190.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M240.0 190.0L255.0 190.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M160.2 105.4L177.8 81.1" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M177.8 81.1L152.0 92.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="166.1" cy="113.9" r="22" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<circle cx="152.0" cy="92.0" r="13" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="152.0" cy="92.0" r="5.5" fill="#c4d0e0"/>
+<g opacity=".35"><circle cx="152.0" cy="50.0" r="13" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="152.0" cy="50.0" r="5.5" fill="#c4d0e0"/></g>
+<path d="M152.0 92.0Q163.8 71.0 152.0 50.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M159.7 54.6L152.0 50.0L151.9 59.0" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -281,9 +281,9 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
                 className="flex items-center gap-3 rounded-lg border border-white/10 bg-ada-surface p-3 text-left transition hover:border-ada-teal/40"
               >
                 {visual ? (
-                  <img src={visual} alt={`${exercise.name} illustration`} className="h-12 w-16 rounded object-cover" loading="lazy" />
+                  <img src={visual} alt={`${exercise.name} illustration`} className="h-14 w-20 shrink-0 rounded object-cover" loading="lazy" />
                 ) : (
-                  <div className="flex h-12 w-16 items-center justify-center rounded bg-ada-card text-xs text-ada-muted">
+                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded bg-ada-card text-xs text-ada-muted">
                     No image
                   </div>
                 )}

@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
-<rect width="320" height="220" rx="18" fill="#0f172a"/>
-<g stroke="#94a3b8" stroke-width="10" stroke-linecap="round"><circle cx="150" cy="80" r="16"/><path d="M150 98v70"/><path d="M150 115l-45 45"/><path d="M150 115l45 45"/><path d="M150 168l-45 22"/><path d="M150 168l45 22"/></g>
-<g stroke="#38bdf8" stroke-width="10" stroke-linecap="round"><path d="M55 45h210"/><path d="M105 45v55"/><path d="M195 45v55"/></g>
-<g stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"><path d="M115 35c25 15 60 15 85 0"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Pull-up">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="150" cy="119" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<path d="M70 22L230 22" stroke="#7d8da6" stroke-width="5" stroke-linecap="round"/><path d="M70 22L70 206" stroke="#2a364b" stroke-width="4" stroke-linecap="round"/><path d="M230 22L230 206" stroke="#2a364b" stroke-width="4" stroke-linecap="round"/>
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M150.0 104.0L150.0 52.0" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M150.0 104.0L142.4 147.3" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M142.4 147.3L101.0 154.6" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M150.0 52.0L175.8 36.7" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M175.8 36.7L152.0 22.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="150.0" cy="33.0" r="10" fill="#00DCC8"/></g>
+<path d="M156.0 131.0L148.4 174.3" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M148.4 174.3L107.8 185.2" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M107.8 185.2L122.8 185.2" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M156.0 79.0L160.8 49.4" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M160.8 49.4L158.2 21.5" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M150.0 134.0L150.0 82.0" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M150.0 134.0L150.0 82.0" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M150.0 82.0L150.0 63.0" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="150.0" cy="63.0" r="10.5" fill="#a9b8cc"/>
+<path d="M150.0 134.0L142.4 177.3" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M142.4 177.3L101.8 188.2" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M101.8 188.2L116.8 188.2" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M150.0 82.0L154.8 52.4" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M154.8 52.4L152.2 24.5" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="150.0" cy="89.8" r="26" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<path d="M152.2 24.5Q152.8 23.2 152.0 22.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M160.1 25.9L152.0 22.0L152.7 31.0" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

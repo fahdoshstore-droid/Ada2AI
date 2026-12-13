@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
-<rect width="320" height="220" rx="18" fill="#0f172a"/>
-<g stroke="#94a3b8" stroke-width="10" stroke-linecap="round"><circle cx="150" cy="58" r="16"/><path d="M150 76v55"/><path d="M150 100l-45 35"/><path d="M150 100l45 35"/><path d="M150 131l-45 22"/><path d="M150 131l45 22"/></g>
-<g stroke="#38bdf8" stroke-width="10" stroke-linecap="round"><path d="M90 110h120"/><path d="M105 101v18"/><path d="M195 101v18"/><path d="M90 110v50"/><path d="M210 110v50"/></g>
-<g stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"><path d="M100 105c40 15 80 15 120 0"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="EZ-Bar Preacher Curl">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="130" cy="160" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="206" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+<path d="M150 108L192 150" stroke="#1e2a40" stroke-width="20" stroke-linecap="round"/><path d="M150 108L192 150" stroke="#3a4a66" stroke-width="1.5" stroke-linecap="round" opacity=".6"/><path d="M176 150L176 206" stroke="#3a4a66" stroke-width="5" stroke-linecap="round"/><rect x="100" y="166" width="60" height="9" rx="4" fill="#1e2a40" stroke="#3a4a66" stroke-width="1.5"/>
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M130.0 160.0L128.2 108.0" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M130.0 160.0L173.8 164.2" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M173.8 164.2L178.0 206.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M128.2 108.0L154.9 121.6" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M154.9 121.6L170.0 98.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="127.5" cy="89.0" r="10" fill="#00DCC8"/></g>
+<path d="M136.0 157.0L179.8 161.2" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M179.8 161.2L184.0 203.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M184.0 203.0L199.0 203.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M134.2 105.0L156.5 125.1" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M156.5 125.1L180.9 138.8" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M130.0 160.0L128.2 108.0" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M130.0 160.0L128.2 108.0" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M128.2 108.0L127.5 89.0" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="127.5" cy="89.0" r="10.5" fill="#a9b8cc"/>
+<path d="M130.0 160.0L173.8 164.2" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M173.8 164.2L178.0 206.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M178.0 206.0L193.0 206.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M128.2 108.0L150.5 128.1" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M150.5 128.1L174.9 141.8" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="140.5" cy="119.1" r="19" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<circle cx="174.9" cy="141.8" r="11" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="174.9" cy="141.8" r="4.6" fill="#c4d0e0"/>
+<g opacity=".35"><circle cx="170.0" cy="98.0" r="11" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="170.0" cy="98.0" r="4.6" fill="#c4d0e0"/></g>
+<path d="M174.9 141.8Q184.7 118.5 170.0 98.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M178.2 101.7L170.0 98.0L170.9 107.0" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
