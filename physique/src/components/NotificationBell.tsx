@@ -19,6 +19,10 @@ function navigateFor(n: AppNotification): string {
   if (n.type === "form_analysis_ready") {
     return n.entity_id ? `/app/form-reviews?id=${n.entity_id}` : "/app/form-reviews";
   }
+  if (n.type === "plan_update_requested" || n.type === "subscription_requested") {
+    return n.type === "plan_update_requested" && n.entity_id ? `/app/plan-requests?id=${n.entity_id}` : "/app/plan-requests";
+  }
+  if (n.type === "plan_update_applied" || n.type === "plan_update_rejected" || n.type === "subscription_active") return "/app/chat";
   return "/app";
 }
 

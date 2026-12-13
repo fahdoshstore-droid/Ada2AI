@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { useCoachProfile } from "../../hooks/useProfile";
 import { useCoachFormChecks } from "../../hooks/useFormChecks";
+import { useCoachPlanRequests, usePendingSubscriptions } from "../../hooks/usePlan";
 import {
   useCoachPendingRequests,
   useAcceptRequest,
@@ -97,6 +98,9 @@ export function CoachDashboard() {
 
   const pendingRequests = useCoachPendingRequests();
   const formChecks = useCoachFormChecks(3);
+  const planReqs = useCoachPlanRequests();
+  const pendingSubs = usePendingSubscriptions();
+  const openPlanWork = (planReqs.data ?? []).filter((x) => x.status === "requested" || x.status === "draft_ready").length + (pendingSubs.data?.length ?? 0);
   const acceptRequest = useAcceptRequest();
   const rejectRequest = useRejectRequest();
   const [rejectingId, setRejectingId] = useState<string | null>(null);
@@ -410,6 +414,19 @@ export function CoachDashboard() {
         </Card>
 
         <div className="space-y-6">
+          {/* ── Packages & plan updates ── */}
+          <Card>
+            <SectionTitle hint={openPlanWork ? String(openPlanWork) : undefined}>Packages &amp; updates</SectionTitle>
+            <p className="text-sm text-ada-text-2">
+              {openPlanWork
+                ? `${pendingSubs.data?.length ?? 0} subscription request(s) and ${openPlanWork - (pendingSubs.data?.length ?? 0)} plan update(s) waiting.`
+                : "No subscription or plan-update requests waiting."}
+            </p>
+            <Link to="/app/plan-requests" className="mt-3 inline-block text-sm text-ada-teal hover:underline">
+              Open plan requests →
+            </Link>
+          </Card>
+
           {/* ── Form checks ── */}
           <Card>
             <SectionTitle hint="Latest">Form checks</SectionTitle>

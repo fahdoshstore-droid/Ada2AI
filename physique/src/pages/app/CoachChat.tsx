@@ -7,6 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useAthleteProfile } from "../../hooks/useProfile";
 import { Button, ErrorState, LoadingState } from "../../components/ui";
 import { Icon } from "../../components/Icon";
+import { PlanPanel } from "../../components/PlanPanel";
 
 const SUGGESTIONS = [
   "How should I adjust volume this week?",
@@ -101,6 +102,8 @@ export function CoachChat() {
           </p>
         </div>
       </div>
+
+      <PlanPanel />
 
       <div className="ada-glass relative flex-1 overflow-y-auto rounded-[var(--radius-panel)] p-4 sm:p-6">
         {thread.isLoading ? (

@@ -614,3 +614,51 @@ export interface VideoAnalysis {
   /** Present on coach queries that embed the athlete (physique_athletes FK). */
   athlete?: { display_name: string | null } | null;
 }
+
+
+/* ───────── Subscriptions (no payment) + plan-update requests ───────── */
+/** Subscription row with the joins the plan UI reads. */
+export interface SubscriptionView extends Subscription {
+  offer?: Pick<CoachOffer, "name" | "price_amount" | "currency" | "billing_interval"> | null;
+  athlete?: { display_name: string | null } | null;
+}
+
+export type PlanUpdateKind = "training" | "nutrition";
+export type PlanUpdateStatus = "requested" | "draft_ready" | "applied" | "rejected";
+
+export interface PlanUpdateRequest {
+  id: string;
+  athlete_id: string;
+  coach_id: string;
+  kind: PlanUpdateKind;
+  note: string;
+  status: PlanUpdateStatus;
+  coach_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+  athlete?: { display_name: string | null } | null;
+}
+
+export interface TrainingDraft {
+  name: string;
+  goal: string | null;
+  duration_weeks: number;
+  rationale: string;
+  days: {
+    day_number: number;
+    name: string;
+    focus: string | null;
+    blocks: { exercise_name: string; sets: number; reps: string; rpe: number; rest_seconds: number }[];
+  }[];
+}
+
+export interface NutritionDraft {
+  goal: string | null;
+  calories_kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  water_ml: number;
+  meal_timing_notes: string;
+  rationale: string;
+}

@@ -290,6 +290,16 @@ export function notificationLabel(n: AppNotification): {
         title: "تم رفض طلب التدريب",
         body: n.body && n.body.trim() ? n.body : "لم تتم الموافقة على طلبك.",
       };
+    case "plan_update_requested":
+      return { title: "طلب تحديث خطة", body: n.body ?? "طلب متدرب تحديث برنامجه." };
+    case "subscription_requested":
+      return { title: "طلب اشتراك جديد", body: n.body ?? "طلب متدرب الاشتراك في باقتك." };
+    case "subscription_active":
+      return { title: "تم تأكيد اشتراكك", body: "أكّد مدربك اشتراكك في الباقة." };
+    case "plan_update_applied":
+      return { title: "تم تحديث خطتك 🎉", body: n.body ?? "حدّث مدربك خطتك." };
+    case "plan_update_rejected":
+      return { title: "لم يتم اعتماد التحديث", body: n.body && n.body.trim() ? n.body : "لم يعتمد المدرب طلب التحديث." };
     case "form_analysis_ready":
       // DB body: "<athlete> · Romanian deadlift · 3 reps"
       return {
