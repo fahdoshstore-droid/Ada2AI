@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none" role="img" aria-label="Standing Barbell Curl">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#14213a"/><stop offset="1" stop-color="#0a1020"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#00DCC8" stop-opacity=".85"/><stop offset=".55" stop-color="#00DCC8" stop-opacity=".25"/><stop offset="1" stop-color="#00DCC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="320" height="220" rx="18" fill="url(#bg)"/>
+<ellipse cx="150" cy="118" rx="120" ry="80" fill="#00DCC8" opacity=".05"/>
+<rect x="28" y="206" width="264" height="1.6" rx=".8" fill="url(#fl)"/>
+
+<g opacity="0.30" stroke-dasharray="1 0"><path d="M150.0 118.0L150.0 66.0" stroke="#00DCC8" stroke-width="20" stroke-linecap="round" opacity="1" /><path d="M150.0 118.0L150.0 162.0" stroke="#00DCC8" stroke-width="11" stroke-linecap="round" opacity="1" /><path d="M150.0 162.0L150.0 204.0" stroke="#00DCC8" stroke-width="9" stroke-linecap="round" opacity="1" /><path d="M150.0 66.0L172.2 45.8" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M172.2 45.8L182.0 72.0" stroke="#00DCC8" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="150.0" cy="47.0" r="10" fill="#00DCC8"/></g>
+<path d="M156.0 115.0L156.0 159.0" stroke="#5f6f87" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M156.0 159.0L156.0 201.0" stroke="#5f6f87" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M156.0 201.0L171.0 201.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M156.0 63.0L163.8 92.0" stroke="#5f6f87" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M163.8 92.0L164.0 120.0" stroke="#5f6f87" stroke-width="8" stroke-linecap="round" opacity="1" />
+<path d="M150.0 118.0L150.0 66.0" stroke="#7f90a8" stroke-width="22" stroke-linecap="round" opacity="1" /><path d="M150.0 118.0L150.0 66.0" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.09" /><path d="M150.0 66.0L150.0 47.0" stroke="#93a3ba" stroke-width="7" stroke-linecap="round" opacity="1" /><circle cx="150.0" cy="47.0" r="10.5" fill="#a9b8cc"/>
+<path d="M150.0 118.0L150.0 162.0" stroke="#a9b8cc" stroke-width="13" stroke-linecap="round" opacity="1" /><path d="M150.0 162.0L150.0 204.0" stroke="#a9b8cc" stroke-width="10" stroke-linecap="round" opacity="1" /><path d="M150.0 204.0L165.0 204.0" stroke="#a9b8cc" stroke-width="8" stroke-linecap="round" opacity="1" /><path d="M150.0 66.0L157.8 95.0" stroke="#00DCC8" stroke-width="9.5" stroke-linecap="round" opacity="1" /><path d="M157.8 95.0L158.0 123.0" stroke="#00DCC8" stroke-width="8" stroke-linecap="round" opacity="1" />
+<circle cx="154.3" cy="81.9" r="18" fill="url(#gl)" style="mix-blend-mode:screen"/>
+
+<circle cx="158.0" cy="123.0" r="11" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="158.0" cy="123.0" r="4.6" fill="#c4d0e0"/>
+<g opacity=".35"><circle cx="182.0" cy="72.0" r="11" fill="#2a364b" stroke="#c4d0e0" stroke-width="2.5"/><circle cx="182.0" cy="72.0" r="4.6" fill="#c4d0e0"/></g>
+<path d="M158.0 123.0Q184.3 104.2 182.0 72.0" stroke="#00DCC8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M187.0 79.5L182.0 72.0L178.1 80.1" stroke="#00DCC8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

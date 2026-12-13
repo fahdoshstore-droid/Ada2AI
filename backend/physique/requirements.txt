@@ -1,0 +1,14 @@
+# Ada2Physique backend (isolated service, reuses Ada2AI infra)
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.5.0
+supabase>=2.0.0
+httpx>=0.25.0
+PyJWT>=2.8.0
+python-dotenv>=1.0.0
+# Phase 2 — video form analysis (physique/analysis)
+numpy>=1.26,<3
+opencv-python-headless>=4.9
+mediapipe>=0.10.30,<0.11   # Tasks API; needs the pose_landmarker_full.task model file (see Dockerfile)
+Pillow>=10.1
+imageio-ffmpeg>=0.5        # bundles an ffmpeg binary with libx264 for browser-playable H.264
