@@ -3,7 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { Badge, Button, Card, ErrorState, LoadingState } from "./ui";
 import { exerciseVisualPath } from "../lib/exerciseVisuals";
+import { exerciseRegions, REGION_BY_ID, REGIONS, type MuscleRegion } from "../lib/muscles";
 import type { ExerciseLibrary } from "../lib/types";
+import { MuscleMap } from "./MuscleMap";
 
 interface ExercisePickerProps {
   onPick: (exercise: ExerciseLibrary) => void;
@@ -13,6 +15,10 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [region, setRegionState] = useState<MuscleRegion | null>(null);
+  const [showMap, setShowMap] = useState(
+    () => typeof window === "undefined" || window.matchMedia("(min-width: 640px)").matches,
+  );
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [newArabic, setNewArabic] = useState("");
@@ -23,6 +29,14 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
   const [mistakes, setMistakes] = useState("");
   const [coachNote, setCoachNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // On phones, fold the map away after a pick so the results are what the user sees.
+  const setRegion = (next: MuscleRegion | null) => {
+    setRegionState(next);
+    if (next && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches) {
+      setShowMap(false);
+    }
+  };
 
   const exercises = useQuery<ExerciseLibrary[]>({
     queryKey: ["exercise-library-picker"],
@@ -36,6 +50,19 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
     },
   });
 
+  // Muscle-map data: how many exercises train each region (derived, never stored).
+  const regionCounts = useMemo(() => {
+    const counts: Partial<Record<MuscleRegion, number>> = {};
+    for (const exercise of exercises.data ?? []) {
+      for (const r of exerciseRegions(exercise)) counts[r] = (counts[r] ?? 0) + 1;
+    }
+    return counts;
+  }, [exercises.data]);
+  const availableRegions = useMemo(
+    () => new Set(REGIONS.filter((r) => (regionCounts[r.id] ?? 0) > 0).map((r) => r.id)),
+    [regionCounts],
+  );
+
   const filtered = useMemo(() => {
     const values = exercises.data ?? [];
     const term = search.trim().toLowerCase();
@@ -45,9 +72,10 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
         exercise.name.toLowerCase().includes(term) ||
         (exercise.name_ar ?? "").toLowerCase().includes(term);
       const matchesCategory = category === "all" || exercise.category === category;
-      return matchesSearch && matchesCategory;
+      const matchesRegion = !region || exerciseRegions(exercise).includes(region);
+      return matchesSearch && matchesCategory && matchesRegion;
     });
-  }, [category, exercises.data, search]);
+  }, [category, exercises.data, region, search]);
 
   const createExercise = async () => {
     setError(null);
@@ -118,6 +146,72 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
         </Button>
       </div>
 
+      {/* ── Muscle map filter ── */}
+      <div className="mt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMap((value) => !value)}
+            aria-expanded={showMap}
+            className="inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-ada-text-2 ada-hairline transition hover:bg-white/[0.08] hover:text-ada-text"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="12" cy="5" r="2.5" />
+              <path d="M7 21v-7l-2-4 3-2h8l3 2-2 4v7M12 12v9" />
+            </svg>
+            Muscle map
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`transition-transform ${showMap ? "rotate-180" : ""}`} aria-hidden>
+              <path d="M5.5 9 12 15.5 18.5 9" />
+            </svg>
+          </button>
+          {region ? (
+            <button
+              type="button"
+              onClick={() => setRegion(null)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-ada-teal/15 px-3 py-1.5 text-xs font-semibold text-ada-teal transition hover:bg-ada-teal/25"
+              aria-label={`Clear ${REGION_BY_ID[region].label} filter`}
+            >
+              {REGION_BY_ID[region].label}
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+
+        {showMap ? (
+          <div className="mt-3 grid items-center gap-4 rounded-2xl bg-black/20 p-3 ada-hairline sm:grid-cols-[minmax(0,250px)_1fr] sm:p-4">
+            <MuscleMap
+              available={availableRegions}
+              selected={region}
+              onSelect={setRegion}
+              counts={regionCounts}
+              size="sm"
+              className="mx-auto w-full max-w-[260px]"
+            />
+            {/* Text alternative: same filter as the map, easy to tap and keyboard-friendly */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by muscle">
+              {REGIONS.filter((r) => availableRegions.has(r.id)).map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={region === r.id}
+                  onClick={() => setRegion(region === r.id ? null : r.id)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    region === r.id
+                      ? "bg-ada-teal text-ada-navy"
+                      : "bg-white/[0.05] text-ada-text-2 hover:bg-white/[0.09] hover:text-ada-text"
+                  }`}
+                >
+                  {r.label}
+                  <span className="ms-1.5 font-mono-num opacity-70">{regionCounts[r.id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
       {showCreate ? (
         <div className="mt-4 grid gap-3 rounded-lg border border-white/10 bg-ada-surface p-4 sm:grid-cols-2">
           <label>
@@ -167,6 +261,15 @@ export function ExercisePicker({ onPick }: ExercisePickerProps) {
       {error ? <div className="mt-3"><ErrorState message={error} /></div> : null}
       {exercises.isLoading ? (
         <LoadingState label="Loading exercise library" />
+      ) : filtered.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-white/10 p-6 text-center text-sm text-ada-muted">
+          No exercises match these filters.
+          {region ? (
+            <button type="button" onClick={() => setRegion(null)} className="ms-2 font-medium text-ada-teal hover:underline">
+              Clear muscle filter
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((exercise) => {

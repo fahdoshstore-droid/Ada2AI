@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import type { ExerciseLibrary, ProgramBlock } from "../lib/types";
 import { Badge } from "./ui";
 import { exerciseVisualPath } from "../lib/exerciseVisuals";
+import { splitPrimarySecondary } from "../lib/muscles";
+import { youtubeEmbedUrl } from "../lib/video";
+import { MuscleMap } from "./MuscleMap";
 
 interface ExerciseDetailProps {
   block: ProgramBlock;
@@ -25,6 +28,8 @@ export function ExerciseDetail({ block, exercise, onClose, children }: ExerciseD
   const coachNote = block.technique_notes ?? exercise?.coach_note ?? null;
   const equipment = exercise?.equipment ?? null;
   const mediaReady = Boolean(image) && Boolean(video);
+  const embedUrl = youtubeEmbedUrl(video);
+  const { primary, secondary } = splitPrimarySecondary(exercise ?? { muscle_groups: [] });
 
   return (
     <div
@@ -82,13 +87,27 @@ export function ExerciseDetail({ block, exercise, onClose, children }: ExerciseD
         {video && !videoError ? (
           <div className="mb-4">
             {showVideo ? (
-              <video
-                src={video}
-                controls
-                className="w-full rounded-lg border border-white/5"
-                preload="metadata"
-                onError={() => setVideoError(true)}
-              />
+              embedUrl ? (
+                <div className="aspect-video overflow-hidden rounded-lg border border-white/5 bg-black">
+                  <iframe
+                    src={`${embedUrl}&autoplay=1`}
+                    title={`${name} demonstration`}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                </div>
+              ) : (
+                <video
+                  src={video}
+                  controls
+                  className="w-full rounded-lg border border-white/5"
+                  preload="metadata"
+                  onError={() => setVideoError(true)}
+                />
+              )
             ) : (
               <button
                 onClick={() => setShowVideo(true)}
@@ -129,6 +148,24 @@ export function ExerciseDetail({ block, exercise, onClose, children }: ExerciseD
           <div className="mb-4">
             <Badge tone="teal">RPE {block.rpe}</Badge>
             {block.tempo ? <Badge tone="neutral">Tempo {block.tempo}</Badge> : null}
+          </div>
+        ) : null}
+
+        {/* Target muscles */}
+        {primary.length || secondary.length ? (
+          <div className="mb-4 rounded-lg bg-ada-surface p-3">
+            <h4 className="mb-2 text-sm font-bold text-ada-teal">Target muscles</h4>
+            <MuscleMap primary={primary} secondary={secondary} hideCaption className="mx-auto w-full max-w-[230px]" />
+            <div className="mt-2 flex items-center justify-center gap-4 text-[11px] text-ada-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-ada-teal/70" /> Primary
+              </span>
+              {secondary.length ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-ada-teal/25 ring-1 ring-ada-teal/50" /> Secondary
+                </span>
+              ) : null}
+            </div>
           </div>
         ) : null}
 
