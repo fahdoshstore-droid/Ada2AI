@@ -1,3 +1,4 @@
+import { getPhysiqueSportIdentity } from "../../lib/sportIdentity";
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -22,10 +23,24 @@ import {
 import { Icon } from "../../components/Icon";
 import { HeroBanner, Photo } from "../../components/Media";
 import type { Assignment, Bodyweight, WorkoutLog } from "../../lib/types";
+import { parseMeals, foodById } from "../../lib/nutrition";
 
 interface AssignmentWithPlan extends Assignment {
   program: { name: string; goal: string | null; duration_weeks: number | null; days_per_week: number | null } | null;
-  nutrition_plan: { name: string; goal: string | null } | null;
+  nutrition_plan: {
+    name: string;
+    goal: string | null;
+    meal_timing_notes: string | null;
+    targets: {
+      target_date: string;
+      calories_kcal: number | null;
+      protein_g: number | null;
+      carbs_g: number | null;
+      fat_g: number | null;
+      water_ml: number | null;
+      notes: string | null;
+    }[];
+  } | null;
 }
 
 const GOAL_LABEL: Record<string, string> = {
@@ -43,6 +58,11 @@ export function AthleteDashboard() {
   const { data: profile, isLoading: profileLoading, error: profileError } = useAthleteProfile();
   const { data: coaching } = useMyCoachingState();
   const cancelRequest = useCancelRequest();
+  const sportIdentity = useQuery({
+    queryKey: ["physique-sport-identity", userId],
+    enabled: !!userId,
+    queryFn: () => getPhysiqueSportIdentity(userId!),
+  });
   const [bwValue, setBwValue] = useState("");
   const [bwError, setBwError] = useState<string | null>(null);
 
@@ -53,7 +73,7 @@ export function AthleteDashboard() {
       const { data, error } = await supabase
         .from("physique_assignments")
         .select(
-          "*, program:physique_programs(name, goal, duration_weeks, days_per_week), nutrition_plan:physique_nutrition_plans(name, goal)",
+          "*, program:physique_programs(name, goal, duration_weeks, days_per_week), nutrition_plan:physique_nutrition_plans(name, goal, meal_timing_notes, targets:physique_nutrition_targets(target_date, calories_kcal, protein_g, carbs_g, fat_g, water_ml, notes))",
         )
         .eq("athlete_id", userId!)
         .eq("is_active", true)
@@ -152,6 +172,11 @@ export function AthleteDashboard() {
 
   const activeProgram = assignments.data?.find((a) => a.assignment_type === "program");
   const activeNutrition = assignments.data?.find((a) => a.assignment_type === "nutrition");
+  const nutritionMeals = parseMeals(activeNutrition?.nutrition_plan?.meal_timing_notes);
+  const nutritionTarget = activeNutrition?.nutrition_plan?.targets
+    ?.slice()
+    .sort((a, b) => a.target_date.localeCompare(b.target_date))
+    .at(-1);
   const latestBw = bodyweight.data?.[0];
   const firstBw = bodyweight.data?.[bodyweight.data.length - 1];
   const bwTrend =
@@ -195,6 +220,12 @@ export function AthleteDashboard() {
           }
         />
       </HeroBanner>
+
+      {sportIdentity.data ? (
+        <p className="-mt-4 text-sm text-ada-teal sm:-mt-6">
+          Sport ID: <span className="font-mono-num">{sportIdentity.data.identity.sport_id}</span>
+        </p>
+      ) : null}
 
       {/* ── Coaching state machine (spec §22): NO_COACH / PENDING / ACCEPTED / REJECTED ── */}
       {coaching?.state === "ACCEPTED" ? (
@@ -295,12 +326,31 @@ export function AthleteDashboard() {
         </section>
       )}
 
+      {/* ── Today's workout ── */}
+      {activeProgram?.program ? (
+        <Link
+          to="/app/workout"
+          className="ada-glass group flex items-center justify-between gap-4 rounded-[var(--radius-panel)] p-5 transition hover:border-ada-teal/40 sm:p-6"
+        >
+          <div className="flex items-center gap-4">
+            <IconBadge name="dumbbell" />
+            <div>
+              <div className="font-semibold text-ada-text">Today's workout · تمرين اليوم</div>
+              <p className="mt-0.5 text-sm text-ada-muted">Open your checklist, log sets, and track completion.</p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm text-ada-teal">
+            Start workout <Icon name="arrow" size={15} />
+          </span>
+        </Link>
+      ) : null}
+
       {/* ── Hero: bodyweight + quick log ── */}
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr] lg:gap-6">
         <Card glow className="sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="ada-eyebrow mb-4">Bodyweight</div>
+              <div className="ada-eyebrow mb-4">Bodyweight · الوزن</div>
               {latestBw ? (
                 <StatNumber value={Number(latestBw.weight_kg)} decimals={1} unit="kg" size="xl" />
               ) : (
@@ -347,7 +397,7 @@ export function AthleteDashboard() {
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <IconBadge name="dumbbell" />
-              <span className="ada-eyebrow">Training program</span>
+              <span className="ada-eyebrow">Training program · برنامجي التدريبي</span>
             </div>
             {activeProgram ? <Badge tone="success">Active</Badge> : null}
           </div>
@@ -365,10 +415,16 @@ export function AthleteDashboard() {
                   <div className="text-xs text-ada-muted">days / week</div>
                 </div>
               </div>
+              <Link
+                to={`/app/program/${activeProgram.program_id}`}
+                className="mt-4 inline-flex items-center gap-1 text-sm text-ada-teal transition-opacity hover:opacity-80"
+              >
+                View exercises <Icon name="arrow" size={14} />
+              </Link>
             </div>
           ) : (
             <EmptyState
-              title="No active program"
+              title="No training program assigned · لا يوجد برنامج تدريبي معيّن"
               description="Your coach will assign a program. Ask the AI Coach for guidance in the meantime."
               icon={<Icon name="layers" size={20} />}
               action={
@@ -409,7 +465,7 @@ export function AthleteDashboard() {
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <IconBadge name="nutrition" tone="amber" />
-              <span className="ada-eyebrow">Nutrition plan</span>
+              <span className="ada-eyebrow">Nutrition plan · خطتي الغذائية</span>
             </div>
             {activeNutrition ? <Badge tone="success">Active</Badge> : null}
           </div>
@@ -419,10 +475,34 @@ export function AthleteDashboard() {
               <p className="mt-2 text-sm text-ada-text-2">
                 {GOAL_LABEL[activeNutrition.nutrition_plan.goal ?? ""] ?? "—"}
               </p>
+              {nutritionTarget ? (
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-ada-muted sm:grid-cols-4">
+                  <span>Calories: <strong className="text-ada-text">{nutritionTarget.calories_kcal ?? "—"}</strong></span>
+                  <span>Protein: <strong className="text-ada-text">{nutritionTarget.protein_g ?? "—"}g</strong></span>
+                  <span>Carbs: <strong className="text-ada-text">{nutritionTarget.carbs_g ?? "—"}g</strong></span>
+                  <span>Fat: <strong className="text-ada-text">{nutritionTarget.fat_g ?? "—"}g</strong></span>
+                </div>
+              ) : null}
+              <p className="mt-2 text-xs text-ada-muted">Effective from: {activeNutrition.starts_on}</p>
+              {nutritionMeals.length ? (
+                <ul className="mt-3 space-y-2">
+                  {nutritionMeals.map((meal) => (
+                    <li key={meal.name} className="rounded-lg border border-white/10 bg-ada-surface p-3">
+                      <div className="text-sm font-semibold text-ada-text">{meal.name}</div>
+                      <div className="mt-1 text-xs text-ada-muted">
+                        {meal.items.map((item) => {
+                          const food = foodById(item.foodId);
+                          return `${food?.name ?? item.foodId} ${item.quantity}${item.unit}`;
+                        }).join(" · ")}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           ) : (
             <EmptyState
-              title="No active nutrition plan"
+              title="No nutrition plan assigned · لا توجد خطة غذائية معيّنة"
               description="Track your progress and check in weekly so your coach can dial in macros."
               icon={<Icon name="nutrition" size={20} />}
             />
@@ -437,7 +517,7 @@ export function AthleteDashboard() {
               </Link>
             }
           >
-            Recent lifts
+            Recent lifts · أحدث الأداء
           </SectionTitle>
           {workouts.isLoading ? (
             <LoadingState label="Loading lifts…" />
@@ -460,7 +540,7 @@ export function AthleteDashboard() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="No lifts logged yet" icon={<Icon name="dumbbell" size={20} />} />
+            <EmptyState title="No lifts logged yet · لا توجد تدريبات مسجلة" icon={<Icon name="dumbbell" size={20} />} />
           )}
         </Card>
       </div>
