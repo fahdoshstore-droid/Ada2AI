@@ -555,3 +555,60 @@ export interface ExerciseLibrary {
 export interface ProgramBlockWithExercise extends ProgramBlock {
   exercise: ExerciseLibrary | null;
 }
+
+
+/* ───────── Video form analysis (Phase 2 · Romanian deadlift MVP) ───────── */
+export type AnalysisStatus = "queued" | "processing" | "done" | "failed";
+export type FindingSeverity = "fix" | "good" | "info" | "warn";
+
+export interface AnalysisFinding {
+  key: string;
+  severity: FindingSeverity;
+  title: string;
+  detail: string;
+  title_ar?: string;
+  detail_ar?: string;
+}
+
+export interface AnalysisRep {
+  index: number;
+  hinge_deg: number;
+  knee_bottom_deg: number;
+  down_s: number;
+  up_s: number;
+  pause_s: number;
+}
+
+export interface AnalysisReport {
+  movement: string;
+  version: string;
+  status: "ok" | "insufficient";
+  duration_s: number;
+  quality: {
+    valid_frame_pct: number;
+    side_on: boolean;
+    scale: "cm" | "relative";
+    confidence: "high" | "medium" | "low";
+  };
+  reps: AnalysisRep[];
+  summary: Record<string, number>;
+  quality_notes: AnalysisFinding[];
+  findings: AnalysisFinding[];
+  disclaimer: string;
+  disclaimer_ar?: string;
+}
+
+export interface VideoAnalysis {
+  id: string;
+  athlete_id: string;
+  movement: string;
+  load_kg: number | null;
+  video_path: string;
+  annotated_video_path: string | null;
+  report_image_path: string | null;
+  status: AnalysisStatus;
+  report: AnalysisReport | null;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+}

@@ -19,6 +19,7 @@ import { CoachWorkouts } from "./pages/app/CoachWorkouts";
 import { CoachNutrition } from "./pages/app/CoachNutrition";
 import { ProgramBuilder } from "./pages/app/ProgramBuilder";
 import { CheckIn } from "./pages/app/CheckIn";
+import { FormCheck } from "./pages/app/FormCheck";
 import { CoachCheckIns } from "./pages/app/CoachCheckIns";
 import { InjuryPrevention } from "./pages/InjuryPrevention";
 
@@ -157,6 +158,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={["athlete"]}>
                 <CheckIn />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="form-check"
+            element={
+              <ProtectedRoute allowedRoles={["athlete"]}>
+                <FormCheck />
               </ProtectedRoute>
             }
           />
