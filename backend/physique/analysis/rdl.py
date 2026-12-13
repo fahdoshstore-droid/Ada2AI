@@ -59,11 +59,11 @@ SHOULDER_ANKLE_FRAC_OF_HEIGHT = 0.779
 
 DISCLAIMER = (
     "AI-assisted estimate from a single-camera video. Angles are approximate and depend on camera position. "
-    "Spine rounding cannot be judged reliably from pose points — ask your coach to review. Not medical advice."
+    "Spine rounding cannot be judged reliably from a video — ask your coach to review. Not medical advice."
 )
 DISCLAIMER_AR = (
     "تقدير مدعوم بالذكاء الاصطناعي من فيديو بكاميرا واحدة. الزوايا تقريبية وتتأثر بموضع الكاميرا. "
-    "لا يمكن الحكم على تقوّس العمود الفقري بدقة من نقاط الوضعية — اطلب من مدربك المراجعة. ليس نصيحة طبية."
+    "لا يمكن الحكم على تقوّس العمود الفقري بدقة من الفيديو — اطلب من مدربك المراجعة. ليس نصيحة طبية."
 )
 
 

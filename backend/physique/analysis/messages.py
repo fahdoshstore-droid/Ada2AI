@@ -140,9 +140,9 @@ _T: dict[str, tuple[str, str, str, str]] = {
     ),
     "q_low_visibility": (
         "Body not clearly visible",
-        "Your full body was clearly visible in only {pct:.0f}% of frames. Keep head-to-feet in frame with good light.",
+        "Your full body was clearly visible in only {pct:.0f}% of the video. Keep head-to-feet in frame with good light.",
         "الجسم غير واضح",
-        "ظهر جسمك كاملاً بوضوح في {pct:.0f}% فقط من الإطارات. أبقِ الجسم من الرأس للقدمين داخل الكادر بإضاءة جيدة.",
+        "ظهر جسمك كاملاً بوضوح في {pct:.0f}% فقط من الفيديو. أبقِ الجسم من الرأس للقدمين داخل الكادر بإضاءة جيدة.",
     ),
     "q_few_reps": (
         "Couldn't find enough reps",

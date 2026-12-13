@@ -260,7 +260,7 @@ export function TodayWorkout() {
           log.set_number === values.setNumber,
       );
       const videoPath = values.videoUrl ? ownedPhysiqueMediaPath(values.videoUrl, "physique-videos", userId, import.meta.env.VITE_SUPABASE_URL) : null;
-      if (values.videoUrl && !videoPath) throw new Error("Use your own private workout video from Physique storage.");
+      if (values.videoUrl && !videoPath) throw new Error("Please use a workout video you uploaded yourself.");
       const payload = {
         athlete_id: userId,
         program_id: activeAssignment.program_id,

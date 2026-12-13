@@ -25,13 +25,13 @@ export function AdminDashboard() {
         <Card>
           <SectionTitle>Admin stats</SectionTitle>
           <ErrorState
-            message={`Could not load admin stats (HTTP ${stats.error.status}). ${
+            message={
               stats.error.status === 401
-                ? "Re-authenticate as an admin."
+                ? "Your session has expired. Please sign in again."
                 : stats.error.status === 403
-                  ? "Admin access required."
-                  : "Ensure the backend is deployed and reachable."
-            }`}
+                  ? "You need admin access to see this page."
+                  : "Could not load the stats right now. Please try again in a moment."
+            }
           />
         </Card>
       ) : stats.data ? (

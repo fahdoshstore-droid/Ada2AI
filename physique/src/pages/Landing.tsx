@@ -21,7 +21,7 @@ const MODULES = [
   {
     icon: "🔍",
     title: "Visual AI Analysis",
-    desc: "AI-assisted visual analysis compares current and previous check-ins and highlights observable changes with confidence and uncertainty indicators.",
+    desc: "AI compares your latest check-in with the previous one and points out the changes it can see, with a clear note on how sure it is.",
   },
   {
     icon: "🥗",

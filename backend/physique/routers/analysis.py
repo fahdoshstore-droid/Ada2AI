@@ -52,11 +52,11 @@ class AnalysisCreate(BaseModel):
 def validate_video_path(path: str, uid: str) -> str:
     """The video must be a direct child of the caller's own folder with a video extension."""
     if not _PATH_RE.match(path or "") or ".." in path:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid video path")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "We couldn't find that video. Please upload it again.")
     if path.split("/", 1)[0].lower() != uid.lower():
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only analyse your own videos")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only check your own videos.")
     if path.rsplit(".", 1)[-1].lower() not in ALLOWED_EXT:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Video must be one of: {', '.join(sorted(ALLOWED_EXT))}")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Please upload a video in one of these formats: {', '.join(sorted(ALLOWED_EXT))}.")
     return path
 
 
@@ -71,7 +71,7 @@ def _iso(dt: datetime) -> str:
 def _get_row(client, analysis_id: str) -> dict[str, Any]:
     res = client.table(TABLE).select("*").eq("id", analysis_id).limit(1).execute()
     if not res.data:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Analysis not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Form check not found.")
     return res.data[0]
 
 
@@ -110,7 +110,7 @@ def _notify_coach(client, athlete_id: str, analysis_id: str, report: dict[str, A
 @router.post("/analysis", status_code=status.HTTP_201_CREATED)
 def create_analysis(body: AnalysisCreate, user: AuthUser = Depends(require_athlete)) -> dict[str, Any]:
     if body.movement not in MOVEMENTS:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Supported movements: {', '.join(sorted(MOVEMENTS))}")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "That exercise isn't supported yet.")
     path = validate_video_path(body.video_path, user.uid)
     client = get_service_client()
     if get_athlete_profile(user.uid) is None:
@@ -123,10 +123,10 @@ def create_analysis(body: AnalysisCreate, user: AuthUser = Depends(require_athle
 
     busy = client.table(TABLE).select("id").eq("athlete_id", user.uid).in_("status", ["queued", "processing"]).limit(1).execute()
     if busy.data:
-        raise HTTPException(status.HTTP_409_CONFLICT, "You already have an analysis in progress")
+        raise HTTPException(status.HTTP_409_CONFLICT, "A form check is already running. Please wait for it to finish.")
     today = client.table(TABLE).select("id").eq("athlete_id", user.uid).gte("created_at", _iso(_now() - timedelta(days=1))).execute()
     if len(today.data or []) >= DAILY_LIMIT:
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Daily limit of {DAILY_LIMIT} analyses reached")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"You've reached today's limit of {DAILY_LIMIT} form checks. Try again tomorrow.")
 
     row = {
         "athlete_id": user.uid,
@@ -138,7 +138,7 @@ def create_analysis(body: AnalysisCreate, user: AuthUser = Depends(require_athle
     }
     res = client.table(TABLE).insert(row).execute()
     if not res.data:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Could not create the analysis")
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "We couldn't start the form check. Please try again.")
     return res.data[0]
 
 
@@ -147,13 +147,13 @@ def run_analysis_endpoint(analysis_id: str, user: AuthUser = Depends(require_ath
     client = get_service_client()
     row = _get_row(client, analysis_id)
     if row["athlete_id"] != user.uid:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Analysis not found")  # don't reveal other athletes' ids
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Form check not found.")  # don't reveal other athletes' ids
     if row["status"] == "done":
         return row
     if row["status"] == "processing":
-        raise HTTPException(status.HTTP_409_CONFLICT, "Analysis is already running")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This form check is already running.")
     if not _slots.acquire(blocking=False):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "The analyzer is busy. Try again in a minute.")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "The form check is busy right now. Try again in a minute.")
 
     started = time.monotonic()
     out_prefix = f"{user.uid}/analysis/{analysis_id}"
@@ -208,12 +208,12 @@ def run_analysis_endpoint(analysis_id: str, user: AuthUser = Depends(require_ath
             log.exception("analysis %s failed", analysis_id)
         _update(client, analysis_id, {
             "status": "failed",
-            "error": str(exc) if user_facing else "The analysis failed. Please try again with a shorter, clear side-view video.",
+            "error": str(exc) if user_facing else "The form check didn't work. Please try again with a shorter, clear side-view video.",
             "completed_at": _iso(_now()),
             "duration_ms": int((time.monotonic() - started) * 1000),
         })
         if user_facing:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc))
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "The analysis failed")
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "The form check failed. Please try again.")
     finally:
         _slots.release()
