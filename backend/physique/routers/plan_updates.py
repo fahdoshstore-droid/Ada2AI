@@ -105,7 +105,7 @@ def confirm_subscription(subscription_id: str, user: AuthUser = Depends(require_
     if sub["status"] == "active":
         return sub
     if sub["status"] != "pending":
-        raise HTTPException(status.HTTP_409_CONFLICT, f"Subscription is {sub['status']}")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This subscription has already been handled.")
     try:
         client.rpc("physique_activate_subscription", {"p_subscription_id": subscription_id}).execute()
     except Exception as exc:  # noqa: BLE001
@@ -125,7 +125,7 @@ def create_request(body: PlanUpdateCreate, user: AuthUser = Depends(require_athl
         raise HTTPException(status.HTTP_403_FORBIDDEN, "An active subscription is required")
     rel = _one(client, "physique_coach_athletes", athlete_id=user.uid, coach_id=sub["coach_id"], status="active")
     if not rel:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "You are not on this coach's roster")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You need an active coach to request an update.")
 
     open_ = client.table(REQ).select("id").eq("athlete_id", user.uid).eq("kind", body.kind) \
         .in_("status", ["requested", "draft_ready"]).limit(1).execute()
@@ -242,7 +242,7 @@ def _clean_nutrition(d: dict[str, Any]) -> dict[str, Any]:
 def _own_request(client, request_id: str, coach_uid: str) -> dict[str, Any]:
     row = _one(client, REQ, id=request_id)
     if not row or row["coach_id"] != coach_uid:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found.")
     return row
 
 
@@ -251,7 +251,7 @@ def make_draft(request_id: str, user: AuthUser = Depends(require_coach)) -> dict
     client = get_service_client()
     row = _own_request(client, request_id, user.uid)
     if row["status"] not in ("requested", "draft_ready"):
-        raise HTTPException(status.HTTP_409_CONFLICT, f"Request is {row['status']}")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This request has already been handled.")
     from ..ai_provider import analyze_json  # lazy: only needed here
 
     kind = row["kind"]
@@ -260,11 +260,18 @@ def make_draft(request_id: str, user: AuthUser = Depends(require_coach)) -> dict
     try:
         parsed, result = analyze_json(prompt, system, schema)
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"AI provider unavailable: {exc}") from exc
+        log.warning("plan draft: AI provider unavailable: %s", exc)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "The AI draft isn't available right now. Please try again in a few minutes.",
+        ) from exc
     try:
         draft = _clean_training(parsed) if kind == "training" else _clean_nutrition(parsed)
     except (ValueError, TypeError) as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The AI draft was invalid ({exc}). Try again.") from exc
+        log.warning("plan draft: invalid AI output: %s", exc)
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "The AI draft wasn't usable. Please generate it again."
+        ) from exc
 
     client.table(DRAFTS).delete().eq("request_id", request_id).execute()
     client.table(DRAFTS).insert({"request_id": request_id, "draft": draft, "model": result.model}).execute()
@@ -364,7 +371,7 @@ def decide(request_id: str, body: Decision, user: AuthUser = Depends(require_coa
                 f"Your coach updated your {label}.", "plan_update", request_id)
     else:
         if row["status"] not in ("requested", "draft_ready"):
-            raise HTTPException(status.HTTP_409_CONFLICT, f"Request is {row['status']}")
+            raise HTTPException(status.HTTP_409_CONFLICT, "This request has already been handled.")
         patch = {"status": "rejected", "coach_note": body.coach_note, "decided_at": _now().isoformat()}
         _notify(client, row["athlete_id"], user.uid, "plan_update_rejected", "Update not approved",
                 (body.coach_note or f"Your coach did not change your {label}.")[:200], "plan_update", request_id)

@@ -23,14 +23,14 @@ export function FormReviews() {
       <PageHeader
         eyebrow="AI · Form checks"
         title="Form checks"
-        subtitle="Video analyses your athletes submitted. Treat the numbers as estimates: you make the call."
+        subtitle="Form checks your athletes submitted. Treat the numbers as estimates: you make the call."
       />
       {isLoading ? <LoadingState /> : null}
       {error ? <ErrorState message="Could not load form checks." /> : null}
       {!isLoading && !error && rows.length === 0 ? (
         <EmptyState
           title="No form checks yet"
-          description="When an athlete on your roster analyses a set, it shows up here and you get a notification."
+          description="When an athlete on your roster checks a set, it shows up here and you get a notification."
           icon={<Icon name="video" size={22} />}
         />
       ) : null}
@@ -71,7 +71,7 @@ export function FormReviews() {
                 <AnalysisResult a={current} />
               </>
             ) : current ? (
-              <ErrorState message={current.error ?? "This analysis failed."} />
+              <ErrorState message={current.error ?? "This form check failed."} />
             ) : null}
           </section>
         </div>

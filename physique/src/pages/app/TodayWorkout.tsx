@@ -80,6 +80,82 @@ function useRestTimer() {
   };
 }
 
+const fmtElapsed = (ms: number) => {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(sec).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
+
+interface SessionTimerState {
+  /** Milliseconds counted while paused or before the current run started. */
+  accumulated: number;
+  /** Epoch ms when the current run started, or null while paused. */
+  runningSince: number | null;
+}
+
+/**
+ * Stopwatch for the whole workout session. Kept in this browser only
+ * (localStorage, one entry per athlete per day) so it survives a refresh or
+ * leaving the page. Nothing is sent to the server.
+ */
+function useSessionTimer(userId: string | null | undefined) {
+  const storageKey = `ada-session-timer:${userId ?? "anon"}:${new Date().toLocaleDateString("en-CA")}`;
+  const read = (): SessionTimerState => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<SessionTimerState>;
+        const accumulated = Number(parsed.accumulated);
+        const runningSince = parsed.runningSince == null ? null : Number(parsed.runningSince);
+        if (Number.isFinite(accumulated) && accumulated >= 0 && (runningSince === null || Number.isFinite(runningSince))) {
+          return { accumulated, runningSince };
+        }
+      }
+    } catch {
+      /* storage unavailable or corrupt: start fresh */
+    }
+    return { accumulated: 0, runningSince: null };
+  };
+  const [state, setState] = useState<SessionTimerState>(read);
+  const [now, setNow] = useState(() => Date.now());
+
+  const save = (next: SessionTimerState) => {
+    setState(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      /* the timer still works for this visit */
+    }
+  };
+
+  useEffect(() => {
+    if (state.runningSince === null) return;
+    const id = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, [state.runningSince]);
+
+  const running = state.runningSince !== null;
+  const elapsed = state.accumulated + (state.runningSince !== null ? Math.max(0, now - state.runningSince) : 0);
+
+  return {
+    running,
+    elapsed,
+    started: elapsed > 0 || running,
+    start: () => {
+      setNow(Date.now());
+      if (!running) save({ accumulated: state.accumulated, runningSince: Date.now() });
+    },
+    pause: () => {
+      if (state.runningSince !== null) save({ accumulated: elapsed, runningSince: null });
+    },
+    reset: () => save({ accumulated: 0, runningSince: null }),
+  };
+}
+
 export function TodayWorkout() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
@@ -87,6 +163,7 @@ export function TodayWorkout() {
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const restTimer = useRestTimer();
+  const sessionTimer = useSessionTimer(userId);
 
   const assignments = useQuery<AssignmentWithProgram[]>({
     queryKey: ["athlete-assignments", userId],
@@ -183,7 +260,7 @@ export function TodayWorkout() {
           log.set_number === values.setNumber,
       );
       const videoPath = values.videoUrl ? ownedPhysiqueMediaPath(values.videoUrl, "physique-videos", userId, import.meta.env.VITE_SUPABASE_URL) : null;
-      if (values.videoUrl && !videoPath) throw new Error("Use your own private workout video from Physique storage.");
+      if (values.videoUrl && !videoPath) throw new Error("Please use a workout video you uploaded yourself.");
       const payload = {
         athlete_id: userId,
         program_id: activeAssignment.program_id,
@@ -379,6 +456,7 @@ export function TodayWorkout() {
                     saving={saveSet.isPending}
                     onSave={(values: SetLogValues) =>
                       saveSet.mutateAsync({ exercise: selectedExercise, values }).then((result) => {
+                        if (!sessionTimer.started) sessionTimer.start();
                         restTimer.start(
                           selectedExercise.block.rest_seconds,
                           selectedExercise.exercise?.name ?? selectedExercise.block.exercise_name,
@@ -422,6 +500,54 @@ export function TodayWorkout() {
                   ) : null}
                 </div>
               </Card>
+
+              <div className="ada-glass flex items-center gap-4 rounded-[var(--radius-card)] p-4">
+                <span
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${
+                    sessionTimer.running ? "bg-ada-teal/12 text-ada-teal" : "bg-white/[0.05] text-ada-muted"
+                  }`}
+                >
+                  <Icon name="timer" size={19} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="ada-eyebrow whitespace-nowrap">Session · الجلسة</div>
+                  <div
+                    className="font-mono-num text-2xl text-ada-text"
+                    role="timer"
+                    aria-label="Workout session time"
+                  >
+                    {fmtElapsed(sessionTimer.elapsed)}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {sessionTimer.running ? (
+                    <button
+                      type="button"
+                      onClick={sessionTimer.pause}
+                      className="ada-hairline rounded-full bg-white/[0.04] px-4 py-2 text-xs font-medium text-ada-text transition-colors hover:bg-white/[0.08]"
+                    >
+                      Pause
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={sessionTimer.start}
+                      className="rounded-full bg-ada-teal px-4 py-2 text-xs font-semibold text-ada-navy transition-opacity hover:opacity-90"
+                    >
+                      {sessionTimer.started ? "Resume" : "Start"}
+                    </button>
+                  )}
+                  {sessionTimer.started && !sessionTimer.running ? (
+                    <button
+                      type="button"
+                      onClick={sessionTimer.reset}
+                      className="rounded-full px-3 py-2 text-xs text-ada-muted transition-colors hover:text-ada-text"
+                    >
+                      Reset
+                    </button>
+                  ) : null}
+                </div>
+              </div>
 
               {restTimer.rest ? (
                 <div className="ada-glass flex animate-rise items-center gap-4 rounded-[var(--radius-card)] p-4">

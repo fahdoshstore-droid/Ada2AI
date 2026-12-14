@@ -94,7 +94,7 @@ export function FormCheck() {
         label: "form-check",
       });
       const up = await fetch(signed_url, { method: "PUT", body: file, headers: { "Content-Type": contentType } });
-      if (!up.ok) throw new Error(`Video upload failed (${up.status})`);
+      if (!up.ok) throw new Error("Video upload failed. Check your connection and try again.");
 
       const row = await api.post<VideoAnalysis>("/analysis", {
         video_path: path,
@@ -134,7 +134,7 @@ export function FormCheck() {
       </HeroBanner>
 
       <Card>
-        <SectionTitle>New analysis</SectionTitle>
+        <SectionTitle>New form check</SectionTitle>
         <form
           className="mt-4 grid gap-4 sm:grid-cols-[1fr_160px_auto] sm:items-end"
           onSubmit={(e) => {
@@ -169,29 +169,29 @@ export function FormCheck() {
             />
           </label>
           <Button type="submit" loading={busy} disabled={!fileName || busy}>
-            <Icon name="scan" size={16} /> Analyse
+            <Icon name="scan" size={16} /> Check my form
           </Button>
         </form>
         <p className="mt-3 text-xs text-ada-muted">
           Movement: Romanian deadlift. Keep your whole body in frame, camera at hip height and still, 2–6 reps.
         </p>
         {phase === "uploading" ? <p className="mt-3 flex items-center gap-2 text-sm text-ada-text-2"><Spinner size={16} /> Uploading video…</p> : null}
-        {phase === "analyzing" ? <p className="mt-3 flex items-center gap-2 text-sm text-ada-text-2"><Spinner size={16} /> Analysing — this takes about a minute. Keep this page open.</p> : null}
+        {phase === "analyzing" ? <p className="mt-3 flex items-center gap-2 text-sm text-ada-text-2"><Spinner size={16} /> Checking your set — this takes about a minute. Keep this page open.</p> : null}
         {formError ? <div className="mt-3"><ErrorState message={formError} /></div> : null}
       </Card>
 
       {current?.status === "done" ? <AnalysisResult a={current} /> : null}
-      {current?.status === "failed" ? <ErrorState message={current.error ?? "The analysis failed."} /> : null}
+      {current?.status === "failed" ? <ErrorState message={current.error ?? "The form check failed."} /> : null}
 
       <section>
         <SectionTitle>History</SectionTitle>
         {list.isLoading ? (
           <LoadingState />
         ) : list.error ? (
-          <ErrorState message="Could not load your analyses." />
+          <ErrorState message="Could not load your form checks." />
         ) : rows.length === 0 ? (
           <div className="mt-3">
-            <EmptyState title="No analyses yet" description="Upload your first set above." icon={<Icon name="video" size={22} />} />
+            <EmptyState title="No form checks yet" description="Upload your first set above." icon={<Icon name="video" size={22} />} />
           </div>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -208,7 +208,7 @@ export function FormCheck() {
                   </span>
                   <span className="shrink-0 whitespace-nowrap">
                     <Badge tone={x.status === "done" ? "success" : x.status === "failed" ? "amber" : "teal"}>
-                      {x.status === "done" ? `${x.report?.reps.length ?? 0} reps` : x.status}
+                      {x.status === "done" ? `${x.report?.reps.length ?? 0} reps` : x.status === "failed" ? "Failed" : "Checking…"}
                     </Badge>
                   </span>
                 </button>

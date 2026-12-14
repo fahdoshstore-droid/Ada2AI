@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError, BACKEND_READY } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { useAthleteProfile } from "../../hooks/useProfile";
@@ -103,7 +103,7 @@ export function CoachChat() {
         </div>
       </div>
 
-      <PlanPanel />
+      {BACKEND_READY ? <PlanPanel /> : null}
 
       <div className="ada-glass relative flex-1 overflow-y-auto rounded-[var(--radius-panel)] p-4 sm:p-6">
         {thread.isLoading ? (

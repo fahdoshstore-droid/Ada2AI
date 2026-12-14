@@ -10,6 +10,15 @@ const BASE =
   (import.meta.env.VITE_PHYSIQUE_API_URL as string | undefined)?.replace(/\/$/, "") ||
   "/physique/v1";
 
+/**
+ * True when a backend address is configured (VITE_PHYSIQUE_API_URL). The
+ * features that need the server (form check, package updates) are hidden
+ * until it is, so nobody is shown a button that cannot work.
+ */
+export const BACKEND_READY = Boolean(
+  (import.meta.env.VITE_PHYSIQUE_API_URL as string | undefined)?.trim(),
+);
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {

@@ -48,19 +48,19 @@ export function AnalysisResult({ a }: { a: VideoAnalysis }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={CONF_TONE[r.quality.confidence]}>Confidence: {r.quality.confidence}</Badge>
+        <Badge tone={CONF_TONE[r.quality.confidence]}>Reliability: {r.quality.confidence}</Badge>
         <Badge>{r.reps.length} reps</Badge>
         {a.load_kg != null ? <Badge>{a.load_kg} kg</Badge> : null}
-        {r.quality.scale === "relative" ? <Badge tone="amber">No height on profile — lengths are relative</Badge> : null}
+        {r.quality.scale === "relative" ? <Badge tone="amber">Add your height to your profile to see distances in cm</Badge> : null}
       </div>
 
       {r.status === "insufficient" ? (
-        <ErrorState message="Not enough reliable data for a form verdict. Film from the side, full body in frame, with 2–6 clean reps." />
+        <ErrorState message="We couldn't get a clear read on this set. Film from the side with your whole body in frame, and 2–6 clean reps." />
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <SectionTitle>Annotated video</SectionTitle>
+          <SectionTitle>Your video with guide lines</SectionTitle>
           {video.isLoading ? (
             <LoadingState />
           ) : video.data ? (
@@ -111,7 +111,7 @@ export function AnalysisResult({ a }: { a: VideoAnalysis }) {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="text-left text-xs uppercase tracking-wide text-ada-muted">
-                <tr><th className="py-2">#</th><th>Hinge</th><th>Knee bend</th><th>Down</th><th>Up</th></tr>
+                <tr><th className="py-2">#</th><th>Hip bend</th><th>Knee bend</th><th>Down</th><th>Up</th></tr>
               </thead>
               <tbody className="font-mono-num text-ada-text">
                 {r.reps.map((p) => (

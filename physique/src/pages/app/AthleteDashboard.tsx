@@ -6,6 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { useAthleteProfile } from "../../hooks/useProfile";
 import { useMyCoachingState, useCancelRequest } from "../../hooks/useRequests";
+import { BACKEND_READY } from "../../lib/api";
 import {
   Badge,
   Button,
@@ -206,11 +207,13 @@ export function AthleteDashboard() {
                   <Icon name="checkin" size={16} /> Weekly check-in
                 </Button>
               </Link>
-              <Link to="/app/form-check">
-                <Button variant="ghost" className="py-3">
-                  <Icon name="scan" size={16} /> Form check
-                </Button>
-              </Link>
+              {BACKEND_READY ? (
+                <Link to="/app/form-check">
+                  <Button variant="ghost" className="py-3">
+                    <Icon name="scan" size={16} /> Form check
+                  </Button>
+                </Link>
+              ) : null}
               <Link to="/app/chat">
                 <Button variant="ghost" className="py-3">
                   <Icon name="sparkle" size={16} className="text-ada-teal" /> Ask AI Coach
