@@ -7,6 +7,7 @@ import SmartLink from './SmartLink';
 import { PHYSIQUE_URL } from '../lib/products';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '@/i18n'
+import { LanguageToggle } from '@/i18n/LanguageToggle'
 
 const navLinks = [
   { name: t('الرئيسية'), path: '/' },
@@ -181,6 +182,7 @@ export default function Layout() {
 
             {/* CTA Buttons */}
             <div className="hidden lg:flex items-center gap-3">
+              <LanguageToggle />
               {user ? (
                 <>
                   <Link 
@@ -271,6 +273,7 @@ export default function Layout() {
                   </div>
                 ))}
                 <div className="pt-4 flex flex-col gap-2">
+                  <LanguageToggle className="w-full justify-center" />
                   {user ? (
                     <>
                       <Link 

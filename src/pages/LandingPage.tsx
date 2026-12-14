@@ -3,9 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Badge, UserSearch, Dumbbell, Users, Star, Share2, Filter, LayoutGrid, Film,
-  Play, ArrowLeft, BarChart3,
-  Award, ChevronLeft
+  Play, ArrowLeft, ArrowRight, BarChart3,
+  Award, ChevronLeft, ChevronRight
 } from 'lucide-react';
+import { t, dir } from '@/i18n';
 import { EASE, GhostNumber, ImageReveal, Letterbox, SplitReveal, Stagger, StaggerItem } from '../components/cinema/Cinema';
 import heroSprint from '../assets/cinema/hero-sprint.jpg';
 import playerDevelopment from '../assets/cinema/player-development.jpg';
@@ -23,8 +24,12 @@ import featureArabicDusk from '../assets/cinema/feature-arabic-dusk.jpg';
 import featureScoutNotebook from '../assets/cinema/feature-scout-notebook.jpg';
 import featureCoachMentoring from '../assets/cinema/feature-coach-mentoring.jpg';
 
+// Icons that point "forward" follow the reading direction.
+const isRtl = dir() === 'rtl';
+const ForwardIcon = isRtl ? ArrowLeft : ArrowRight;
+const ChevronForward = isRtl ? ChevronLeft : ChevronRight;
+
 // ─── Product Data ───
-import { t } from '@/i18n'
 const mainProducts = [
   {
     id: 'sport-identity',
@@ -181,7 +186,7 @@ function HeroSection() {
           >
             <Link to="/sport-id" className="btn-primary rounded-xl px-10 py-4 text-lg btn-magnetic">
               <span className="arabic-text">{t('استكشف المنصة')}</span>
-              <ArrowLeft className="h-5 w-5" />
+              <ForwardIcon className="h-5 w-5" />
             </Link>
             <Link to="/video-analysis" className="btn-ghost group rounded-xl px-10 py-4 text-lg">
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-prime/15 transition-colors group-hover:bg-teal-prime/25">
@@ -296,7 +301,7 @@ function ProductsSection() {
                         </div>
                       )}
                     </div>
-                    <ChevronLeft className={`relative mt-2 h-6 w-6 text-teal-prime transition-transform duration-300 ${isHovered ? '-translate-x-2' : ''}`} />
+                    <ChevronForward className={`relative mt-2 h-6 w-6 text-teal-prime transition-transform duration-300 ${isHovered ? (isRtl ? '-translate-x-2' : 'translate-x-2') : ''}`} />
                   </SmartLink>
                 </StaggerItem>
               );
@@ -449,8 +454,8 @@ export default function LandingPage() {
   useEffect(() => {
     if (!hash) return;
     const id = hash.slice(1);
-    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    return () => window.clearTimeout(timer);
   }, [hash]);
 
   return (

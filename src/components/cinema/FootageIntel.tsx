@@ -15,7 +15,7 @@ import matchFrame from '../../assets/cinema/match-frame.jpg'
 import { EASE, GhostNumber, SplitReveal } from './Cinema'
 
 // Box positions are % of the 1536×864 frame, placed over visible players.
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 const BOXES = [
   { id: 'a', l: 27.9, t: 57.9, w: 3.4, h: 10.2, label: t('لاعب ١') },
   { id: 'b', l: 47.9, t: 67.8, w: 3.6, h: 11.5, label: t('لاعب ٢') },
@@ -152,7 +152,7 @@ export default function FootageIntel() {
 
               <div className="border-t border-white/10 pt-4">
                 <p className="mb-3 text-sm text-ice-muted arabic-text">{t('مناطق التحرك (المجموع 100%)')}</p>
-                <div className="flex h-9 gap-0.5" dir="rtl">
+                <div className="flex h-9 gap-0.5" dir={dir()}>
                   {ZONES.map((z, i) => (
                     <motion.div
                       key={z.label}

@@ -15,7 +15,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import './lib/monitoring'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 const LandingPage = React.lazy(() => import('./pages/LandingPage'))
 const LoginPage = React.lazy(() => import('./pages/LoginPage'))
@@ -55,7 +55,7 @@ const LoadingSpinner = () => (
 // Per-route error boundary with route-level reset
 const RouteErrorFallback = () => (
   <div
-    dir="rtl"
+    dir={dir()}
     className="min-h-[60vh] flex flex-col items-center justify-center gap-4"
   >
     <p className="text-ice-muted arabic-text">{t('فشل تحميل هذه الصفحة')}</p>
