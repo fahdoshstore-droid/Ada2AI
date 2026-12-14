@@ -48,7 +48,7 @@ export default function ReportMotion({ report }: { report: MotionReport }) {
           const possession = model.data?.period_stats?.[half === 1 ? 'FirstHalf' : 'SecondHalf']?.[team]?.possession_pct;
           return formationPoints(shape, side, time, possession).map((point, index) => {
             const key = `${side}-${index}`;
-            const description = `${team} — موضع تكتيكي توضيحي؛ الهوية غير مؤكدة`;
+            const description = t('{team} — موضع تكتيكي توضيحي؛ الهوية غير مؤكدة', { team });
             return <g key={key} role="button" tabIndex={0} aria-label={description} onClick={() => setSelected(description)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(description); } }} style={{ cursor: 'pointer' }}>
               <title>{description}</title><circle cx={point.x} cy={point.y} r="2.4" fill="transparent" /><circle cx={point.x} cy={point.y} r="1.3" fill={colors[side]} stroke="white" strokeWidth=".25" />
             </g>;
@@ -59,14 +59,14 @@ export default function ReportMotion({ report }: { report: MotionReport }) {
       <div className="flex flex-wrap items-center gap-3 text-sm text-ice-white">
         <button className="rounded-lg bg-teal-prime/20 px-5 py-3 text-teal-prime" onClick={() => { if (time >= model.duration) { timeRef.current = 0; setTime(0); } setPlaying(p => !p); }}>{playing ? t('إيقاف') : t('تشغيل')}</button>
         <label>{t('سرعة العرض')}<select aria-label={t('سرعة العرض')} value={speed} onChange={e => setSpeed(Number(e.target.value))} className="rounded bg-navy-dark p-2">{[0.5, 1, 2, 4].map(s => <option key={s} value={s}>{s}×</option>)}</select></label>
-        <span>الشوط {half} · الدقيقة {label}</span>
+        <span>{t('الشوط {half} · الدقيقة {label}', { half, label })}</span>
       </div>
-      <label className="block text-xs text-ice-muted">الشريط الزمني — دقيقة مباراة لكل ثانية عرض عند 1×
+      <label className="block text-xs text-ice-muted">{t('الشريط الزمني — دقيقة مباراة لكل ثانية عرض عند 1×')}
         <input dir="ltr" aria-label={t('الشريط الزمني للمباراة')} className="mt-2 w-full accent-teal-prime" type="range" min="0" max={model.duration} step="0.01" value={time} onChange={e => { setPlaying(false); timeRef.current = Number(e.target.value); setTime(timeRef.current); }} />
       </label>
-      <p className="text-sm text-ice-white min-h-10">{active ? `آخر حدث محفوظ: ${active.minuteLabel}′ · ${active.kind} · ${active.team || ''} · ${active.player || active.players?.map(p => `${p.name} (${p.direction === 'in' ? t('دخول') : 'خروج'})`).join('، ') || ''}` : 'لم يحن توقيت أول حدث محفوظ.'}</p>
+      <p className="text-sm text-ice-white min-h-10">{active ? `${t('آخر حدث محفوظ')}: ${active.minuteLabel}′ · ${active.kind} · ${active.team || ''} · ${active.player || active.players?.map(p => `${p.name} (${p.direction === 'in' ? t('دخول') : t('خروج')})`).join(t('،')) || ''}` : t('لم يحن توقيت أول حدث محفوظ.')}</p>
       <div className="max-h-48 overflow-y-auto flex flex-wrap gap-2" aria-label={t('أحداث التقرير')}>{model.events.map((event, index) => <button key={index} className={`rounded-lg border p-2 text-xs ${active === event ? 'border-teal-prime text-teal-prime' : 'border-white/10 text-ice-muted'}`} onClick={() => { setPlaying(false); timeRef.current = event.at; setTime(event.at); }} title={event.provenance}>{event.minuteLabel}′ · {event.kind} · {event.team} {event.player}</button>)}</div>
-      <p className="text-xs text-ice-muted">مصادر التقرير المحفوظ: {model.data?.sources?.map(s => s.name).join(t('،')) || t('غير محددة')}. التشكيلة لا تثبت توزيع أسماء اللاعبين على مواضع الملعب. التبديلات تظهر كأحداث دون اختلاق تعيين مكاني. الحركة الجماعية توضيحية، ويؤثر استحواذ الشوط المحفوظ في تمركزها عند توفره.</p>
+      <p className="text-xs text-ice-muted">{t('مصادر التقرير المحفوظ')}: {model.data?.sources?.map(s => s.name).join(t('،')) || t('غير محددة')}. {t('التشكيلة لا تثبت توزيع أسماء اللاعبين على مواضع الملعب. التبديلات تظهر كأحداث دون اختلاق تعيين مكاني. الحركة الجماعية توضيحية، ويؤثر استحواذ الشوط المحفوظ في تمركزها عند توفره.')}</p>
     </>}
     <p className="text-xs text-ice-muted break-all" dir="ltr">Match: {report.match_id} · Run: {report.run_id || t('غير متاح')}</p>
   </section>;

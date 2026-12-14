@@ -209,7 +209,7 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
             ))}
             {pendingLandmark && (
               <div className="pointer-events-none absolute inset-x-0 top-0 bg-navy/85 p-2 text-center text-xs text-teal-prime arabic-text">
-                انقر على: {landmarkByKey.get(pendingLandmark)?.label}
+                {t('انقر على:')} {landmarkByKey.get(pendingLandmark)?.label}
               </div>
             )}
 
@@ -344,14 +344,14 @@ export default function PitchCalibrator({ analysisId, matchId }: Props) {
                 {comparison.map(row => (
                   <tr key={row.trackId} className="border-t border-white/5">
                     <td className="p-2 font-display text-ice-white">#{row.trackId}</td>
-                    <td className="p-2 font-display text-gold">{row.stored.toFixed(2)} م</td>
+                    <td className="p-2 font-display text-gold">{row.stored.toFixed(2)} {t('م')}</td>
                     <td className="p-2 font-display text-teal-prime">
-                      {row.recomputed ? `${row.recomputed.distanceMeters.toFixed(1)} م` : '—'}
+                      {row.recomputed ? `${row.recomputed.distanceMeters.toFixed(1)} ${t('م')}` : '—'}
                     </td>
                     <td className="p-2 font-display text-ice-muted">
-                      {row.recomputed?.topSpeedMps != null ? `${row.recomputed.topSpeedMps.toFixed(1)} م/ث` : '—'}
+                      {row.recomputed?.topSpeedMps != null ? `${row.recomputed.topSpeedMps.toFixed(1)} ${t('م/ث')}` : '—'}
                       {row.recomputed && row.recomputed.implausibleSteps > 0 && (
-                        <span className="ms-1 text-gold">({row.recomputed.implausibleSteps} قفزة غير منطقية استُبعدت)</span>
+                        <span className="ms-1 text-gold">({row.recomputed.implausibleSteps} {t('قفزة غير منطقية استُبعدت')})</span>
                       )}
                     </td>
                   </tr>

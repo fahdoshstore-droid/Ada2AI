@@ -76,12 +76,12 @@ export default function Rankings() {
     }
     if (activeCategory === 'goalkeeper') {
       return rankedPlayers
-        .filter(p => /حارس|goalkeeper/i.test(p.position))
+        .filter(p => /حارس|goalkeeper/i.test(p.position)) // i18n-ignore: matches stored DB positions
         .map((p, i) => ({ ...p, rank: i + 1 }));
     }
     if (activeCategory === 'defender') {
       return rankedPlayers
-        .filter(p => /مدافع|defender/i.test(p.position))
+        .filter(p => /مدافع|defender/i.test(p.position)) // i18n-ignore: matches stored DB positions
         .map((p, i) => ({ ...p, rank: i + 1 }));
     }
     return rankedPlayers;

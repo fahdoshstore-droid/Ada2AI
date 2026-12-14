@@ -61,7 +61,7 @@ export async function getTeamReportState(profileId: string, role: UserType): Pro
 
   // Club names are stored both bare ("الروضة") and prefixed ("نادي الهلال");
   // match on the bare name so either spelling of a fixture is found.
-  const bare = clubName?.replace(/^نادي\s+/, '') ?? null
+  const bare = clubName?.replace(/^نادي\s+/, '') ?? null // i18n-ignore: strips DB club prefix
 
   const [identities, matches, evaluations] = await Promise.all([
     profileIds.length

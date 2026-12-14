@@ -124,7 +124,7 @@ export default function PlayerAnalysis() {
                 <div className="glass-premium rounded-2xl p-6">
                   <div className="mb-4 flex items-center gap-3 text-xs font-semibold text-teal-prime">
                     <span className="h-px w-8 bg-teal-prime" />
-                    <span className="arabic-text">الهوية الرياضية{selectedPlayer.position ? ` · ${selectedPlayer.position}` : ''}</span>
+                    <span className="arabic-text">{t('الهوية الرياضية')}{selectedPlayer.position ? ` · ${selectedPlayer.position}` : ''}</span>
                   </div>
                   <h2 className="mb-5 text-4xl font-black leading-[1.15] tracking-tightest text-ice-white arabic-text">{selectedPlayer.name || t('غير معروف')}</h2>
                   
@@ -138,8 +138,8 @@ export default function PlayerAnalysis() {
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       { label: t('العمر'), value: selectedPlayer.age || '-' },
-                      { label: 'الطول', value: selectedPlayer.height_cm ? `${selectedPlayer.height_cm} سم` : '-' },
-                      { label: 'الوزن', value: selectedPlayer.weight_kg ? `${selectedPlayer.weight_kg} كغ` : '-' },
+                      { label: t('الطول'), value: selectedPlayer.height_cm ? t('{v} سم', { v: selectedPlayer.height_cm }) : '-' },
+                      { label: t('الوزن'), value: selectedPlayer.weight_kg ? t('{v} كغ', { v: selectedPlayer.weight_kg }) : '-' },
                       { label: t('القدم'), value: selectedPlayer.dominant_foot === 'right' ? t('يمنى') : selectedPlayer.dominant_foot === 'left' ? t('يسرى') : '-' },
                     ].map((stat) => (
                       <div key={stat.label} className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">

@@ -20,7 +20,6 @@ import type { StatusKey } from '../lib/tokens'
 
 // pending is only a UI state (same as queued in DB); excluded from DB_MAP
 // but Record<StatusKey, string> requires it. Map to the same Arabic as 'queued'.
-import { t } from '@/i18n'
 const DB_STATUS_MAP: Record<StatusKey, string> = {
   queued: 'قيد المعالجة', // i18n-ignore: database value
   processing: 'قيد المعالجة', // i18n-ignore: database value
@@ -30,9 +29,9 @@ const DB_STATUS_MAP: Record<StatusKey, string> = {
 }
 
 const DB_TO_UI: Record<string, StatusKey> = {
-  'قيد المعالجة': 'processing',   // same UI for both queued+processing
-  'مكتمل': 'completed',
-  'فشل': 'failed',
+  'قيد المعالجة': 'processing',   // i18n-ignore: DB status values
+  'مكتمل': 'completed', // i18n-ignore: DB status values
+  'فشل': 'failed', // i18n-ignore: DB status values
 }
 
 /** Convert English StatusKey → Arabic DB value */
@@ -115,7 +114,7 @@ export async function createAnalysisRecord(
       uploaded_by: uploadedBy,
       video_url: videoUrl,
       status: 'قيد المعالجة', // i18n-ignore: database value
-      title: overrides?.title ?? t('تحليل فيديو'),
+      title: overrides?.title ?? 'تحليل فيديو', // i18n-ignore: stored DB default title
       date: overrides?.date ?? new Date().toISOString().slice(0, 10),
     })
     .select()
@@ -160,7 +159,7 @@ export async function getPendingAnalyses(): Promise<VideoAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .in('status', ['قيد المعالجة'])
+    .in('status', ['قيد المعالجة']) // i18n-ignore: DB status value
     .order('created_at', { ascending: true })
     .limit(50)
 

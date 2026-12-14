@@ -535,9 +535,9 @@ export default function PlayerDashboard() {
             {[
               { label: t('الرياضة'), value: playerRecord.sport },
               { label: t('المركز'), value: playerRecord.position },
-              { label: 'العمر', value: playerRecord.age ? `${playerRecord.age} سنة` : null },
-              { label: 'الطول', value: playerRecord.height_cm ? `${playerRecord.height_cm} سم` : null },
-              { label: 'الوزن', value: playerRecord.weight_kg ? `${playerRecord.weight_kg} كغ` : null },
+              { label: t('العمر'), value: playerRecord.age ? t('{v} سنة', { v: playerRecord.age }) : null },
+              { label: t('الطول'), value: playerRecord.height_cm ? t('{v} سم', { v: playerRecord.height_cm }) : null },
+              { label: t('الوزن'), value: playerRecord.weight_kg ? t('{v} كغ', { v: playerRecord.weight_kg }) : null },
               { label: t('القدم'), value: playerRecord.dominant_foot === 'right' ? t('يمنى') : playerRecord.dominant_foot === 'left' ? t('يسرى') : playerRecord.dominant_foot === 'both' ? t('كلتاهما') : null },
             ].filter(item => item.value).map(({ label, value }) => (
               <div key={label} className="bg-white/5 rounded-xl p-3">

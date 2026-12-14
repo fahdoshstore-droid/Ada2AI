@@ -27,11 +27,12 @@ import { trackEvent } from '../lib/analytics'
 import { useEvaluations } from '../hooks/useEvaluations'
 import { t } from '@/i18n'
 
-const filters = ['الكل', t('مهاجم'), t('وسط'), t('مدافع'), t('حارس'), t('جناح')]
+// Filter values are stored/compared as Arabic; display goes through t(f) below.
+const filters = ['الكل', 'مهاجم', 'وسط', 'مدافع', 'حارس', 'جناح'] // i18n-ignore i18n-keys: الكل | مهاجم | وسط | مدافع | حارس | جناح
 
 export default function ScoutDashboard() {
   const navigate = useNavigate()
-  const [activeFilter, setActiveFilter] = useState(t('الكل'))
+  const [activeFilter, setActiveFilter] = useState('الكل') // i18n-ignore: stored value
   const [page, setPage] = useState(0)
   const [compareList, setCompareList] = useState<string[]>([])
   const [reportFor, setReportFor] = useState<Player | null>(null)
@@ -51,7 +52,7 @@ export default function ScoutDashboard() {
   }
 
   const { players: pagePlayers, loading, error, pageSize } = useScoutPlayers(
-    activeFilter !== 'الكل' ? activeFilter : undefined,
+    activeFilter !== 'الكل' ? activeFilter : undefined, // i18n-ignore: stored value
     page
   )
 
@@ -176,7 +177,7 @@ export default function ScoutDashboard() {
                     : 'glass-card text-ice-muted hover:text-ice-white hover:border-teal-prime/30'
                 }`}
               >
-                {f}
+                {t(f)}
               </button>
             ))}
             <button
@@ -354,7 +355,7 @@ export default function ScoutDashboard() {
                             )
                           }}
                           title={t('تقييم')}
-                          aria-label={`تقييم ${player.name || 'اللاعب'}`}
+                          aria-label={t('تقييم {name}', { name: player.name || t('اللاعب') })}
                           className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 ${
                             reportFor?.id === player.id
                               ? 'bg-teal-prime text-navy-dark'
@@ -413,7 +414,7 @@ export default function ScoutDashboard() {
                 <ChevronRight className="w-4 h-4" />
                 {t('السابق')}
               </button>
-              <span className="text-ice-muted text-sm font-medium arabic-text">صفحة {page + 1}</span>
+              <span className="text-ice-muted text-sm font-medium arabic-text">{t('صفحة {n}', { n: page + 1 })}</span>
               <button
                 onClick={() => setPage(p => p + 1)}
                 disabled={pagePlayers.length < pageSize}
@@ -432,10 +433,10 @@ export default function ScoutDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { value: `${players.length}+`, label: 'لاعب في هذه الصفحة' },
-              { value: `${new Set(players.map(p => p.club).filter(Boolean)).size}`, label: 'نادٍ مُمثَّل' },
-              { value: `${new Set(players.map(p => p.position).filter(Boolean)).size}`, label: 'مركز مُغطَّى' },
-              { value: `${players.filter(p => p.is_verified).length}`, label: 'لاعب موثق' },
+              { value: `${players.length}+`, label: t('لاعب في هذه الصفحة') },
+              { value: `${new Set(players.map(p => p.club).filter(Boolean)).size}`, label: t('نادٍ مُمثَّل') },
+              { value: `${new Set(players.map(p => p.position).filter(Boolean)).size}`, label: t('مركز مُغطَّى') },
+              { value: `${players.filter(p => p.is_verified).length}`, label: t('لاعب موثق') },
             ].map((stat, i) => (
               <motion.div
                 key={stat.label}

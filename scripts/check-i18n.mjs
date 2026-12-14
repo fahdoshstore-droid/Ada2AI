@@ -36,6 +36,10 @@ for (const f of files) {
   readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
     let l = line
     if (inBlock) { if (l.includes('*/')) { l = l.slice(l.indexOf('*/') + 2); inBlock = false } else return }
+    // i18n-keys: a line listing Arabic values displayed via a dynamic t(value) call;
+    // the scanner cannot see those calls, so the listed keys count as used.
+    const dyn = line.match(/i18n-keys:\s*(.*)$/)
+    if (dyn) for (const k of dyn[1].split('|')) { const key = k.trim(); if (key) used.add(key) }
     if (l.includes('i18n-ignore')) return
     for (const m of l.matchAll(T_CALL)) {
       const k = (m[1] ?? m[2]).replace(/\\(.)/g, '$1').replace(/\s+/g, ' ').trim()

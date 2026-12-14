@@ -110,7 +110,7 @@ export default function OrganizationsDashboard() {
                     <div className="text-left ml-4">
                       <div className="text-sm text-ice-muted arabic-text">
                         <Users className="w-4 h-4 inline ml-1" />
-                        {org.players_count || 0} لاعب
+                        {org.players_count || 0} {t('لاعب')}
                       </div>
                     </div>
                     {org.website && (

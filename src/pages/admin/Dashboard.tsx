@@ -448,7 +448,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(
-                        `البريد: ${createdPlayer.email}\nكلمة المرور: ${createdPlayer.tempPassword}\nالرابط: https://ada2ai.com/login`
+                        `${t('البريد')}: ${createdPlayer.email}\n${t('كلمة المرور')}: ${createdPlayer.tempPassword}\n${t('الرابط')}: https://ada2ai.com/login`
                       ).catch(() => {})
                       setCopied(true)
                       setTimeout(() => setCopied(false), 2000)

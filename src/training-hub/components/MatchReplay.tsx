@@ -104,17 +104,17 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
   const lastTickRef = useRef<number | null>(null);
 
   const labels = {
-    title: isRTL ? "إعادة المباراة" : "Match Replay",
-    noMatches: isRTL ? "لا توجد مباريات محللة" : "No analyzed matches",
-    noArtifact: isRTL ? "لا توجد حركة لاعبين محفوظة لهذه المباراة" : "No persisted tracking artifact",
-    calibrationRequired: isRTL ? "يلزم ضبط الملعب أولاً" : "Calibration required",
-    malformed: isRTL ? "بيانات الإعادة تالفة" : "Replay artifact malformed",
-    insufficient: isRTL ? "اللقطات المرصودة قليلة ولا تكفي لإعادة المباراة" : "Insufficient observations for replay",
-    unconfirmed: isRTL ? "لم تُحدَّد أسماء اللاعبين بعد" : "Player identity unconfirmed",
-    play: isRTL ? "تشغيل" : "Play",
-    pause: isRTL ? "إيقاف" : "Pause",
-    ball: isRTL ? "الكرة" : "Ball",
-    trails: isRTL ? "خط الحركة" : "Trails",
+    title: t("إعادة المباراة"),
+    noMatches: t("لا توجد مباريات محللة"),
+    noArtifact: t("لا توجد حركة لاعبين محفوظة لهذه المباراة"),
+    calibrationRequired: t("يلزم ضبط الملعب أولاً"),
+    malformed: t("بيانات الإعادة تالفة"),
+    insufficient: t("اللقطات المرصودة قليلة ولا تكفي لإعادة المباراة"),
+    unconfirmed: t("لم تُحدَّد أسماء اللاعبين بعد"),
+    play: t("تشغيل"),
+    pause: t("إيقاف"),
+    ball: t("الكرة"),
+    trails: t("خط الحركة"),
   };
 
   useEffect(() => {
@@ -343,7 +343,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
         <Activity size={18} style={{ color: "#00DCC8" }} />
         <h2 className="text-lg font-bold text-white" style={{ fontFamily: font }}>{labels.title}</h2>
         <span className="text-xs px-2 py-1 rounded-full" style={{ color: "#A3A3A3", background: "rgba(255,255,255,0.05)" }}>
-          {replay?.run_id ? (isRTL ? "تحليل محفوظ" : "Saved analysis") : isRTL ? "بلا تحليل محفوظ" : "No saved analysis"}
+          {replay?.run_id ? (t("تحليل محفوظ")) : t("بلا تحليل محفوظ")}
         </span>
       </div>
 
@@ -357,7 +357,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
             if (match) void loadReplay(match);
           }}
         >
-          <option value="">— {isRTL ? "اختر مباراة" : "Select match"} —</option>
+          <option value="">— {t("اختر مباراة")} —</option>
           {matches.map(match => (
             <option key={match.id} value={match.id}>
               {match.home_team || "Home"} vs {match.away_team || "Away"} · {match.competition || match.match_date || match.id}
@@ -391,9 +391,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
         <div className="p-3 rounded-lg text-sm" style={{ background: "rgba(255,184,0,0.08)", color: "#FFB800", border: "1px solid rgba(255,184,0,0.15)" }}>
           <AlertTriangle size={14} className="inline me-2" />{labels.calibrationRequired}
           <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-            {isRTL
-              ? t('لا تُعرض مواقع اللاعبين على الملعب قبل ضبطه. بقية التقرير لا تتأثر.')
-              : "No tactical coordinates are shown without valid calibration. Existing stats and reports are unchanged."}
+            {t('لا تُعرض مواقع اللاعبين على الملعب قبل ضبطه. بقية التقرير لا تتأثر.')}
           </p>
         </div>
       )}
@@ -452,7 +450,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
               {t('لم يُحدَّد فريق كل لاعب بدقة')}
             </span>
             <span className="px-2 py-1 rounded-lg" style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)" }}>
-              {replayStats.ball > 0 ? `ظهرت الكرة في ${replayStats.ball} لقطة فقط، فلا يُتتبَّع مسارها` : "لم تُرصد الكرة في هذا المقطع"}
+              {replayStats.ball > 0 ? t("ظهرت الكرة في {n} لقطة فقط، فلا يُتتبَّع مسارها", { n: replayStats.ball }) : t("لم تُرصد الكرة في هذا المقطع")}
             </span>
           </div>
 
@@ -578,14 +576,14 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div className="p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.04)" }}>
-              <div className="font-bold text-white mb-1">{isRTL ? "اللقطات المرصودة" : "Observations"}</div>
+              <div className="font-bold text-white mb-1">{t("اللقطات المرصودة")}</div>
               <div style={{ color: "rgba(255,255,255,0.55)" }}>{usableObservations.length} / {replay?.observations?.length || 0}</div>
-              <div style={{ color: "rgba(255,255,255,0.35)" }}>{isRTL ? "المستخدَم في الإعادة من إجمالي المرصود" : "Used in replay / total"}</div>
+              <div style={{ color: "rgba(255,255,255,0.35)" }}>{t("المستخدَم في الإعادة من إجمالي المرصود")}</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.04)" }}>
-              <div className="font-bold text-white mb-1">{isRTL ? "أسماء اللاعبين" : "Identity"}</div>
+              <div className="font-bold text-white mb-1">{t("أسماء اللاعبين")}</div>
               <div style={{ color: "rgba(255,255,255,0.55)" }}>{labels.unconfirmed}</div>
-              <div style={{ color: "rgba(255,255,255,0.35)" }}>{isRTL ? "الأرقام مؤقتة وليست أرقام القمصان" : "track_id ≠ player_id"}</div>
+              <div style={{ color: "rgba(255,255,255,0.35)" }}>{t("الأرقام مؤقتة وليست أرقام القمصان")}</div>
             </div>
           </div>
 
@@ -594,7 +592,7 @@ export default function MatchReplay({ lang, savedReport }: { lang?: "ar" | "en";
 
       {!replayLoading && replayState === "ready" && !replay && (
         <div className="p-3 rounded-lg text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
-          {isRTL ? "اختر مباراة لبدء الإعادة" : "Select a match to start replay"}
+          {t("اختر مباراة لبدء الإعادة")}
         </div>
       )}
     </div>

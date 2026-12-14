@@ -33,7 +33,7 @@ import { useMatchTracks } from '../../hooks/useTrackLinks'
 import { useAnalysedMatchIds } from '../../hooks/useTrackLinks'
 import { useMatches } from '../../hooks/useMatches'
 import { useCoachPlayers } from '../../hooks/useCoachPlayers'
-import { t } from '@/i18n'
+import { t, getLang } from '@/i18n'
 
 interface AnalysedMatch {
   id: string
@@ -170,7 +170,7 @@ export default function CoachMatchAnalysis() {
                 {t('لا توجد مباريات محللة محفوظة بعد.')}
               </p>
             )}
-            {matches.isSuccess && matches.data.length > 0 && <MatchReports matches={matches.data} lang="ar" />}
+            {matches.isSuccess && matches.data.length > 0 && <MatchReports matches={matches.data} lang={getLang()} />}
           </SideReveal>
         </div>
       </section>
@@ -299,7 +299,7 @@ export default function CoachMatchAnalysis() {
                     <option value="">{t('— اختر لاعباً —')}</option>
                     {linkedTracks.map(({ link, player }) => (
                       <option key={link.id} value={link.track_id}>
-                        {player.name || t('بدون اسم')} · رقم {link.track_id}
+                        {player.name || t('بدون اسم')} · {t('رقم {id}', { id: link.track_id })}
                       </option>
                     ))}
                   </select>

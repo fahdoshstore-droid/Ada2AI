@@ -174,7 +174,7 @@ export default function SportID() {
                     ))}
                   </div>
                   <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-3">
-                    {[['فني', 81], ['السرعة', 84], ['تكتيكي', 74], ['التمرير', 76], ['بدني', 79], ['التسديد', 71]].map(([l, v]) => (
+                    {[[t('فني'), 81], [t('السرعة'), 84], [t('تكتيكي'), 74], [t('التمرير'), 76], [t('بدني'), 79], [t('التسديد'), 71]].map(([l, v]) => (
                       <div key={l as string}>
                         <div className="flex justify-between text-[11px]">
                           <span className="text-ice-muted arabic-text">{l}</span>

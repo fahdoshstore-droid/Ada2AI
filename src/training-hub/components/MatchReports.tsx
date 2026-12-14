@@ -127,7 +127,7 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
   const tracking = report?.data_quality?.tracking_quality;
   const rawConfidence = tracking?.mean_detection_confidence;
   const confidencePct = typeof rawConfidence === 'number'
-    ? `${Math.round(rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence)}٪`
+    ? `${Math.round(rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence)}٪` // i18n-ignore: Arabic percent sign
     : null;
 
   return (
@@ -269,7 +269,7 @@ export default function MatchReports({ matches, lang = 'ar' }: Props) {
               <h3 className="text-sm font-bold text-ice-white mb-3 arabic-text">{t('ظهور اللاعبين')}</h3>
               <div className="text-sm text-ice-muted arabic-text">
                 {tracking?.mean_frames_visible != null
-                  ? `يظهر اللاعب في المتوسط في ${Math.round(tracking.mean_frames_visible)} لقطة.`
+                  ? t('يظهر اللاعب في المتوسط في {n} لقطة.', { n: Math.round(tracking.mean_frames_visible) })
                   : t('غير متاح.')}
               </div>
             </div>

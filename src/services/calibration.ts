@@ -229,10 +229,10 @@ export function calibrate(points: Correspondence[]): SolvedCalibration | null {
 
   const validated = holdoutErrorMeters !== null && holdoutErrorMeters <= HOLDOUT_TOLERANCE_METERS
   const note = validated
-    ? `تم التحقق: أسوأ خطأ ${holdoutErrorMeters!.toFixed(2)} م على نقطة مستبعدة من الحساب`
+    ? t('تم التحقق: أسوأ خطأ {err} م على نقطة مستبعدة من الحساب', { err: holdoutErrorMeters!.toFixed(2) })
     : holdoutErrorMeters === null
-      ? `${points.length} نقاط: المصفوفة محسوبة لكن لا يمكن التحقق منها — التحقق يحتاج ${MIN_POINTS_FOR_HOLDOUT} نقاط على الأقل، و${RECOMMENDED_POINTS} للحصول على دقة متر واحد`
-      : `غير متحقَّق: أسوأ خطأ ${holdoutErrorMeters.toFixed(2)} م يتجاوز الحد ${HOLDOUT_TOLERANCE_METERS} م`
+      ? t('{n} نقاط: المصفوفة محسوبة لكن لا يمكن التحقق منها — التحقق يحتاج {min} نقاط على الأقل، و{rec} للحصول على دقة متر واحد', { n: points.length, min: MIN_POINTS_FOR_HOLDOUT, rec: RECOMMENDED_POINTS })
+      : t('غير متحقَّق: أسوأ خطأ {err} م يتجاوز الحد {tol} م', { err: holdoutErrorMeters.toFixed(2), tol: HOLDOUT_TOLERANCE_METERS })
 
   return { homography: H, fitErrorMeters, holdoutErrorMeters, validated, note }
 }

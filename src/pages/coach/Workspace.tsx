@@ -273,7 +273,7 @@ export default function CoachWorkspace() {
       const publicUrl = urlData.publicUrl
 
       const record = await createAnalysisRecord(user.id, publicUrl, {
-        title: `تحليل منافس: ${opponentTeam}`,
+        title: `تحليل منافس: ${opponentTeam}`, // i18n-ignore: stored DB title
         date: matchDate || undefined,
       })
 
@@ -287,7 +287,7 @@ export default function CoachWorkspace() {
         setTacticalNotes('')
       }
     } catch (err: any) {
-      setUploadMsg(`خطأ: ${err.message || 'فشل الرفع'}`)
+      setUploadMsg(`${t('خطأ')}: ${err.message || t('فشل الرفع')}`)
     } finally {
       setUploading(false)
     }
@@ -308,7 +308,7 @@ export default function CoachWorkspace() {
       const publicUrl = urlData.publicUrl
 
       await createAnalysisRecord(user.id, publicUrl, {
-        title: `تحليل لاعب: ${playerName}`,
+        title: `تحليل لاعب: ${playerName}`, // i18n-ignore: stored DB title
         date: playerUploadDate || undefined,
       })
 
@@ -317,7 +317,7 @@ export default function CoachWorkspace() {
       setPlayerUploadDate('')
       setPlayerVideo(null)
     } catch (err: any) {
-      setPlayerUploadMsg(`خطأ: ${err.message || 'فشل الرفع'}`)
+      setPlayerUploadMsg(`${t('خطأ')}: ${err.message || t('فشل الرفع')}`)
     } finally {
       setUploading(false)
     }
@@ -784,7 +784,7 @@ export default function CoachWorkspace() {
 
             {/* Upload message */}
             {uploadMsg && (
-              <p className={`text-sm arabic-text text-center ${uploadMsg.startsWith('خطأ') ? 'text-red-400' : 'text-teal-prime'}`}>
+              <p className={`text-sm arabic-text text-center ${uploadMsg.startsWith(t('خطأ')) ? 'text-red-400' : 'text-teal-prime'}`}>
                 {uploadMsg}
               </p>
             )}
@@ -867,7 +867,7 @@ export default function CoachWorkspace() {
 
             {/* Upload message */}
             {playerUploadMsg && (
-              <p className={`text-sm arabic-text text-center ${playerUploadMsg.startsWith('خطأ') ? 'text-red-400' : 'text-teal-prime'}`}>
+              <p className={`text-sm arabic-text text-center ${playerUploadMsg.startsWith(t('خطأ')) ? 'text-red-400' : 'text-teal-prime'}`}>
                 {playerUploadMsg}
               </p>
             )}

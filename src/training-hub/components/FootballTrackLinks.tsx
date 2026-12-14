@@ -17,7 +17,7 @@ export default function FootballTrackLinks({ matchId }: { matchId: string }) {
     {links.isPending ? <p className="text-ice-muted">{t('جارٍ تحميل الروابط…')}</p> : links.isError ? <p className="text-gold">{t('تعذر التحقق من روابط الهوية أو صلاحية الوصول.')}</p> : !links.data?.length ? <p className="text-ice-muted">{t('لا توجد مسارات متاحة للحساب الحالي.')}</p> :
       <ul className="mt-3 max-h-48 overflow-y-auto space-y-2">{links.data.map(link => <li key={`${link.analysisId}:${link.trackId}`} className="text-ice-muted break-all">
         <span dir="ltr">Analysis {link.analysisId} · Track {link.trackId}</span>
-        {' · '}{link.player ? <span className="text-teal-prime">Player {link.player.id}{link.identity ? ` · ${link.identity.sport_id}` : ''}</span> : 'هوية غير مؤكدة'}
+        {' · '}{link.player ? <span className="text-teal-prime">Player {link.player.id}{link.identity ? ` · ${link.identity.sport_id}` : ''}</span> : t('هوية غير مؤكدة')}
       </li>)}</ul>}
   </section>
 }

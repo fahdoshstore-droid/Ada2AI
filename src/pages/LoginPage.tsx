@@ -186,7 +186,7 @@ export default function LoginPage() {
 
             {isSignUp && (
               <p className="text-xs text-ice-muted arabic-text text-center mt-3">
-                بالتسجيل أنت توافق على{' '}
+                {t('بالتسجيل أنت توافق على')}{' '}
                 <Link to="/privacy" className="text-teal-prime hover:underline">{t('سياسة الخصوصية')}</Link>
               </p>
             )}

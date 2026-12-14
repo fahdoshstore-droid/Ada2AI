@@ -23,7 +23,7 @@ import { sportLabel } from '../../lib/sportLabel'
 import aerialPitch from '../../assets/cinema/aerial-pitch.jpg'
 
 // ── Skill Bar ──────────────────────────────────────
-import { t } from '@/i18n'
+import { t, locale } from '@/i18n'
 function SkillBar({ label, value, icon: Icon }: { label: string; value: number; icon: React.ElementType }) {
   const pct = Math.min(Math.max(value, 0), 100)
   const reduced = useReducedMotion()
@@ -93,8 +93,8 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
   const facts = [
     { label: t('العمر'), value: player.age ? String(player.age) : null },
     { label: t('النادي'), value: player.club || null },
-    { label: 'الطول', value: player.height_cm ? `${player.height_cm} سم` : null },
-    { label: 'الوزن', value: player.weight_kg ? `${player.weight_kg} كغ` : null },
+    { label: t('الطول'), value: player.height_cm ? t('{v} سم', { v: player.height_cm }) : null },
+    { label: t('الوزن'), value: player.weight_kg ? t('{v} كغ', { v: player.weight_kg }) : null },
     { label: t('القدم'), value: player.dominant_foot ? footLabel(player.dominant_foot) : null },
   ].filter((f): f is { label: string; value: string } => !!f.value && f.value !== '—')
   const playStats = [
@@ -147,7 +147,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
             <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-teal-prime">
               <span className="h-px w-10 bg-teal-prime" />
               <span className="arabic-text">
-                الهوية الرياضية{player.position ? ` · ${player.position}` : ''}{player.sport ? ` · ${sportLabel(player.sport)}` : ''}
+                {t('الهوية الرياضية')}{player.position ? ` · ${player.position}` : ''}{player.sport ? ` · ${sportLabel(player.sport)}` : ''}
               </span>
             </div>
 
@@ -208,7 +208,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
             {(evaluation || playStats.length > 0) && (
               <SideReveal from="start" className="mt-14">
                 <h2 className="mb-6 text-xl font-black text-ice-white arabic-text">
-                  المهارات <span className="text-ice-muted">·</span> إحصائيات اللعب
+                  {t('المهارات')} <span className="text-ice-muted">·</span> {t('إحصائيات اللعب')}
                 </h2>
                 <div className={`grid gap-5 ${evaluation && playStats.length >= 3 ? 'md:grid-cols-2' : 'md:max-w-sm'}`}>
                   {evaluation && (() => {
@@ -223,14 +223,14 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
                       <RadarCard
                         eyebrow={t('تقييم المدرب')}
                         headline={String(evaluation.overall)}
-                        headlineCaption={delta == null ? t('من 100') : delta === 0 ? t('دون تغيير عن التقييم السابق') : <><bdi dir="ltr">{`${delta > 0 ? '+' : ''}${delta}`}</bdi> عن التقييم السابق</>}
+                        headlineCaption={delta == null ? t('من 100') : delta === 0 ? t('دون تغيير عن التقييم السابق') : <><bdi dir="ltr">{`${delta > 0 ? '+' : ''}${delta}`}</bdi> {t('عن التقييم السابق')}</>}
                         color="#00DCC8"
                         axes={evalAxes}
                         compare={previousEvaluation ? {
                           label: t('التقييم السابق'),
                           values: [previousEvaluation.technical, previousEvaluation.tactical, previousEvaluation.physical, previousEvaluation.mental],
                         } : undefined}
-                        footnote={evaluation.evaluation_date ? `آخر تقييم ${new Date(evaluation.evaluation_date).toLocaleDateString('ar-SA')}` : undefined}
+                        footnote={evaluation.evaluation_date ? `${t('آخر تقييم')} ${new Date(evaluation.evaluation_date).toLocaleDateString(locale())}` : undefined}
                       />
                     )
                   })()}
