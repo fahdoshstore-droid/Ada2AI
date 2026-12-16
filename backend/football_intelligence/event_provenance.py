@@ -51,9 +51,12 @@ EVENT_PROVENANCE_MAP: Dict[str, Provenance] = {
     "possession": Provenance.HEURISTIC,
     "pressure": Provenance.HEURISTIC,
     
+    # Possession-based (heuristic): pass outcome = receiver's team.
+    "successful_pass": Provenance.HEURISTIC,
+    "failed_pass": Provenance.HEURISTIC,
+    "dispossession": Provenance.HEURISTIC,
+
     # NOT available from current CV pipeline
-    "successful_pass": Provenance.NOT_AVAILABLE,
-    "failed_pass": Provenance.NOT_AVAILABLE,
     "shot_on_target": Provenance.NOT_AVAILABLE,
     "goal": Provenance.NOT_AVAILABLE,
     "assist": Provenance.NOT_AVAILABLE,
