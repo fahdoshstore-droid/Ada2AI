@@ -5,6 +5,7 @@
  */
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { captureError } from '../lib/monitoring'
+import { t } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -62,10 +63,10 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <h2 className="text-xl font-bold text-ice-white mb-2 arabic-text">
-              حدث خطأ غير متوقع
+              {t('حدث خطأ غير متوقع')}
             </h2>
             <p className="text-ice-muted text-sm mb-6 arabic-text">
-              تعذّر تحميل هذا القسم. جرّب إعادة التحميل أو التواصل مع الدعم إذا استمرت المشكلة.
+              {t('تعذّر تحميل هذا القسم. جرّب إعادة التحميل أو التواصل مع الدعم إذا استمرت المشكلة.')}
             </p>
 
             {import.meta.env.DEV && this.state.error && (
@@ -79,13 +80,13 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleReset}
                 className="px-5 py-2.5 rounded-xl bg-teal-prime/10 text-teal-prime text-sm font-medium hover:bg-teal-prime/20 transition-colors arabic-text"
               >
-                إعادة المحاولة
+                {t('إعادة المحاولة')}
               </button>
               <button
                 onClick={() => (window.location.href = '/')}
                 className="px-5 py-2.5 rounded-xl glass-card text-ice-muted text-sm font-medium hover:text-ice-white transition-colors arabic-text"
               >
-                الصفحة الرئيسية
+                {t('الصفحة الرئيسية')}
               </button>
             </div>
           </div>

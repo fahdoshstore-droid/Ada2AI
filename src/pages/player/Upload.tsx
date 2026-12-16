@@ -15,6 +15,7 @@ import {
   Video, CheckCircle, AlertCircle,
   Loader2, ArrowRight, FileVideo
 } from 'lucide-react'
+import { t } from '@/i18n'
 
 export default function PlayerUpload() {
   const { user } = useAuth()
@@ -54,11 +55,11 @@ export default function PlayerUpload() {
     reset()
 
     if (!file.type.startsWith('video/')) {
-      setValidationError('يُقبل فيديو فقط. الصيغ المدعومة: MP4, MOV, AVI')
+      setValidationError(t('يُقبل فيديو فقط. الصيغ المدعومة: MP4, MOV, AVI'))
       return
     }
     if (file.size > 200 * 1024 * 1024) {
-      setValidationError('حجم الملف كبير جداً. الحد الأقصى 200MB')
+      setValidationError(t('حجم الملف كبير جداً. الحد الأقصى 200MB'))
       return
     }
     if (!playerId) return
@@ -113,7 +114,7 @@ export default function PlayerUpload() {
           className="btn-ghost-interactive flex items-center gap-1.5 text-ice-muted text-sm mb-6 arabic-text"
         >
           <ArrowRight className="w-4 h-4" />
-          رجوع
+          {t('رجوع')}
         </button>
 
         <motion.div
@@ -127,9 +128,9 @@ export default function PlayerUpload() {
               <Video className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-ice-white arabic-text font-display tracking-tight">رفع فيديو</h1>
+              <h1 className="text-xl font-black text-ice-white arabic-text font-display tracking-tight">{t('رفع فيديو')}</h1>
               <p className="text-ice-muted text-xs arabic-text mt-0.5">
-                ارفع مقطع فيديو لعرض أداءك
+                {t('ارفع مقطع فيديو لعرض أداءك')}
               </p>
             </div>
           </div>
@@ -162,7 +163,7 @@ export default function PlayerUpload() {
                 {status === 'uploading' ? (
                   <>
                     <Loader2 className="w-12 h-12 text-teal-prime animate-spin mb-4" />
-                    <p className="text-ice-white font-bold text-lg arabic-text mb-2 font-display tracking-tight">جارٍ الرفع...</p>
+                    <p className="text-ice-white font-bold text-lg arabic-text mb-2 font-display tracking-tight">{t('جارٍ الرفع...')}</p>
                     {/* Glass progress bar with shimmer */}
                     <div className="w-full max-w-xs h-2.5 rounded-full bg-white/[0.06] overflow-hidden mt-2 border border-white/[0.04]">
                       <motion.div
@@ -179,13 +180,13 @@ export default function PlayerUpload() {
                   <>
                     <FileVideo className="w-16 h-16 text-teal-prime/30 mb-4" />
                     <p className="text-ice-white font-bold text-xl arabic-text mb-1 font-display tracking-tight">
-                      اسحب الفيديو هنا
+                      {t('اسحب الفيديو هنا')}
                     </p>
                     <p className="text-ice-muted text-sm arabic-text">
-                      أو انقر للاختيار من جهازك
+                      {t('أو انقر للاختيار من جهازك')}
                     </p>
                     <p className="text-ice-muted/40 text-[11px] mt-3 arabic-text">
-                      MP4, MOV, AVI — بحد أقصى 200 ميجابايت
+                      {t('MP4, MOV, AVI — بحد أقصى 200 ميجابايت')}
                     </p>
                   </>
                 )}
@@ -196,8 +197,7 @@ export default function PlayerUpload() {
           {/* Upload consent wording */}
           {status !== 'success' && (
             <p className="text-xs text-ice-muted/60 arabic-text text-center mb-3 mt-4 leading-relaxed">
-              برفع الفيديو توافق على عرضه للكشافين والمدربين المسجلين في المنصة.
-              إذا كنت دون 18 سنة، تأكد من موافقة ولي أمرك.
+              {t('برفع الفيديو توافق على عرضه للكشافين والمدربين المسجلين في المنصة. إذا كنت دون 18 سنة، تأكد من موافقة ولي أمرك.')}
             </p>
           )}
 
@@ -220,7 +220,7 @@ export default function PlayerUpload() {
                 onClick={() => { reset(); setValidationError(null) }}
                 className="btn-ghost text-sm arabic-text"
               >
-                حاول مجدداً
+                {t('حاول مجدداً')}
               </button>
             </div>
           )}
@@ -238,10 +238,10 @@ export default function PlayerUpload() {
                 <CheckCircle className="w-20 h-20 text-teal-prime relative mx-auto" />
               </div>
               <p className="text-ice-white font-bold text-2xl arabic-text mb-2 font-display tracking-tight">
-                <span className="text-gradient-shimmer">تم رفع الفيديو بنجاح!</span>
+                <span className="text-gradient-shimmer">{t('تم رفع الفيديو بنجاح!')}</span>
               </p>
               <p className="text-ice-muted text-sm arabic-text mb-8">
-                سيظهر الفيديو في ملفك الشخصي ويمكن للكشافين مشاهدته
+                {t('سيظهر الفيديو في ملفك الشخصي ويمكن للكشافين مشاهدته')}
               </p>
 
               <div className="flex gap-3 justify-center flex-wrap">
@@ -249,14 +249,14 @@ export default function PlayerUpload() {
                   onClick={() => navigate('/player/dashboard')}
                   className="btn-primary flex items-center gap-2 arabic-text"
                 >
-                  عرض ملفي
+                  {t('عرض ملفي')}
                   <ArrowRight className="w-4 h-4 rotate-180" />
                 </button>
                 <button
                   onClick={() => { reset(); setValidationError(null) }}
                   className="btn-ghost flex items-center gap-2 arabic-text"
                 >
-                  رفع فيديو آخر
+                  {t('رفع فيديو آخر')}
                 </button>
               </div>
             </motion.div>

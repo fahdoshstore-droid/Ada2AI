@@ -7,6 +7,7 @@
 import { supabase, type Player, type Evaluation } from '../lib/supabase'
 
 /** Fetch all evaluations, newest first */
+import { t } from '@/i18n'
 export async function getAllEvaluations(): Promise<Evaluation[]> {
   const { data, error } = await supabase
     .from('evaluations')
@@ -122,7 +123,7 @@ export async function getRankedPlayers(filterPosition?: string): Promise<RankedP
   const ranked: RankedPlayer[] = ((players as Player[]) ?? [])
     .map((p) => ({
       id: p.id,
-      name: p.name || 'لاعب',
+      name: p.name || t('لاعب'),
       club: p.club || '—',
       position: p.position || '—',
       rating: ratingMap.get(p.id) ?? 0,

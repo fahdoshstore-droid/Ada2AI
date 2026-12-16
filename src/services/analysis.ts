@@ -21,17 +21,17 @@ import type { StatusKey } from '../lib/tokens'
 // pending is only a UI state (same as queued in DB); excluded from DB_MAP
 // but Record<StatusKey, string> requires it. Map to the same Arabic as 'queued'.
 const DB_STATUS_MAP: Record<StatusKey, string> = {
-  queued: 'قيد المعالجة',
-  processing: 'قيد المعالجة',
-  completed: 'مكتمل',
-  failed: 'فشل',
-  pending: 'قيد المعالجة',
+  queued: 'قيد المعالجة', // i18n-ignore: database value
+  processing: 'قيد المعالجة', // i18n-ignore: database value
+  completed: 'مكتمل', // i18n-ignore: database value
+  failed: 'فشل', // i18n-ignore: database value
+  pending: 'قيد المعالجة', // i18n-ignore: database value
 }
 
 const DB_TO_UI: Record<string, StatusKey> = {
-  'قيد المعالجة': 'processing',   // same UI for both queued+processing
-  'مكتمل': 'completed',
-  'فشل': 'failed',
+  'قيد المعالجة': 'processing',   // i18n-ignore: DB status values
+  'مكتمل': 'completed', // i18n-ignore: DB status values
+  'فشل': 'failed', // i18n-ignore: DB status values
 }
 
 /** Convert English StatusKey → Arabic DB value */
@@ -113,8 +113,8 @@ export async function createAnalysisRecord(
     .insert({
       uploaded_by: uploadedBy,
       video_url: videoUrl,
-      status: 'قيد المعالجة',
-      title: overrides?.title ?? 'تحليل فيديو',
+      status: 'قيد المعالجة', // i18n-ignore: database value
+      title: overrides?.title ?? 'تحليل فيديو', // i18n-ignore: stored DB default title
       date: overrides?.date ?? new Date().toISOString().slice(0, 10),
     })
     .select()
@@ -147,7 +147,7 @@ export async function saveAnalysisResults(
 ): Promise<void> {
   const { error } = await supabase
     .from('video_analyses')
-    .update({ status: 'مكتمل', analysis_data: results })
+    .update({ status: 'مكتمل', analysis_data: results }) // i18n-ignore: database value
     .eq('id', id)
 
   if (error) throw new Error(error.message)
@@ -159,7 +159,7 @@ export async function getPendingAnalyses(): Promise<VideoAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .in('status', ['قيد المعالجة'])
+    .in('status', ['قيد المعالجة']) // i18n-ignore: DB status value
     .order('created_at', { ascending: true })
     .limit(50)
 
@@ -174,7 +174,7 @@ export async function getCompletedAnalyses(
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', 'مكتمل')
+    .eq('status', 'مكتمل') // i18n-ignore: database value
     .order('updated_at', { ascending: false })
     .limit(limit)
 
@@ -187,7 +187,7 @@ export async function getFailedAnalyses(): Promise<VideoAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('*')
-    .eq('status', 'فشل')
+    .eq('status', 'فشل') // i18n-ignore: database value
     .order('updated_at', { ascending: false })
     .limit(20)
 

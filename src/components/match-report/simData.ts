@@ -14,29 +14,30 @@
  * in /coach/match-analysis. The example players are deliberately unnamed
  * ("لاعب 1"); no example figure is ever attached to a real club player.
  */
+import { t } from '@/i18n'
 export type ReportRole = 'coach' | 'player' | 'scout'
 export type ReportTab = 'team' | 'players' | 'sport-id'
 
-export const EXAMPLE_MATCH = { home: 'فريقك', away: 'المنافس', homeMono: 'ف', awayMono: 'م', homeScore: 2, awayScore: 1, possession: { home: 57, away: 43 } }
+export const EXAMPLE_MATCH = { home: t('فريقك'), away: t('المنافس'), homeMono: t('ف'), awayMono: t('م'), homeScore: 2, awayScore: 1, possession: { home: 57, away: 43 } }
 
 /** [minute, event, who, isOpponent] */
 export const EVENTS: [string, string, string, boolean][] = [
-  ['23', 'هدف', 'مهاجم فريقك', false], ['41', 'بطاقة صفراء', 'لاعب من المنافس', true],
-  ['58', 'هدف', 'وسط فريقك', false], ['64', 'تبديل', 'فريقك', false],
-  ['71', 'هدف', 'المنافس', true], ['83', 'بطاقة صفراء', 'ظهير فريقك', false],
+  ['23', t('هدف'), t('مهاجم فريقك'), false], ['41', t('بطاقة صفراء'), t('لاعب من المنافس'), true],
+  ['58', t('هدف'), t('وسط فريقك'), false], ['64', t('تبديل'), t('فريقك'), false],
+  ['71', t('هدف'), t('المنافس'), true], ['83', t('بطاقة صفراء'), t('ظهير فريقك'), false],
 ]
 export const CV_STATS: [string, number, number][] = [
-  ['الوجود في الثلث الهجومي %', 38, 29], ['نشاط الفريق من 100', 72, 64], ['مسارات متتبَّعة', 14, 13],
+  [t('الوجود في الثلث الهجومي %'), 38, 29], [t('نشاط الفريق من 100'), 72, 64], [t('مسارات متتبَّعة'), 14, 13],
 ]
 export const COACH_STATS: [string, number, number][] = [
-  ['الأهداف', 2, 1], ['الركنيات', 5, 3], ['بطاقات صفراء', 1, 2], ['التبديلات', 3, 2],
+  [t('الأهداف'), 2, 1], [t('الركنيات'), 5, 3], [t('بطاقات صفراء'), 1, 2], [t('التبديلات'), 3, 2],
 ]
 export const NOT_AVAILABLE: [string, string][] = [
-  ['التسديدات والأهداف المتوقعة', 'يحتاج كشف أحداث'],
-  ['التمريرات ودقتها', 'يحتاج كشف أحداث'],
-  ['التدخلات والاعتراضات', 'يحتاج كشف أحداث'],
-  ['المسافة والسرعة بالمتر', 'يحتاج معايرة الملعب'],
-  ['تقييم آلي للاعب من 10', 'غير مبني، التقييم من المدرب'],
+  [t('التسديدات والأهداف المتوقعة'), t('يحتاج كشف أحداث')],
+  [t('التمريرات ودقتها'), t('يحتاج كشف أحداث')],
+  [t('التدخلات والاعتراضات'), t('يحتاج كشف أحداث')],
+  [t('المسافة والسرعة بالمتر'), t('يحتاج معايرة الملعب')],
+  [t('تقييم آلي للاعب من 10'), t('غير مبني، التقييم من المدرب')],
 ]
 
 export interface ExampleTrack {
@@ -56,10 +57,10 @@ function seeded(seed: number) {
 }
 
 const RAW: [string, string, number, number, boolean, number | null, number][] = [
-  ['حارس', 'T-01', 50, 93, true, 7.0, 0], ['ظهير أيسر', 'T-07', 14, 74, true, 6.5, 0], ['قلب دفاع', 'T-11', 38, 78, false, null, 0],
-  ['قلب دفاع', 'T-12', 62, 78, true, 7.5, 0], ['ظهير أيمن', 'T-15', 86, 74, true, null, 0], ['وسط', 'T-18', 30, 54, false, null, 1],
-  ['محور', 'T-21', 50, 58, true, 8.0, 0], ['وسط', 'T-22', 70, 54, true, 7.0, 0], ['جناح أيسر', 'T-26', 16, 26, false, null, 0],
-  ['مهاجم', 'T-29', 50, 16, true, 8.5, 1], ['جناح أيمن', 'T-31', 84, 26, false, null, 0],
+  ['حارس', 'T-01', 50, 93, true, 7.0, 0], ['ظهير أيسر', 'T-07', 14, 74, true, 6.5, 0], ['قلب دفاع', 'T-11', 38, 78, false, null, 0], // i18n-ignore: example-data position codes, translated where shown
+  ['قلب دفاع', 'T-12', 62, 78, true, 7.5, 0], ['ظهير أيمن', 'T-15', 86, 74, true, null, 0], ['وسط', 'T-18', 30, 54, false, null, 1], // i18n-ignore: example-data position codes, translated where shown
+  ['محور', 'T-21', 50, 58, true, 8.0, 0], ['وسط', 'T-22', 70, 54, true, 7.0, 0], ['جناح أيسر', 'T-26', 16, 26, false, null, 0], // i18n-ignore: example-data position codes, translated where shown
+  ['مهاجم', 'T-29', 50, 16, true, 8.5, 1], ['جناح أيمن', 'T-31', 84, 26, false, null, 0], // i18n-ignore: example-data position codes, translated where shown
 ]
 
 export function buildExampleTracks(): ExampleTrack[] {
@@ -76,10 +77,10 @@ export function buildExampleTracks(): ExampleTrack[] {
     const rating = a[5]
     return {
       index, pos: a[0], track: a[1], x: a[2], y: a[3], linked,
-      name: linked ? `لاعب ${n}` : null,
+      name: linked ? t('لاعب {n}', { n }) : null,
       sportId: linked ? `SID-2026-9${String(index + 1).padStart(4, '0')}` : null,
       rating, goals: a[6], activity, touches, speed,
-      zones: a[0] === 'حارس' ? [94, 6, 0] : [100 - att - mid, mid, att],
+      zones: a[0] === 'حارس' ? [94, 6, 0] /* i18n-ignore: position code */ : [100 - att - mid, mid, att],
       evaluation: rating ? [rating + 0.5, rating - 0.5, rating, rating + (r() > 0.5 ? 0.5 : -0.5)].map(v => Math.max(1, Math.min(10, v))) : null,
     }
   })
@@ -90,7 +91,7 @@ export const EXAMPLE_OWN_INDEX = 9
 
 /** The one place that decides what each role sees. */
 export const ROLE_VIEW: Record<ReportRole, { tabs: [ReportTab, string][]; hint: string }> = {
-  coach: { tabs: [['team', 'الفريق'], ['players', 'اللاعبون'], ['sport-id', 'Sport ID']], hint: 'المدرب يرى التقرير كاملاً، ويربط المسارات المجهولة بلاعبيه.' },
-  player: { tabs: [['players', 'أدائي'], ['sport-id', 'بطاقتي']], hint: 'اللاعب يرى أداءه هو فقط، وبعد أن يربطه المدرب بهويته.' },
-  scout: { tabs: [['players', 'اللاعبون'], ['sport-id', 'Sport ID']], hint: 'الكشاف يرى اللاعبين المرتبطين بهوية فقط. المسارات المجهولة لا تظهر له.' },
+  coach: { tabs: [['team', t('الفريق')], ['players', t('اللاعبون')], ['sport-id', 'Sport ID']], hint: t('المدرب يرى التقرير كاملاً، ويربط المسارات المجهولة بلاعبيه.') },
+  player: { tabs: [['players', t('أدائي')], ['sport-id', t('بطاقتي')]], hint: t('اللاعب يرى أداءه هو فقط، وبعد أن يربطه المدرب بهويته.') },
+  scout: { tabs: [['players', t('اللاعبون')], ['sport-id', 'Sport ID']], hint: t('الكشاف يرى اللاعبين المرتبطين بهوية فقط. المسارات المجهولة لا تظهر له.') },
 }

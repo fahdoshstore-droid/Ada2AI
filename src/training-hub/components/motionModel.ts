@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 export interface SavedEvent {
   minute: number | string; team?: string; player?: string; provenance?: string;
   players?: { name: string; direction: string }[];
@@ -25,7 +26,7 @@ export function eventTime(value: unknown, period?: number) {
   return { period: half, order: base + Number(match[2] || 0), minuteLabel: String(value) };
 }
 export function motionModel(report: MotionReport, matchId: string) {
-  if (report.status !== 'success' || report.match_id !== matchId) throw new Error('هوية التقرير لا تطابق المباراة');
+  if (report.status !== 'success' || report.match_id !== matchId) throw new Error(t('هوية التقرير لا تطابق المباراة'));
   const data = report.external_match_data;
   const verified = (value?: string) => value === 'EXTERNAL VERIFIED' || value === 'verified';
   const teams = verified(data?.provenance) ? Object.entries(data?.formations || {}).filter(([, shape]) => {
@@ -38,10 +39,10 @@ export function motionModel(report: MotionReport, matchId: string) {
     if (time && verified(item.provenance)) events.push({ ...item, team: item.team || team, kind, ...time });
   });
   Object.entries(data?.goals || {}).forEach(([period, items]) => {
-    if (period === 'first_half' || period === 'second_half') add(items, 'هدف', period === 'first_half' ? 1 : 2);
+    if (period === 'first_half' || period === 'second_half') add(items, t('هدف'), period === 'first_half' ? 1 : 2);
   });
-  add(data?.cards || [], 'بطاقة');
-  Object.entries(data?.substitutions || {}).forEach(([team, items]) => add(items, 'تبديل', undefined, team));
+  add(data?.cards || [], t('بطاقة'));
+  Object.entries(data?.substitutions || {}).forEach(([team, items]) => add(items, t('تبديل'), undefined, team));
   events.sort((a, b) => a.period - b.period || a.order - b.order);
   const halfEnds = [Math.max(45, ...events.filter(e => e.period === 1).map(e => e.order)), Math.max(90, ...events.filter(e => e.period === 2).map(e => e.order))];
   const offset = (event: MotionEvent) => event.period === 1 ? event.order : halfEnds[0] + event.order - 45;

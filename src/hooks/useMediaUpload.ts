@@ -16,6 +16,7 @@ import { createAnalysisRecord } from '../services/analysis'
 import { trackEvent } from '../lib/analytics'
 
 // ── Types ──────────────────────────────────────
+import { t } from '@/i18n'
 export type UploadStatus = 'idle' | 'uploading' | 'success' | 'error'
 
 export interface UploadState {
@@ -63,18 +64,18 @@ export function useMediaUpload() {
     mutationFn: async ({ file, playerId }: { file: File; playerId: string }) => {
       // 1. Validate MIME type
       if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-        throw new Error('نوع الملف غير مدعوم. الصيغ المدعومة: MP4, MOV, AVI, WebM, OGG')
+        throw new Error(t('نوع الملف غير مدعوم. الصيغ المدعومة: MP4, MOV, AVI, WebM, OGG'))
       }
 
       // 2. Validate extension — block dangerous file types
       const ext = getExtension(file.name)
       if (BLOCKED_EXTENSIONS.includes(ext)) {
-        throw new Error('نوع الملف غير مسموح')
+        throw new Error(t('نوع الملف غير مسموح'))
       }
 
       // 3. Validate file size
       if (file.size > MAX_FILE_SIZE) {
-        throw new Error('حجم الملف كبير جداً. الحد الأقصى 200MB')
+        throw new Error(t('حجم الملف كبير جداً. الحد الأقصى 200MB'))
       }
 
       const sanitized = sanitizeFilename(file.name)
@@ -94,7 +95,7 @@ export function useMediaUpload() {
         })
 
       const timeoutPromise = new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('الاتصال بطيء. حاول مجدداً')), UPLOAD_TIMEOUT_MS)
+        timeoutId = setTimeout(() => reject(new Error(t('الاتصال بطيء. حاول مجدداً'))), UPLOAD_TIMEOUT_MS)
       })
 
       const result = await Promise.race([
@@ -108,7 +109,7 @@ export function useMediaUpload() {
       const { data: uploadData, error: uploadError } = result
 
       if (uploadError) {
-        throw new Error('فشل رفع الملف. حاول مجدداً')
+        throw new Error(t('فشل رفع الملف. حاول مجدداً'))
       }
 
       // Get public URL
@@ -127,7 +128,7 @@ export function useMediaUpload() {
           .from('player-media')
           .remove([uploadData.path])
           .catch(() => null) // best-effort cleanup, don't mask original error
-        throw new Error('فشل حفظ البيانات. حاول مجدداً')
+        throw new Error(t('فشل حفظ البيانات. حاول مجدداً'))
       }
 
       // Create analysis record so coach can pick it up — don't break upload if this fails

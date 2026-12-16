@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import type { Profile, UserType } from '../lib/supabase'
 import { trackEvent } from '../lib/analytics'
 import { captureError } from '../lib/monitoring'
+import { t } from '@/i18n'
 
 const PROFILE_TIMEOUT_MS = 8000
 
@@ -54,8 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const result = await Promise.race([
           supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
           new Promise<{ data: null; error: { message: string; code: string } }>(resolve =>
-            setTimeout(() => resolve({ data: null, error: { message: 'انتهت مهلة الاتصال — تحقق من الإنترنت', code: 'TIMEOUT' } }), PROFILE_TIMEOUT_MS)),
-        ]).catch((e: unknown) => ({ data: null, error: { message: (e as Error)?.message || 'خطأ غير متوقع', code: 'UNKNOWN' } }))
+            setTimeout(() => resolve({ data: null, error: { message: t('انتهت مهلة الاتصال — تحقق من الإنترنت'), code: 'TIMEOUT' } }), PROFILE_TIMEOUT_MS)),
+        ]).catch((e: unknown) => ({ data: null, error: { message: (e as Error)?.message || t('خطأ غير متوقع'), code: 'UNKNOWN' } }))
 
         if (!result.error && result.data) {
           applyProfile(result.data as Profile)
@@ -65,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         if (!result.error && !result.data) {
           applyProfile(null)
-          setProfileError('لا يوجد ملف شخصي مرتبط بحسابك. تواصل مع الدعم.')
+          setProfileError(t('لا يوجد ملف شخصي مرتبط بحسابك. تواصل مع الدعم.'))
           trackEvent('profileLoadError', { durationMs: Date.now() - startTime, reason: 'no profile found' })
           return
         }

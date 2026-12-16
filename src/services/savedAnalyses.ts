@@ -56,7 +56,7 @@ export async function getSavedAnalyses(): Promise<SavedAnalysis[]> {
   const { data, error } = await supabase
     .from('video_analyses')
     .select('id, title, analysis_data, matches(home_team, away_team, match_date, competition, home_score, away_score)')
-    .eq('status', 'مكتمل')
+    .eq('status', 'مكتمل') // i18n-ignore: database value
     .not('analysis_data', 'is', null)
     .order('created_at', { ascending: false })
     .limit(20)

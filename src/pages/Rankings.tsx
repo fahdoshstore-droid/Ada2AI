@@ -5,13 +5,14 @@ import { motion } from 'framer-motion';
 import { Trophy, Star, Medal, Award, Crown } from 'lucide-react';
 import { usePlayers } from '../hooks/usePlayers';
 import { useEvaluations } from '../hooks/useEvaluations';
+import { t } from '@/i18n'
 
 const categories = [
-  { label: 'الأفضل', key: 'all' },
-  { label: 'الهدافين', key: 'goals' },
-  { label: 'صناع اللعب', key: 'assists' },
-  { label: 'الحرس', key: 'goalkeeper' },
-  { label: 'المدافعين', key: 'defender' },
+  { label: t('الأفضل'), key: 'all' },
+  { label: t('الهدافين'), key: 'goals' },
+  { label: t('صناع اللعب'), key: 'assists' },
+  { label: t('الحرس'), key: 'goalkeeper' },
+  { label: t('المدافعين'), key: 'defender' },
 ];
 
 export default function Rankings() {
@@ -48,7 +49,7 @@ export default function Rankings() {
     .map((p) => ({
       id: p.id,
       rank: 0,
-      name: p.name || 'لاعب',
+      name: p.name || t('لاعب'),
       club: p.club || '—',
       position: p.position || '—',
       rating: latestOverall.get(p.id) ?? 0,
@@ -75,12 +76,12 @@ export default function Rankings() {
     }
     if (activeCategory === 'goalkeeper') {
       return rankedPlayers
-        .filter(p => /حارس|goalkeeper/i.test(p.position))
+        .filter(p => /حارس|goalkeeper/i.test(p.position)) // i18n-ignore: matches stored DB positions
         .map((p, i) => ({ ...p, rank: i + 1 }));
     }
     if (activeCategory === 'defender') {
       return rankedPlayers
-        .filter(p => /مدافع|defender/i.test(p.position))
+        .filter(p => /مدافع|defender/i.test(p.position)) // i18n-ignore: matches stored DB positions
         .map((p, i) => ({ ...p, rank: i + 1 }));
     }
     return rankedPlayers;
@@ -99,12 +100,12 @@ export default function Rankings() {
   return (
     <div>
       <PageHeader
-        eyebrow="ترتيب المواهب"
+        eyebrow={t('ترتيب المواهب')}
         image={talentSilhouettes}
         imagePosition="22% 60%"
         icon={Trophy}
-        titleTop="ترتيب أفضل المواهب"
-        description="تصنيف شامل للاعبين بناءً على تحليل الأداء والإحصائيات المحدثة باستمرار"
+        titleTop={t('ترتيب أفضل المواهب')}
+        description={t('تصنيف شامل للاعبين بناءً على تحليل الأداء والإحصائيات المحدثة باستمرار')}
       />
 
       {/* Rankings */}
@@ -129,19 +130,19 @@ export default function Rankings() {
 
           {unratedCount > 0 && topPlayers.length > 0 && (
             <p className="mb-6 text-center text-xs text-ice-muted arabic-text">
-              {unratedCount} لاعبين لم يُقيَّموا بعد ولا يظهرون في الترتيب.
+              {t('{unratedCount} لاعبين لم يُقيَّموا بعد ولا يظهرون في الترتيب.', { unratedCount })}
             </p>
           )}
           {topPlayers.length === 0 ? (
             <div className="text-center py-16">
               <Trophy className="w-16 h-16 text-ice-muted mx-auto mb-4" />
               <p className="text-ice-muted arabic-text text-lg">
-                {activeCategory === 'all' ? 'لا يوجد لاعبون مُقيَّمون بعد' : 'لا يوجد لاعبون في هذه الفئة بعد'}
+                {activeCategory === 'all' ? t('لا يوجد لاعبون مُقيَّمون بعد') : t('لا يوجد لاعبون في هذه الفئة بعد')}
               </p>
               <p className="text-ice-muted/60 arabic-text text-sm">
                 {activeCategory === 'all'
-                  ? 'يُبنى الترتيب من تقييمات المدربين. يظهر اللاعب هنا بعد أول تقييم له.'
-                  : 'تظهر الفئة حين تُسجَّل أهداف أو صناعة أهداف أو مراكز للاعبين المُقيَّمين.'}
+                  ? t('يُبنى الترتيب من تقييمات المدربين. يظهر اللاعب هنا بعد أول تقييم له.')
+                  : t('تظهر الفئة حين تُسجَّل أهداف أو صناعة أهداف أو مراكز للاعبين المُقيَّمين.')}
               </p>
             </div>
           ) : (

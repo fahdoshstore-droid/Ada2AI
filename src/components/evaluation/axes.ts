@@ -9,6 +9,7 @@
  * item is added, removed or reworded, so rows written under an older list stay
  * readable instead of silently changing meaning.
  */
+import { t } from '@/i18n'
 export const CATALOGUE_VERSION = 1
 
 export type AxisKey = 'technical' | 'tactical' | 'physical' | 'mental'
@@ -23,29 +24,29 @@ export interface Axis {
 
 export const AXES: readonly Axis[] = [
   {
-    key: 'technical', label: 'الفني', color: '#F4A582',
-    items: ['التمرير القصير', 'التمرير الطويل', 'دقة التمرير', 'الاستلام الموجه', 'وضعية الجسم', 'المسح', 'التصويب', 'إتقان الكرات الرأسية'],
+    key: 'technical', label: t('الفني'), color: '#F4A582',
+    items: ['التمرير القصير', 'التمرير الطويل', 'دقة التمرير', 'الاستلام الموجه', 'وضعية الجسم', 'المسح', 'التصويب', 'إتقان الكرات الرأسية'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
-    key: 'tactical', label: 'التكتيكي', color: '#5BC0EB',
-    items: ['الألعاب المركزية', 'خلق المساحة', 'إجادة الأدوار التكتيكية', 'الوعي التكتيكي', 'الانضباط التكتيكي', 'الحالة الدفاعية', 'الحالة الهجومية', 'الكرات الثابتة'],
+    key: 'tactical', label: t('التكتيكي'), color: '#5BC0EB',
+    items: ['الألعاب المركزية', 'خلق المساحة', 'إجادة الأدوار التكتيكية', 'الوعي التكتيكي', 'الانضباط التكتيكي', 'الحالة الدفاعية', 'الحالة الهجومية', 'الكرات الثابتة'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
-    key: 'physical', label: 'البدني', color: '#A8B0BD',
-    items: ['البنية الجسمانية', 'التحمل الهوائي', 'المرونة', 'السرعة', 'القوة', 'الرشاقة', 'التوافق', 'التوازن'],
+    key: 'physical', label: t('البدني'), color: '#A8B0BD',
+    items: ['البنية الجسمانية', 'التحمل الهوائي', 'المرونة', 'السرعة', 'القوة', 'الرشاقة', 'التوافق', 'التوازن'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
   {
-    key: 'mental', label: 'الذهني', color: '#7BD389',
-    items: ['الشخصية', 'سرعة اتخاذ القرار', 'سرعة ردة الفعل', 'القدرة على الاستيعاب', 'التطور', 'الانضباط الانفعالي', 'التواصل', 'القيادة'],
+    key: 'mental', label: t('الذهني'), color: '#7BD389',
+    items: ['الشخصية', 'سرعة اتخاذ القرار', 'سرعة ردة الفعل', 'القدرة على الاستيعاب', 'التطور', 'الانضباط الانفعالي', 'التواصل', 'القيادة'], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
   },
 ] as const
 
 /** Pitch slots, x/y as percentages of the pitch box, attacking end at the top. */
 export const POSITIONS: readonly [string, string, number, number][] = [
-  ['ST', 'مهاجم', 50, 10], ['LW', 'جناح أيسر', 16, 22], ['RW', 'جناح أيمن', 84, 22],
-  ['CAM', 'صانع', 50, 32], ['LM', 'وسط أيسر', 14, 42], ['RM', 'وسط أيمن', 86, 42],
-  ['CM', 'محور', 50, 50], ['CDM', 'ارتكاز', 50, 62], ['LB', 'ظهير أيسر', 14, 74],
-  ['CB', 'قلب دفاع', 50, 78], ['RB', 'ظهير أيمن', 86, 74], ['GK', 'حارس', 50, 92],
+  ['ST', 'مهاجم', 50, 10], ['LW', 'جناح أيسر', 16, 22], ['RW', 'جناح أيمن', 84, 22], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CAM', 'صانع', 50, 32], ['LM', 'وسط أيسر', 14, 42], ['RM', 'وسط أيمن', 86, 42], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CM', 'محور', 50, 50], ['CDM', 'ارتكاز', 50, 62], ['LB', 'ظهير أيسر', 14, 74], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
+  ['CB', 'قلب دفاع', 50, 78], ['RB', 'ظهير أيمن', 86, 74], ['GK', 'حارس', 50, 92], // i18n-ignore: stored as-is (DB key / lookup); translated where shown with t()
 ]
 
 /** Mid-point of the 1-5 scale: the starting value, and what "not judged" means. */
