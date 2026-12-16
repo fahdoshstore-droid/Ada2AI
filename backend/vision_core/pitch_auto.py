@@ -109,6 +109,11 @@ def _project(H: np.ndarray, pts: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return v[..., :2] / safe[..., None], w
 
 
+def _ellipse_ok(ellipse) -> bool:
+    (cx, cy), (d1, d2), ang = ellipse
+    return bool(np.isfinite([cx, cy, d1, d2, ang]).all() and min(d1, d2) >= 2.0)
+
+
 def _ellipse_conic(ellipse) -> np.ndarray:
     (cx, cy), (d1, d2), ang = ellipse
     a, b = d1 / 2.0, d2 / 2.0
@@ -421,6 +426,9 @@ def _fit_centre_ellipse(mask: np.ndarray, lines: List[DetectedLine], w: int):
                 ok = False
                 break
             ell = cv2.fitEllipse(near.astype(np.float32))
+            if not _ellipse_ok(ell):
+                ok = False
+                break
         if not ok:
             continue
         C = _ellipse_conic(ell)
@@ -1105,6 +1113,15 @@ class AutoPitchCalibrator:
         if cut:
             self._prev_H = None
             self._since_search = 10 ** 9
+        try:
+            fc = self._calibrate(frame_bgr)
+        except Exception as exc:  # one bad frame must not stop a whole match
+            fc = _failed(self.geometry, f"calibration error on this frame: {type(exc).__name__}")
+            self._prev_H = None
+        self._record(frame_idx, fc, cut)
+        return fc
+
+    def _calibrate(self, frame_bgr: np.ndarray) -> FrameCalibration:
         feats = extract_pitch_features(frame_bgr)
         if self._prev_H is not None:
             # Track; calibrate_frame falls back to a full search if tracking fails.
@@ -1129,7 +1146,6 @@ class AutoPitchCalibrator:
             self._since_good += 1
             if self._since_good > self.params.track_memory_frames:
                 self._prev_H = None
-        self._record(frame_idx, fc, cut)
         return fc
 
     def _record(self, frame_idx: int, fc: FrameCalibration, cut: bool) -> None:

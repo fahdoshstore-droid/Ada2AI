@@ -225,3 +225,22 @@ def test_pipeline_auto_calibration_can_be_disabled(broadcast_video):
     res = p.analyze_video(broadcast_video)
     assert res["calibration"]["status"] == NOT_AVAILABLE
     assert res["players"]["1"]["calibration_validated"] is False
+
+
+def test_a_frame_that_raises_is_not_available_and_the_video_goes_on(monkeypatch):
+    import vision_core.pitch_auto as pa
+    cal = AutoPitchCalibrator(PitchGeometry())
+    img, _ = render(VIEWS["left_box"], seed=1)
+    def boom(_frame):
+        raise ZeroDivisionError
+    monkeypatch.setattr(pa, "extract_pitch_features", boom)
+    fc = cal.update(0, img)
+    assert not fc.validated and "calibration error" in fc.calibration.reason
+    monkeypatch.undo()
+    assert cal.update(1, img).validated
+
+
+def test_degenerate_ellipse_is_rejected():
+    from vision_core.pitch_auto import _ellipse_ok
+    assert not _ellipse_ok(((10.0, 10.0), (0.0, 5.0), 0.0))
+    assert _ellipse_ok(((10.0, 10.0), (40.0, 12.0), 3.0))
