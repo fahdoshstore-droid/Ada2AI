@@ -570,3 +570,21 @@ def test_goalkeeper_stays_other_without_orientation_or_positions():
     teams, roles, info = assign_goalkeepers({7: "other"}, {}, {7: [(0, 3.0, 34.0)]},
                                             o.attacks_positive_x, o.period_of, g.length, g.width)
     assert roles[7] == "other"
+
+
+def test_pruned_tracks_keep_their_summary_and_team():
+    from vision_core.tracker import SportsTracker
+    tr = SportsTracker(VisionConfig(device="cpu"))
+    det = Detection([10, 10, 20, 40], 0.9, COCOClasses.PERSON, track_id=5)
+    for f in range(10):
+        tr.update_from_results([det], f, f / 25.0, 25.0, {5: (10.0 + 0.1 * f, 30.0)})
+    for f in range(10, 200):
+        tr.update_from_results([], f, f / 25.0, 25.0, {})
+    tr.prune_lost(5)
+    assert 5 not in tr.tracks and 5 in tr.finished
+    tr.assign_teams({5: 2}, {5: "team"})
+    s = tr.get_track_summary(5, 25.0)
+    assert s is not None and s["team"] == 2 and s["frames_visible"] == 10
+    # The same id reappearing continues the track instead of starting over.
+    tr.update_from_results([det], 200, 8.0, 25.0, {})
+    assert 5 in tr.tracks and 5 not in tr.finished and len(tr.tracks[5].positions) == 11

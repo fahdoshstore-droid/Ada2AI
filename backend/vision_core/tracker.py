@@ -52,6 +52,9 @@ class SportsTracker:
     def __init__(self, config: VisionConfig):
         self.config = config
         self.tracks: Dict[int, TrackState] = {}
+        # Tracks pruned from the active set: kept so their whole-match
+        # distance/speed and team survive (prune_lost used to delete them).
+        self.finished: Dict[int, TrackState] = {}
         self._prev_timestamps: Dict[int, float] = {}  # track_id -> last timestamp
 
     # Velocity is measured over a window, not frame-to-frame: foot-point
@@ -96,6 +99,9 @@ class SportsTracker:
                 "pitch": (pitch_positions or {}).get(tid),
             }
 
+            if tid not in self.tracks and tid in self.finished:
+                # The tracker re-used a pruned id: continue that track.
+                self.tracks[tid] = self.finished.pop(tid)
             if tid not in self.tracks:
                 self.tracks[tid] = TrackState(track_id=tid)
                 self.tracks[tid].positions.append(pos_entry)
@@ -186,22 +192,27 @@ class SportsTracker:
 
     def assign_teams(self, teams: Dict[int, int], roles: Optional[Dict[int, str]] = None):
         """Explicitly assign teams (and roles) by track_id."""
+        tracks = self.all_tracks()
         for tid, team_id in teams.items():
-            if tid in self.tracks:
-                self.tracks[tid].team = team_id
-                self.tracks[tid].role = "team"
+            if tid in tracks:
+                tracks[tid].team = team_id
+                tracks[tid].role = "team"
         for tid, role in (roles or {}).items():
-            if tid in self.tracks:
-                self.tracks[tid].role = role
+            if tid in tracks:
+                tracks[tid].role = role
                 if role not in ("team", "goalkeeper"):
-                    self.tracks[tid].team = None
+                    tracks[tid].team = None
 
     def prune_lost(self, max_disappeared: int = None):
         """Remove tracks that have been lost for too long."""
         max_lost = max_disappeared or self.config.track_buffer
         to_remove = [tid for tid, t in self.tracks.items() if t.disappeared > max_lost]
         for tid in to_remove:
-            del self.tracks[tid]
+            self.finished[tid] = self.tracks.pop(tid)
+
+    def all_tracks(self) -> Dict[int, TrackState]:
+        """Active and pruned tracks of the whole video."""
+        return {**self.finished, **self.tracks}
 
     def get_active_players(self) -> List[dict]:
         """Get all currently active (visible) players."""
@@ -253,10 +264,9 @@ class SportsTracker:
 
     def get_track_summary(self, track_id: int, fps: float) -> Optional[dict]:
         """Get comprehensive summary for a single track."""
-        if track_id not in self.tracks:
+        track = self.tracks.get(track_id) or self.finished.get(track_id)
+        if track is None:
             return None
-
-        track = self.tracks[track_id]
         if not track.positions:
             return None
 
@@ -321,4 +331,5 @@ class SportsTracker:
     def reset(self):
         """Reset all tracking state."""
         self.tracks.clear()
+        self.finished.clear()
         self._prev_timestamps.clear()

@@ -338,11 +338,11 @@ class VisionPipeline:
                 frame_height=height,
                 projector=(lambda x, y, _f=f_idx: calibration_set.project(_f, x, y)),
             )
-        self.event_extractor.finalize(self.tracker.tracks)
+        self.event_extractor.finalize(self.tracker.all_tracks())
         frame_buffer.clear()
 
         # Build sports graph
-        self._graph_builder.build_from_tracker(self.tracker.tracks, fps)
+        self._graph_builder.build_from_tracker(self.tracker.all_tracks(), fps)
         self._graph_builder.build_from_events(self.event_extractor.get_events())
 
         elapsed = time.time() - start_time
@@ -377,7 +377,7 @@ class VisionPipeline:
             calibration=calibration_info,
         )
         players = {}
-        for tid, track in self.tracker.tracks.items():
+        for tid, track in self.tracker.all_tracks().items():
             if not (track.positions and track.positions[0].get("class_id") == 0):
                 continue
             summary = self.tracker.get_track_summary(tid, fps) or {}
@@ -562,7 +562,7 @@ class VisionPipeline:
         if not self._replay_frame_observations:
             return None
         tracks = []
-        for tid, track in self.tracker.tracks.items():
+        for tid, track in self.tracker.all_tracks().items():
             if track.positions and track.positions[0].get("class_id") == COCOClasses.PERSON:
                 tracks.append({"track_id": tid, "team": track.team, "player_id": None})
         try:
@@ -591,7 +591,7 @@ class VisionPipeline:
     def _tracking_quality(self, fps: float) -> dict:
         """Summarize measured person-track quality without claiming identity."""
         tracks = [
-            t for t in self.tracker.tracks.values()
+            t for t in self.tracker.all_tracks().values()
             if t.positions and t.positions[0].get("class_id") == 0
         ]
         summaries = [self.tracker.get_track_summary(t.track_id, fps) for t in tracks]
