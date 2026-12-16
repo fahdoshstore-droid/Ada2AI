@@ -56,6 +56,15 @@ class EventExtractor:
         self._prev_ball_holder: Optional[int] = None
         self._possession_start: Optional[dict] = None
         self._prev_ball_pos: Optional[dict] = None
+        self._frame_height: int = 1080
+        self._frames_seen = 0
+        self._ball_frames = 0
+        self._ball_confidences: List[float] = []
+        self._current_ball_gap = 0
+        self._max_ball_gap = 0
+        self._ball_gap_count = 0
+        self._association_count = 0
+        self._ball_observations: List[dict] = []
 
     def process_frame(
         self,
@@ -76,6 +85,8 @@ class EventExtractor:
             frame_width: Frame width in pixels
             frame_height: Frame height in pixels
         """
+        self._frame_height = frame_height
+        self._frames_seen += 1
         # Separate persons and ball
         ball_dets = [d for d in detections if d.is_ball]
         person_dets = [d for d in detections if d.is_person]
@@ -83,10 +94,34 @@ class EventExtractor:
         # ── Ball-based events ──────────────────────
         ball_pos = None
         if ball_dets:
+            if self._prev_ball_pos is not None:
+                ball_dets = [min(
+                    ball_dets,
+                    key=lambda d: (d.center[0] / frame_width - self._prev_ball_pos["x"]) ** 2
+                    + (d.center[1] / frame_height - self._prev_ball_pos["y"]) ** 2,
+                )]
             ball_pos = {
                 "x": ball_dets[0].center[0] / frame_width,
                 "y": ball_dets[0].center[1] / frame_height,
             }
+            detection = ball_dets[0]
+            self._ball_observations.append({
+                "frame": frame_number,
+                "timestamp": round(timestamp, 3),
+                "bbox": [round(float(v), 3) for v in detection.bbox],
+                "center": [round(float(v), 3) for v in detection.center],
+                "confidence": round(float(detection.confidence), 4),
+                "class_id": detection.class_id,
+                "provenance": "VERIFIED detector observation; not validated event evidence",
+            })
+            self._ball_frames += 1
+            self._ball_confidences.append(ball_dets[0].confidence)
+            self._current_ball_gap = 0
+        else:
+            self._current_ball_gap += 1
+            self._max_ball_gap = max(self._max_ball_gap, self._current_ball_gap)
+            if self._current_ball_gap == 1:
+                self._ball_gap_count += 1
 
         if ball_pos:
             self._detect_pass_event(frame_number, timestamp, ball_pos, tracks, frame_width)
@@ -101,7 +136,8 @@ class EventExtractor:
         self._prev_ball_pos = ball_pos
 
     def _find_nearest_player(
-        self, pos: dict, tracks: dict, frame_width: int, max_dist: float = 0.15
+        self, pos: dict, tracks: dict, frame_width: int,
+        frame_height: int, max_dist: float = 0.15
     ) -> Optional[int]:
         """Find the track_id of the player nearest to a position."""
         nearest_tid = None
@@ -116,25 +152,33 @@ class EventExtractor:
             center = latest.get("center", None) if isinstance(latest, dict) else None
             if center is None:
                 continue
+            if latest.get("class_id") != COCOClasses.PERSON:
+                continue
 
             cx, cy = center[0], center[1]
             px_norm = cx / frame_width
-            py_norm = cy / (frame_width * 9 / 16)  # Approx aspect ratio
+            py_norm = cy / max(frame_height, 1)
 
             dist = math.sqrt((pos["x"] - px_norm)**2 + (pos["y"] - py_norm)**2)
             if dist < nearest_dist:
                 nearest_dist = dist
                 nearest_tid = track.track_id
 
+        if nearest_tid is not None:
+            self._association_count += 1
         return nearest_tid
 
     def _detect_pass_event(self, frame, timestamp, ball_pos, tracks, frame_width):
         """Detect pass: ball changes holder."""
         if self._prev_ball_pos is None:
-            self._prev_ball_holder = self._find_nearest_player(ball_pos, tracks, frame_width)
+            self._prev_ball_holder = self._find_nearest_player(
+                ball_pos, tracks, frame_width, self._frame_height
+            )
             return
 
-        curr_holder = self._find_nearest_player(ball_pos, tracks, frame_width)
+        curr_holder = self._find_nearest_player(
+            ball_pos, tracks, frame_width, self._frame_height
+        )
 
         if curr_holder is not None and self._prev_ball_holder is not None and curr_holder != self._prev_ball_holder:
             ball_dx = ball_pos["x"] - self._prev_ball_pos["x"]
@@ -249,7 +293,9 @@ class EventExtractor:
 
     def _update_possession(self, frame, timestamp, ball_pos, tracks, frame_width):
         """Track possession chains."""
-        holder = self._find_nearest_player(ball_pos, tracks, frame_width)
+        holder = self._find_nearest_player(
+            ball_pos, tracks, frame_width, self._frame_height
+        )
 
         if holder != self._prev_ball_holder:
             if self._possession_start and self._prev_ball_holder is not None:
@@ -285,9 +331,40 @@ class EventExtractor:
         """Get events sorted by timestamp."""
         return [e.to_dict() for e in sorted(self.events, key=lambda e: e.timestamp)]
 
+    def get_ball_evidence(self) -> dict:
+        """Return raw ball coverage and conservative event availability."""
+        coverage = self._ball_frames / self._frames_seen if self._frames_seen else 0.0
+        sufficient = self._ball_frames >= 3 and coverage >= 0.5 and self._max_ball_gap <= 3
+        return {
+            "frames_seen": self._frames_seen,
+            "ball_observed_frames": self._ball_frames,
+            "coverage": round(coverage, 4),
+            "max_gap_frames": self._max_ball_gap,
+            "gap_count": self._ball_gap_count,
+            "association_count": self._association_count,
+            "mean_confidence": round(sum(self._ball_confidences) / len(self._ball_confidences), 4)
+            if self._ball_confidences else None,
+            "provenance": "verified",
+            "status": "sufficient_for_ball_events" if sufficient else "insufficient_for_ball_events",
+            "unavailable_events": [] if sufficient else ["pass", "possession", "shot", "transition"],
+            "note": "Raw detector observations only; gaps are not used to infer events.",
+        }
+
+    def get_ball_observations(self) -> List[dict]:
+        """Return compact raw ball detections; no frames or interpolations."""
+        return list(self._ball_observations)
+
     def reset(self):
         """Reset event extraction state."""
         self.events.clear()
         self._prev_ball_holder = None
         self._possession_start = None
         self._prev_ball_pos = None
+        self._frames_seen = 0
+        self._ball_frames = 0
+        self._ball_confidences.clear()
+        self._current_ball_gap = 0
+        self._max_ball_gap = 0
+        self._ball_gap_count = 0
+        self._ball_observations.clear()
+        self._association_count = 0

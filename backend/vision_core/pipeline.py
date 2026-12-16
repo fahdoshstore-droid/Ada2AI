@@ -21,12 +21,13 @@ from typing import List, Dict, Optional
 
 logger = logging.getLogger("vision_core")
 
-from .config import VisionConfig
+from .config import COCOClasses, VisionConfig
 from .detector import SportsDetector, Detection, _get_model
 from .tracker import SportsTracker
 from .pose import PoseExtractor, PoseResult
 from .events import EventExtractor, SemanticEvent
 from .graph import SportsGraphBuilder
+from .team_classifier import JerseyColorTeamClassifier
 
 
 class VisionPipeline:
@@ -43,8 +44,10 @@ class VisionPipeline:
         self.tracker = SportsTracker(self.config)
         self.pose_extractor = PoseExtractor(self.config.pixels_per_meter)
         self.event_extractor = EventExtractor(self.config)
+        self.team_classifier = JerseyColorTeamClassifier()
         self._graph_builder: Optional[SportsGraphBuilder] = None
         self._last_analysis: Optional[dict] = None
+        self._replay_frame_observations: List[dict] = []
         # ── Intelligence caches (populated after analyze_video) ──
         self._results_cache: Dict[str, dict] = {}
         self._signature_cache: Dict[int, object] = {}
@@ -66,6 +69,7 @@ class VisionPipeline:
         # Reset all subsystems
         self.tracker.reset()
         self.event_extractor.reset()
+        self.team_classifier = JerseyColorTeamClassifier()
 
         # Open video
         cap = cv2.VideoCapture(video_path)
@@ -95,14 +99,17 @@ class VisionPipeline:
             iou=self.config.iou_threshold,
             classes=target_classes,
             tracker=f"{self.config.tracking_backend}.yaml",
+            vid_stride=stride,
             stream=True,
             verbose=False,
         )
 
+        processed_frames = 0
         for r in results:
-            if frame_idx % stride != 0:
-                frame_idx += 1
-                continue
+            # The iterator is already sampled by ``vid_stride``. Preserve the
+            # original frame index for timestamps and tracker continuity.
+            if self.config.max_frames is not None and processed_frames >= self.config.max_frames:
+                break
 
             timestamp = frame_idx / fps
 
@@ -118,6 +125,12 @@ class VisionPipeline:
                         track_id=track_id,
                     )
                     detections.append(det)
+
+            frame_image = getattr(r, "orig_img", None)
+            if frame_image is not None:
+                for det in detections:
+                    if det.is_person:
+                        self.team_classifier.add_detection(frame_image, det.bbox, det.track_id)
 
             # Update tracker
             self.tracker.update_from_results(detections, frame_idx, timestamp, fps)
@@ -142,6 +155,29 @@ class VisionPipeline:
                 frame_height=height,
             )
 
+            # Capture compact replay observations while detections remain live.
+            for det in detections:
+                if not det.is_person:
+                    continue
+                track = self.tracker.tracks.get(det.track_id)
+                team = track.team if track else None
+                cx, cy = det.center
+                self._replay_frame_observations.append({
+                    "timestamp": timestamp,
+                    "frame": frame_idx,
+                    "track_id": det.track_id,
+                    "team": team,
+                    "class_id": det.class_id,
+                    "confidence": det.confidence,
+                    "pitch": None,
+                    "image": {"x": (cx / width) if width else None,
+                              "y": (cy / height) if height else None,
+                              "width": width,
+                              "height": height,
+                              "provenance": "image_space_only"},
+                    "provenance": "real_tracking_replay",
+                })
+
             # Store frame result
             frame_data = {
                 "frame": frame_idx,
@@ -156,12 +192,17 @@ class VisionPipeline:
             if frame_idx % 100 == 0:
                 self.tracker.prune_lost()
 
-            frame_idx += 1
+            processed_frames += 1
+            frame_idx += stride
 
         cap.release()
 
-        # Team assignment
-        if team_assignment == "position":
+        # Team assignment: jersey evidence first, position split only as an
+        # explicitly reported fallback. Team labels remain anonymous.
+        team_assignments, team_assignment_info = self.team_classifier.classify()
+        if team_assignments:
+            self.tracker.assign_teams(team_assignments)
+        else:
             self.tracker.assign_teams_by_position(width)
 
         # Build sports graph
@@ -171,32 +212,54 @@ class VisionPipeline:
         elapsed = time.time() - start_time
 
         # Compile results
+        video_info = {
+            "path": video_path,
+            "fps": fps,
+            "total_frames": total_frames,
+            "width": width,
+            "height": height,
+            "duration": round(total_frames / fps, 2) if fps > 0 else 0,
+        }
+        analysis_info = {
+            "frames_processed": len(all_frame_results),
+            "frame_stride": stride,
+            "device": self.config.device,
+            "model": self.config.detection_model_path,
+            "tracking": self.config.tracking_backend,
+            "pose_enabled": self.config.pose_enabled,
+            "processing_time_seconds": round(elapsed, 2),
+        }
+        replay_artifact = self._build_replay_artifact(
+            video_info=video_info,
+            analysis_info=analysis_info,
+        )
         result = {
             "status": "success",
-            "video_info": {
-                "path": video_path,
-                "fps": fps,
-                "total_frames": total_frames,
-                "width": width,
-                "height": height,
-                "duration": round(total_frames / fps, 2) if fps > 0 else 0,
-            },
-            "analysis_info": {
-                "frames_processed": len(all_frame_results),
-                "frame_stride": stride,
-                "device": self.config.device,
-                "model": self.config.detection_model_path,
-                "tracking": self.config.tracking_backend,
-                "pose_enabled": self.config.pose_enabled,
-                "processing_time_seconds": round(elapsed, 2),
-            },
+            "replay_artifact": replay_artifact,
+            "video_info": video_info,
+            "analysis_info": analysis_info,
             "players": {
-                str(tid): self.tracker.get_track_summary(tid, fps)
-                for tid in self.tracker.tracks
+                str(tid): {**(self.tracker.get_track_summary(tid, fps) or {}), "calibration_validated": False}
+                for tid, track in self.tracker.tracks.items()
+                if track.positions and track.positions[0].get("class_id") == 0
             },
             "formation": self.tracker.get_formation_map(width, height),
+            "positioning_evidence": {
+                "status": "image_space_only",
+                "provenance": "derived",
+                "coordinate_space": "normalized_image",
+                "pitch_coordinates": "unavailable",
+                "physical_distances_and_speeds": "unavailable",
+                "note": "Broadcast pitch landmarks were not independently validated; positions are normalized image coordinates only.",
+            },
+            "team_assignment": team_assignment_info,
+            "calibration": {"validated": False, "is_calibrated": False, "status": "not_validated"},
+            "confirmed_identities": {},
             "events": self.event_extractor.get_timeline(),
             "event_counts": self._count_events(),
+            "ball_evidence": self.event_extractor.get_ball_evidence(),
+            "ball_observations": self.event_extractor.get_ball_observations(),
+            "tracking_quality": self._tracking_quality(fps),
             "graph": self._graph_builder.get_graph_ready_output(),
             "frames": all_frame_results[-10:] if len(all_frame_results) > 10 else all_frame_results,
         }
@@ -221,6 +284,8 @@ class VisionPipeline:
         detections = self.detector.detect_frame(frame)
 
         # Track (if detections have track_ids from YOLO track mode)
+        self.tracker._frame_width = frame.shape[1]
+        self.tracker._frame_height = frame.shape[0]
         self.tracker.update_from_results(detections, frame_number, timestamp, fps)
 
         # Pose
@@ -311,6 +376,27 @@ class VisionPipeline:
             "video_info": result["video_info"],
         }
 
+    def _build_replay_artifact(self, video_info: Optional[dict] = None, analysis_info: Optional[dict] = None) -> Optional[dict]:
+        """Build the compact replay artifact without changing run semantics."""
+        if not self._replay_frame_observations:
+            return None
+        tracks = []
+        for tid, track in self.tracker.tracks.items():
+            if track.positions and track.positions[0].get("class_id") == COCOClasses.PERSON:
+                tracks.append({"track_id": tid, "team": track.team, "player_id": None})
+        try:
+            from db.replay_artifact import build_replay_artifact
+        except Exception:
+            return None
+        return build_replay_artifact(
+            match_id="pending",
+            run_id="pending",
+            observations_by_frame=self._replay_frame_observations,
+            tracks=tracks,
+            calibration={"is_calibrated": False, "validated": False, "status": "not_validated"},
+            confirmed_identities={},
+        )
+
     def _count_events(self) -> dict:
         """Count events by type."""
         counts = {}
@@ -318,6 +404,26 @@ class VisionPipeline:
             etype = event.event_type
             counts[etype] = counts.get(etype, 0) + 1
         return counts
+
+    def _tracking_quality(self, fps: float) -> dict:
+        """Summarize measured person-track quality without claiming identity."""
+        tracks = [
+            t for t in self.tracker.tracks.values()
+            if t.positions and t.positions[0].get("class_id") == 0
+        ]
+        summaries = [self.tracker.get_track_summary(t.track_id, fps) for t in tracks]
+        summaries = [s for s in summaries if s]
+        return {
+            "person_tracks": len(summaries),
+            "mean_frames_visible": round(sum(s["frames_visible"] for s in summaries) / len(summaries), 2)
+            if summaries else 0.0,
+            "mean_detection_confidence": round(sum(s["mean_detection_confidence"] for s in summaries) / len(summaries), 3)
+            if summaries else 0.0,
+            "tracks_with_gaps": sum(1 for s in summaries if s["max_observation_gap_seconds"] > (1.0 / max(fps, 1))),
+            "provenance": "verified",
+            "identity_confirmed": False,
+            "note": "Measured ByteTrack observations; track_id is not player identity.",
+        }
 
     def reset(self):
         """Reset all subsystems and free memory."""

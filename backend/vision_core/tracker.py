@@ -75,6 +75,8 @@ class SportsTracker:
                 "center": det.center,
                 "confidence": det.confidence,
                 "class_id": det.class_id,
+                "frame_width": getattr(self, "_frame_width", None),
+                "frame_height": getattr(self, "_frame_height", None),
             }
 
             if tid not in self.tracks:
@@ -162,7 +164,8 @@ class SportsTracker:
         """Get all currently active (visible) players."""
         players = []
         for tid, track in self.tracks.items():
-            if track.is_active and track.latest_position:
+            if (track.is_active and track.latest_position
+                    and track.latest_position.get("class_id") == COCOClasses.PERSON):
                 pos = track.latest_position
                 vel = track.latest_velocity
                 players.append({
@@ -184,7 +187,7 @@ class SportsTracker:
         team1, team2 = [], []
         for tid, track in self.tracks.items():
             pos = track.latest_position
-            if not pos:
+            if not pos or pos.get("class_id") != COCOClasses.PERSON:
                 continue
             cx, cy = pos["center"]
             player = {
@@ -229,6 +232,14 @@ class SportsTracker:
         for vel in track.velocities:
             speeds.append(vel["speed"])
 
+        timestamps = [p.get("timestamp") for p in track.positions if p.get("timestamp") is not None]
+        observation_gaps = [b - a for a, b in zip(timestamps, timestamps[1:]) if b >= a]
+        confidences = [p.get("confidence", 0.0) for p in track.positions]
+        image_x = [p["center"][0] for p in track.positions]
+        image_y = [p["center"][1] for p in track.positions]
+        frame_width = max((p.get("frame_width") or 0 for p in track.positions), default=0)
+        frame_height = max((p.get("frame_height") or 0 for p in track.positions), default=0)
+
         # Get class_name from first position if available
         class_name = None
         if track.positions:
@@ -250,6 +261,16 @@ class SportsTracker:
             "max_speed_mps": round(max(speeds), 2) if speeds else 0,
             "velocity_samples": len(track.velocities),
             "acceleration_samples": len(track.accelerations),
+            "first_seen_timestamp": round(timestamps[0], 3) if timestamps else None,
+            "last_seen_timestamp": round(timestamps[-1], 3) if timestamps else None,
+            "max_observation_gap_seconds": round(max(observation_gaps), 3) if observation_gaps else 0.0,
+            "mean_detection_confidence": round(sum(confidences) / len(confidences), 3) if confidences else 0.0,
+            "image_position": {
+                "mean_x": round(sum(image_x) / len(image_x) / frame_width, 4) if frame_width else None,
+                "mean_y": round(sum(image_y) / len(image_y) / frame_height, 4) if frame_height else None,
+                "provenance": "derived",
+                "coordinate_space": "normalized_image",
+            },
         }
 
     def reset(self):

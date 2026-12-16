@@ -5,6 +5,7 @@ Single source of truth for all vision parameters.
 """
 
 import torch
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -94,15 +95,28 @@ class VisionConfig:
 
     @property
     def detection_model_path(self) -> str:
-        return f"{self.model_name}{self.model_size}.pt"
+        """Resolve bundled weights independently of the process cwd.
+
+        The API is commonly started from the repository root (or by a
+        process manager), while the weights live beside ``backend/main.py``.
+        Returning the existing absolute asset path prevents an accidental
+        network download in production.
+        """
+        filename = f"{self.model_name}{self.model_size}.pt"
+        bundled = Path(__file__).resolve().parents[1] / filename
+        return str(bundled) if bundled.exists() else filename
 
     @property
     def pose_model_path(self) -> str:
-        return f"{self.model_name}{self.pose_model_size}-pose.pt"
+        filename = f"{self.model_name}{self.pose_model_size}-pose.pt"
+        bundled = Path(__file__).resolve().parents[1] / filename
+        return str(bundled) if bundled.exists() else filename
 
     @property
     def seg_model_path(self) -> str:
-        return f"{self.model_name}{self.pose_model_size}-seg.pt"
+        filename = f"{self.model_name}{self.pose_model_size}-seg.pt"
+        bundled = Path(__file__).resolve().parents[1] / filename
+        return str(bundled) if bundled.exists() else filename
 
     def __post_init__(self):
         if self.model_size not in ("n", "s", "m", "l", "x"):
