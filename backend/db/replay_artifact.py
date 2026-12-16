@@ -23,26 +23,30 @@ def _rounded(value: Any, digits: int = 5) -> Optional[float]:
         return None
 
 
-def _normalized_pitch_x(value: Optional[float]) -> Optional[float]:
-    """Convert centered meters (-52.5..52.5) to 0..1 pitch coordinates."""
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not -52.5 <= x <= 52.5:
-        return None
-    return round((x + 52.5) / 105.0, 5)
+DEFAULT_PITCH_LENGTH_M = 105.0
+DEFAULT_PITCH_WIDTH_M = 68.0
 
 
-def _normalized_pitch_y(value: Optional[float]) -> Optional[float]:
-    """Convert centered meters (-34..34) to 0..1 pitch coordinates."""
+def _normalized_pitch(value: Optional[float], extent: float) -> Optional[float]:
+    """Centred metres (-extent/2..extent/2) -> 0..1 along that pitch axis."""
     try:
-        y = float(value)
+        v = float(value)
+        extent = float(extent)
     except (TypeError, ValueError):
         return None
-    if not -34.0 <= y <= 34.0:
+    if extent <= 0 or not -extent / 2 <= v <= extent / 2:
         return None
-    return round((y + 34.0) / 68.0, 5)
+    return round((v + extent / 2) / extent, 5)
+
+
+def _normalized_pitch_x(value: Optional[float], length_m: float = DEFAULT_PITCH_LENGTH_M) -> Optional[float]:
+    """Centred metres along the length -> 0..1 (default pitch 105 m)."""
+    return _normalized_pitch(value, length_m)
+
+
+def _normalized_pitch_y(value: Optional[float], width_m: float = DEFAULT_PITCH_WIDTH_M) -> Optional[float]:
+    """Centred metres across the width -> 0..1 (default pitch 68 m)."""
+    return _normalized_pitch(value, width_m)
 
 
 def build_replay_artifact(
@@ -54,8 +58,15 @@ def build_replay_artifact(
     calibration: Optional[dict],
     confirmed_identities: Optional[Dict[str, int]] = None,
     max_interpolation_gap_sec: float = DEFAULT_MAX_INTERPOLATION_GAP_SEC,
+    pitch_length_m: float = DEFAULT_PITCH_LENGTH_M,
+    pitch_width_m: float = DEFAULT_PITCH_WIDTH_M,
 ) -> dict:
-    """Build a compact replay artifact from the existing frame observations."""
+    """Build a compact replay artifact from the existing frame observations.
+
+    Observation ``pitch`` values are centred metres on a pitch of
+    ``pitch_length_m`` x ``pitch_width_m`` (the analysis' configured size);
+    they are stored as 0..1 fractions of that pitch, and the size is recorded.
+    """
     normalized: List[dict] = []
     for obs in observations_by_frame or []:
         timestamp = _rounded(obs.get("timestamp") if obs.get("timestamp") is not None else obs.get("timestamp_sec"), 3)
@@ -82,8 +93,8 @@ def build_replay_artifact(
         row["class_id"] = _rounded(obs.get("class_id"), 0)
         pitch = obs.get("pitch")
         if isinstance(pitch, dict) and pitch.get("x") is not None and pitch.get("y") is not None:
-            x = _normalized_pitch_x(pitch["x"])
-            y = _normalized_pitch_y(pitch["y"])
+            x = _normalized_pitch_x(pitch["x"], pitch_length_m)
+            y = _normalized_pitch_y(pitch["y"], pitch_width_m)
             if x is not None and y is not None:
                 row["pitch"] = {"x": x, "y": y}
                 row["calibration_applied"] = True
@@ -121,6 +132,9 @@ def build_replay_artifact(
         "calibration": calibration_payload,
         "confirmed_identities": deepcopy(confirmed_identities or {}),
         "max_interpolation_gap_sec": float(max_interpolation_gap_sec),
+        "pitch_length_m": float(pitch_length_m),
+        "pitch_width_m": float(pitch_width_m),
+        "pitch_coordinate_space": "fraction_of_pitch: x=0 goal A .. 1 goal B, y=0 .. 1 across",
         "provenance": "real_tracking_replay",
     }
 

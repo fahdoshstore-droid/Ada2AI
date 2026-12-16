@@ -510,18 +510,15 @@ class VisionPipeline:
         }
 
     def _replay_pitch(self, xy) -> Optional[dict]:
-        """Canonical metres -> centred metres on the replay's 105x68 scale.
+        """Canonical metres -> centred metres of the configured pitch.
 
-        ``db.replay_artifact`` normalises centred metres assuming 105x68, so
-        positions are rescaled to keep the pitch fraction correct for any
-        configured pitch size.
+        The replay artifact is built with this pitch's size, so no rescaling
+        to 105x68 is needed.
         """
         if xy is None:
             return None
         cx, cy = self.geometry.to_centered(xy[0], xy[1])
-        return {"x": cx * 105.0 / self.geometry.length,
-                "y": cy * 68.0 / self.geometry.width,
-                "provenance": "homography"}
+        return {"x": cx, "y": cy, "provenance": "homography"}
 
     def _build_replay_artifact(self, video_info: Optional[dict] = None, analysis_info: Optional[dict] = None,
                                calibration: Optional[dict] = None) -> Optional[dict]:
@@ -543,6 +540,8 @@ class VisionPipeline:
             tracks=tracks,
             calibration=calibration or {"is_calibrated": False, "validated": False, "status": "not_validated"},
             confirmed_identities={},
+            pitch_length_m=self.geometry.length,
+            pitch_width_m=self.geometry.width,
         )
 
     def _count_events(self) -> dict:
