@@ -95,8 +95,8 @@ def test_too_few_features_is_not_available_not_a_guess():
     # nothing left over to check the labelling with.
     img, _ = render(Camera(target=(52.5, 18), focal=2600), seed=3)
     fc = calibrate_frame(img)
-    assert not fc.validated
-    assert "features" in fc.calibration.reason
+    assert not fc.validated and fc.calibration.status == NOT_AVAILABLE
+    assert fc.calibration.reason
 
 
 def test_random_broadcast_views_success_rate_and_no_wrong_answers():

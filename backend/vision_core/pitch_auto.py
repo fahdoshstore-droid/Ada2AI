@@ -81,7 +81,7 @@ class AutoCalibrationParams:
     track_memory_frames: int = 5            # keep tracking from the last good frame this long
     top_hypotheses: int = 12                # refined after scoring
     min_model_on_lines: float = 0.80        # share of projected markings on white pixels
-    min_lines_explained: float = 0.65       # share of white pixels near a projected marking
+    min_lines_explained: float = 0.60       # share of detected segment length on a marking
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -357,9 +357,9 @@ def _merge_segments(segs: np.ndarray, w: int) -> List[DetectedLine]:
             # the centre circle, both near Y=43 m) are different features.
             d = np.array([-l[1], l[0]])
             t_seg = sorted((d @ [x1, y1], d @ [x2, y2]))
-            if t_seg[0] > c["t_hi"] + gap_tol or t_seg[1] < c["t_lo"] - gap_tol:
+            t_c = np.array(c["pts"]) @ d   # cluster extent along the CURRENT direction
+            if t_seg[0] > t_c.max() + gap_tol or t_seg[1] < t_c.min() - gap_tol:
                 continue
-            c["t_lo"], c["t_hi"] = min(c["t_lo"], t_seg[0]), max(c["t_hi"], t_seg[1])
             c["pts"].extend([(x1, y1), (x2, y2)])
             c["support"] += math.hypot(x2 - x1, y2 - y1)
             vx, vy, x0, y0 = cv2.fitLine(np.array(c["pts"], np.float32), cv2.DIST_L2, 0, 0.01, 0.01).ravel()
@@ -367,10 +367,7 @@ def _merge_segments(segs: np.ndarray, w: int) -> List[DetectedLine]:
             placed = True
             break
         if not placed:
-            l0 = _hline((x1, y1), (x2, y2))
-            d0 = np.array([-l0[1], l0[0]])
-            ta, tb = sorted((d0 @ [x1, y1], d0 @ [x2, y2]))
-            clusters.append({"angle": ang, "line": l0, "t_lo": ta, "t_hi": tb,
+            clusters.append({"angle": ang, "line": _hline((x1, y1), (x2, y2)),
                              "pts": [(x1, y1), (x2, y2)],
                              "support": math.hypot(x2 - x1, y2 - y1)})
     lines: List[DetectedLine] = []
@@ -482,14 +479,36 @@ def _vanishing_point(lines: List[DetectedLine], tol: float) -> Optional[np.ndarr
 def _split_families(lines: List[DetectedLine], w: int = 1280) -> None:
     """Along-length (constant Y) vs across (constant X) lines.
 
-    Start from the angle to the horizontal (broadcast touchlines are near
-    horizontal), then let each family's vanishing point, when at least three
-    lines support it, reclaim lines the angle got wrong (a goal line seen
-    from the halfway camera can lean well over 30 degrees).
+    Primary: vanishing points. The best-supported vanishing point (>= 3
+    lines) defines one family; the remaining lines form the other (refined by
+    their own vanishing point when they have one). The family whose lines are
+    on average nearer the horizontal is the along-length one (touchlines and
+    box sides on a main-stand camera). Fallback with too few lines: the first
+    clear gap in the angle to the horizontal.
     """
+    if not lines:
+        return
+    tol = max(2.5, w / 400.0)
+    v1 = _vanishing_point(lines, tol)
+    if v1 is not None:
+        rest = [l for l in lines if _vp_deviation(l, v1) >= tol]
+        v2 = _vanishing_point(rest, tol) if len(rest) >= 3 else None
+        if v2 is not None:
+            # Every line joins the vanishing point it fits better.
+            g1 = [l for l in lines if _vp_deviation(l, v1) <= _vp_deviation(l, v2)]
+            rest = [l for l in lines if _vp_deviation(l, v1) > _vp_deviation(l, v2)]
+        else:
+            g1 = [l for l in lines if _vp_deviation(l, v1) < tol]
+        dev1 = np.average([l.deviation_from_horizontal for l in g1], weights=[l.length for l in g1])
+        dev2 = (np.average([l.deviation_from_horizontal for l in rest], weights=[l.length for l in rest])
+                if rest else 90.0)
+        fam1, fam2 = (FAMILY_Y, FAMILY_X) if dev1 <= dev2 else (FAMILY_X, FAMILY_Y)
+        for l in g1:
+            l.family = fam1
+        for l in rest:
+            l.family = fam2
+        return
     devs = sorted(l.deviation_from_horizontal for l in lines)
-    # The first clear gap above the near-horizontal cluster separates the
-    # families (box fronts and goal lines can lean anywhere from ~30 to 90 deg).
     threshold = 30.0
     for a, b in zip(devs, devs[1:]):
         mid = (a + b) / 2
@@ -498,24 +517,6 @@ def _split_families(lines: List[DetectedLine], w: int = 1280) -> None:
             break
     for l in lines:
         l.family = FAMILY_Y if l.deviation_from_horizontal < threshold else FAMILY_X
-    tol = max(2.5, w / 400.0)
-    for _ in range(2):
-        vps = {fam: _vanishing_point([l for l in lines if l.family == fam], tol) for fam in (FAMILY_Y, FAMILY_X)}
-        changed = False
-        for l in lines:
-            dev = {fam: _vp_deviation(l, v) for fam, v in vps.items() if v is not None}
-            ok = [fam for fam, d in dev.items() if d < tol]
-            if len(ok) == 1:
-                target = ok[0]
-            elif not ok and len(dev) == 1:
-                # Only one family has a vanishing point and this line misses it.
-                target = FAMILY_X if FAMILY_Y in dev else FAMILY_Y
-            else:
-                continue
-            if target != l.family:
-                l.family, changed = target, True
-        if not changed:
-            break
 
 
 def extract_pitch_features(frame_bgr: np.ndarray) -> PitchFeatures:
@@ -702,8 +703,8 @@ class _Matcher:
 
         model_on_lines: fraction of the pitch markings projected into the
         visible grass that land on detected white-line pixels.
-        lines_explained: fraction of white-line pixels within ``radius`` of a
-        projected marking.
+        lines_explained: length-weighted share of detected straight segments
+        lying within ``radius`` of a projected marking.
         """
         h, w = self.f.shape
         Hinv = np.linalg.inv(H)
@@ -721,11 +722,19 @@ class _Matcher:
             return 0.0, 0.0, 0
         dist = self.f.distance_to_line_pixels()
         on = float(np.mean(dist[yi, xi] <= radius))
+        # Share of detected straight-segment length that a projected marking
+        # explains (raw white pixels would count kits, ad text and logos).
         canvas = np.zeros((h, w), np.uint8)
         canvas[yi, xi] = 255
-        canvas = cv2.dilate(canvas, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(radius) + 3,) * 2))
-        lm = self.f.line_mask > 0
-        explained = float(np.count_nonzero(lm & (canvas > 0))) / max(1, int(np.count_nonzero(lm)))
+        near = cv2.dilate(canvas, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(radius) + 3,) * 2)) > 0
+        tot = hit = 0.0
+        for l in self.lines:
+            pts = l.samples(max(2, int(l.length / 4)))
+            xs = np.clip(pts[:, 0].astype(int), 0, w - 1)
+            ys = np.clip(pts[:, 1].astype(int), 0, h - 1)
+            tot += l.length
+            hit += l.length * float(np.mean(near[ys, xs]))
+        explained = hit / tot if tot > 0 else 0.0
         return on, explained, n
 
     # -- hypothesis generation ---------------------------------------------
