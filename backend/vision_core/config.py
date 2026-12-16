@@ -108,6 +108,11 @@ class VisionConfig:
     # Without a manual calibration, detect and label pitch lines per shot
     # (vision_core.pitch_auto). Frames that fail verification stay NOT_AVAILABLE.
     auto_pitch_calibration: bool = True
+    # Ball: tiled (slicing-aided) detection with the same model, then a ball
+    # track that links detections and fills gaps up to this many seconds.
+    ball_tiled_detection: bool = True
+    ball_tile_confidence: float = 0.15
+    ball_max_gap_seconds: float = 0.5
     # Seconds (video time) at which the second half starts; None = one period.
     second_half_start_seconds: Optional[float] = None
     # True if team 1 attacks the canonical X=L goal in the first half.

@@ -81,6 +81,7 @@ class EventExtractor:
         self.events: List[SemanticEvent] = []
         self.possession = PossessionTracker(space=self.space)
         self._ball_observations: List[dict] = []
+        self.ball_sources: Dict[int, str] = {}   # frame -> ball source (set by the pipeline)
         self.reset()
 
     # ── setup ──────────────────────────────────────────────────
@@ -177,7 +178,10 @@ class EventExtractor:
                 "center": [round(float(v), 3) for v in ball_det.center],
                 "confidence": round(float(ball_det.confidence), 4),
                 "class_id": ball_det.class_id,
-                "provenance": "VERIFIED detector observation; not validated event evidence",
+                "source": self.ball_sources.get(frame_number, "detected_full_frame"),
+                "provenance": ("INTERPOLATED between two detections of one ball track; not observed"
+                               if self.ball_sources.get(frame_number) == "interpolated" else
+                               "VERIFIED detector observation; not validated event evidence"),
             })
             self._ball_frames += 1
             self._ball_confidences.append(ball_det.confidence)

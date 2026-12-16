@@ -31,6 +31,16 @@ from .graph import SportsGraphBuilder
 from .team_classifier import KitColourTeamClassifier
 from .pitch import MatchOrientation, PitchCalibrationSet, PitchGeometry
 from .pitch_auto import AutoCalibrationParams, AutoPitchCalibrator
+from .ball import (SOURCE_FULL, SOURCE_TILED, BallCandidate, BallTrack, TiledBallDetector,
+                   grass_around, to_detection)
+
+
+def _iou(a, b) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
 
 
 class VisionPipeline:
@@ -115,6 +125,9 @@ class VisionPipeline:
 
         frame_idx = 0
         all_frame_results = []
+        ball_track = BallTrack(width or 1, max_gap_frames=max(1, int(round(self.config.ball_max_gap_seconds * fps))))
+        tiled_ball = (TiledBallDetector(model, device=self.config.device, conf=self.config.ball_tile_confidence)
+                      if self.config.ball_tiled_detection and hasattr(model, "predict") else None)
 
         # Use YOLO track mode for persistent IDs
         results = model.track(
@@ -152,6 +165,18 @@ class VisionPipeline:
                     detections.append(det)
 
             frame_image = getattr(r, "orig_img", None)
+
+            # Ball candidates: full-frame detections + tiled detections, kept
+            # only on grass; the ball track picks one per frame after the loop.
+            ball_cands = [BallCandidate(frame_idx, timestamp, tuple(d.bbox), d.confidence, SOURCE_FULL)
+                          for d in detections if d.is_ball]
+            if tiled_ball is not None and frame_image is not None:
+                for bbox, conf in tiled_ball.detect(frame_image):
+                    if not any(_iou(bbox, c.bbox) > 0.3 for c in ball_cands):
+                        ball_cands.append(BallCandidate(frame_idx, timestamp, bbox, conf, SOURCE_TILED))
+            if frame_image is not None:
+                ball_cands = [c for c in ball_cands if grass_around(frame_image, c.bbox)]
+            ball_track.add_frame(frame_idx, ball_cands)
             if frame_image is not None:
                 for det in detections:
                     if det.is_person:
@@ -258,7 +283,16 @@ class VisionPipeline:
         }
         if calibration_set.validated:
             self.event_extractor.configure(self.geometry, orientation)
+        # One ball per frame from the ball track (detected or interpolated).
+        ball_by_frame = ball_track.resolve()
+        buffered = {f for f, _, _, _ in frame_buffer}
+        ball_by_frame = {f: c for f, c in ball_by_frame.items() if f in buffered}
+        ball_tracking = ball_track.stats(ball_by_frame, len(frame_buffer))
+        self.event_extractor.ball_sources = {f: c.source for f, c in ball_by_frame.items()}
         for f_idx, ts, dets, _ in frame_buffer:
+            dets = [d for d in dets if not d.is_ball]
+            if f_idx in ball_by_frame:
+                dets.append(to_detection(ball_by_frame[f_idx]))
             self.event_extractor.process_frame(
                 frame_number=f_idx,
                 timestamp=ts,
@@ -356,7 +390,7 @@ class VisionPipeline:
             "confirmed_identities": {},
             "events": self.event_extractor.get_timeline(),
             "event_counts": self._count_events(),
-            "ball_evidence": self.event_extractor.get_ball_evidence(),
+            "ball_evidence": {**self.event_extractor.get_ball_evidence(), "tracking": ball_tracking},
             "ball_observations": self.event_extractor.get_ball_observations(),
             "tracking_quality": self._tracking_quality(fps),
             "graph": self._graph_builder.get_graph_ready_output(),
