@@ -156,17 +156,12 @@ export default function ScoutIntelligence() {
   }, []);
 
   // ── Styles ──────────────────────────────
-  const styles: Record<string, React.CSSProperties> = {
+  const styles = {
     container: { background: "#0a0e1a", color: "#e2e8f0", minHeight: "100vh", fontFamily: "system-ui, -apple-system, sans-serif", padding: 16 },
     header: { borderBottom: "1px solid #1e293b", marginBottom: 16, paddingBottom: 12 },
     title: { fontSize: 22, fontWeight: 800, color: "#00ff88", marginBottom: 4 },
     subtitle: { fontSize: 12, color: "#64748b" },
     tabBar: { display: "flex", gap: 2, background: "#111827", borderRadius: 8, padding: 3, marginBottom: 16, overflowX: "auto" as const },
-    tab: (active: boolean) => ({
-      flex: 1, padding: "8px 4px", borderRadius: 6, textAlign: "center" as const, fontSize: 12,
-      cursor: "pointer", background: active ? "#00ff8820" : "transparent", color: active ? "#00ff88" : "#64748b",
-      fontWeight: active ? 700 : 400, transition: "all 0.2s",
-    }),
     card: { background: "#111827", borderRadius: 10, padding: 16, marginBottom: 12, border: "1px solid #1e293b" },
     cardTitle: { fontSize: 14, fontWeight: 700, color: "#00ff88", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 },
     inputRow: { display: "flex", gap: 8, marginBottom: 12, alignItems: "center" },
@@ -177,7 +172,13 @@ export default function ScoutIntelligence() {
     empty: { color: "#475569", fontSize: 13, textAlign: "center" as const, padding: 24 },
     evidence: { fontSize: 11, color: "#94a3b8", marginTop: 4, lineHeight: 1.5 },
     risk: { color: "#fbbf24", fontSize: 11, marginTop: 2 },
-  };
+  } satisfies Record<string, React.CSSProperties>;
+
+  const tabStyle = (active: boolean): React.CSSProperties => ({
+    flex: 1, padding: "8px 4px", borderRadius: 6, textAlign: "center", fontSize: 12,
+    cursor: "pointer", background: active ? "#00ff8820" : "transparent", color: active ? "#00ff88" : "#64748b",
+    fontWeight: active ? 700 : 400, transition: "all 0.2s",
+  });
 
   // ── Render Tabs ────────────────────────
 
@@ -320,7 +321,7 @@ export default function ScoutIntelligence() {
     </div>
   );
 
-  const tabRenderers: Record<TabId, () => JSX.Element> = {
+  const tabRenderers: Record<TabId, () => React.ReactElement> = {
     profile: renderProfile,
     fit: renderFit,
     roles: renderRoles,
@@ -338,7 +339,7 @@ export default function ScoutIntelligence() {
 
       <div style={styles.tabBar}>
         {TABS.map(t => (
-          <div key={t.id} style={styles.tab(tab === t.id)} onClick={() => setTab(t.id)}>
+          <div key={t.id} style={tabStyle(tab === t.id)} onClick={() => setTab(t.id)}>
             {t.icon} {t.label}
           </div>
         ))}

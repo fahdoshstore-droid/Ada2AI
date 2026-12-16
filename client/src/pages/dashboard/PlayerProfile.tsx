@@ -1,3 +1,4 @@
+import SportIdentityBadge from '@/components/SportIdentityBadge'
 /**
  * PlayerProfile - Player profile edit and view page
  */
@@ -98,6 +99,7 @@ export default function PlayerProfile() {
     <DashboardLayout>
       <div style={{ maxWidth: '800px' }}>
         <BackButton fallbackRoute="/dashboard" />
+        <SportIdentityBadge profileId={user?.id} />
         {/* Header */}
         <div style={{
           display: 'flex',

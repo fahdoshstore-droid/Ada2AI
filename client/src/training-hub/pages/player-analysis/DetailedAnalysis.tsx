@@ -38,70 +38,77 @@ const EXTRACTION_STEPS: ExtractionStep[] = [
   { id: 'analyze', label: 'التحليل العميق', subLabel: 'Multi-layer neural network', icon: Activity, status: 'pending', progress: 0 },
 ]
 
-const generateDetailedResult = (fileName: string): PlayerAnalysisResult => ({
-  playerName: 'محمد العتيبي',
-  jerseyNumber: '7',
-  position: 'مهاجم',
-  overallRating: 89,
-  metrics: {
-    speed: 92,
-    acceleration: 90,
-    agility: 88,
-    technique: 87,
-    passing: 84,
-    vision: 85,
-    physical: 86,
-    stamina: 88,
-  },
-  highlights: [
-    {
-      timestamp: '03:22',
-      description: 'سجل هدفاً رائعاً بعد مراوغة مذهلة لـ3 لاعبين',
-      type: 'strength',
+/**
+ * Extract a frame from a video as base64 (client-side).
+ */
+async function extractFrame(file: File): Promise<{ imageData: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    video.muted = true
+    const url = URL.createObjectURL(file)
+    video.onloadedmetadata = () => { video.currentTime = Math.min(video.duration * 0.25, 2.0) }
+    video.onseeked = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = video.videoWidth || 640
+      canvas.height = video.videoHeight || 480
+      const ctx = canvas.getContext('2d')
+      if (!ctx) { URL.revokeObjectURL(url); reject(new Error('Canvas not supported')); return }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+      URL.revokeObjectURL(url)
+      resolve({ imageData: dataUrl.split(',')[1], mimeType: 'image/jpeg' })
+    }
+    video.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to load video')) }
+    video.src = url
+  })
+}
+
+/**
+ * Call the LLM (Claude Vision) analysis endpoint.
+ * This is NOT computer vision — clearly labeled as LLM interpretation.
+ */
+async function callDetailedAnalysisAPI(file: File): Promise<PlayerAnalysisResult> {
+  const { imageData, mimeType } = await extractFrame(file)
+  const res = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageData, mimeType }),
+  })
+  if (!res.ok) throw new Error(`LLM API returned ${res.status}`)
+  const data = await res.json()
+  const report = data.report ?? data
+  return {
+    playerName: report.playerName ?? report.player_name ?? '—',
+    jerseyNumber: report.jerseyNumber ?? report.jersey_number,
+    position: report.recommendation?.bestPosition ?? report.position,
+    overallRating: report.overallRating ?? report.overall_rating ?? 0,
+    metrics: {
+      speed: report.athleticIndicators?.speed?.score ?? 0,
+      acceleration: report.athleticIndicators?.speed?.score ?? 0,
+      agility: report.athleticIndicators?.agility?.score ?? 0,
+      technique: report.technicalIndicators?.technique?.score ?? 0,
+      passing: report.technicalIndicators?.passing?.score ?? 0,
+      vision: report.mentalIndicators?.decisionMaking?.score ?? 0,
+      physical: report.athleticIndicators?.strength?.score ?? 0,
+      stamina: report.athleticIndicators?.endurance?.score ?? 0,
     },
-    {
-      timestamp: '07:15',
-      description: 'تسديدة قوية من خارج المنطقة تلامس العارضة',
-      type: 'notable',
-    },
-    {
-      timestamp: '11:30',
-      description: 'استلام ممتاز للكرة بظهر القدم وتحويل اتجاه اللعب',
-      type: 'strength',
-    },
-    {
-      timestamp: '18:45',
-      description: 'فرصة تحسين: التمريرة كانت متأخرة بـ0.5 ثانية',
-      type: 'improvement',
-    },
-    {
-      timestamp: '24:10',
-      description: 'انطلاقة سريعة 30 متر بسرعة 32.5 كم/س',
-      type: 'strength',
-    },
-    {
-      timestamp: '31:20',
-      description: 'تمريرة حاسمة للزميل في موقف انفراد تام',
-      type: 'strength',
-    },
-  ],
-  heatmapData: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImgiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDA4OGZmIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBkNGZmIi8+PC9saW5ZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjMDQxMzI5Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIxNTAiIHI9IjMwIiBmaWxsPSJ1cmwoI2gpIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSI1MCIgcj0iNDAiIGZpbGw9InVybCgjaCkiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEwMCIgcj0iNTAiIGZpbGw9InVybCgjaCkiIG9wYWNpdHk9IjAuNCIvPjwvc3ZnPg==',
-  movementData: Array.from({ length: 50 }, (_, i) => ({
-    x: Math.sin(i * 0.2) * 40 + 50,
-    y: Math.cos(i * 0.15) * 30 + 50,
-    speed: 15 + Math.random() * 20,
-  })),
-  aiInsights: [
-    'اللاعب يمتاز بسرعة انفجارية عالية تصل إلى 32.5 كم/س في أول 5 أمتار',
-    'حركة اللاعب على الملعب تظهر تمركزاً ذكياً بين خطي الدفاع والوسط',
-    'نسبة التحولات الناجحة من الدفاع للهجوم: 78% - ممتاز',
-    'اللاعب يحتاج لتحسين التمرير تحت الضغط في الثلث الأخير من الملعب',
-    'قدرة اللاعب على الفوز بالكرات الهوائية: 68% - جيد',
-    'التحرك بدون كرة ممتاز مع إيجاد مساحات في مناطق الخطر',
-  ],
-  extractedFrames: Array.from({ length: 8 }, (_, i) =>
-    `https://picsum.photos/300/200?random=${i + 100}`
-  ),
+    highlights: [],
+    aiInsights: [
+      '⚠️ تحليل LLM (Claude Vision) لصورة واحدة — ليس قياس رؤية حاسوبية',
+      ...(report.recommendation?.scoutNote ? [report.recommendation.scoutNote] : []),
+      ...(report.confidence?.reason ? [report.confidence.reason] : []),
+    ],
+  }
+}
+
+// HONEST empty result when API is unavailable — no fake data
+const emptyResult = (): PlayerAnalysisResult => ({
+  playerName: '—',
+  overallRating: 0,
+  metrics: { speed: 0, acceleration: 0, agility: 0, technique: 0, passing: 0, vision: 0, physical: 0, stamina: 0 },
+  highlights: [],
+  aiInsights: ['⚠️ تحليل LLM غير متاح — لا توجد بيانات CV'],
 })
 
 function DetailedAnalysis({ file, onProgress, onComplete }: DetailedAnalysisProps) {
@@ -134,7 +141,7 @@ function DetailedAnalysis({ file, onProgress, onComplete }: DetailedAnalysisProp
           )
         )
 
-        const stepDuration = 3000 + Math.random() * 4000
+        const stepDuration = 2000 // Fixed duration — not random
         const updateInterval = 100
         const progressPerUpdate = 100 / (stepDuration / updateInterval)
 
@@ -163,10 +170,14 @@ function DetailedAnalysis({ file, onProgress, onComplete }: DetailedAnalysisProp
         )
       }
 
-      setTimeout(() => {
-        const result = generateDetailedResult(file.name)
+      // Call real LLM API — NO MOCK DATA
+      try {
+        const result = await callDetailedAnalysisAPI(file)
         onComplete(result)
-      }, 1000)
+      } catch (err) {
+        console.error('LLM Analysis API error:', err)
+        onComplete(emptyResult())
+      }
     }
 
     processSteps()

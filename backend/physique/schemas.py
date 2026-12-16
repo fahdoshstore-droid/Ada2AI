@@ -89,6 +89,49 @@ class CheckInReportResponse(BaseModel):
     model: str
 
 
+class ImageQuality(BaseModel):
+    status: str = Field(..., pattern="^(PASS|WARNING|FAIL)$")
+    confidence: float = Field(..., ge=0, le=1)
+    reason: str
+
+
+class ImageAnalysisBaseline(BaseModel):
+    available: bool
+    previous_check_in_id: Optional[str] = None
+    comparison_scope: Optional[str] = None
+
+
+class ImageAnalysisObservation(BaseModel):
+    angle: str = Field(..., pattern="^(front|side|back)$")
+    area: str
+    trend: str = Field(..., pattern="^(IMPROVING|STABLE|DECREASING|UNCERTAIN)$")
+    confidence: float = Field(..., ge=0, le=1)
+    observation: str
+    evidence: str
+
+
+class ImageAnalysisSummary(BaseModel):
+    overall: str
+    positive_changes: list[str] = Field(default_factory=list)
+    stable_areas: list[str] = Field(default_factory=list)
+    uncertain_areas: list[str] = Field(default_factory=list)
+
+
+class ImageAnalysisResponse(BaseModel):
+    id: str
+    check_in_id: str
+    athlete_id: str
+    analysis_version: str
+    status: str
+    quality: dict[str, ImageQuality]
+    baseline: ImageAnalysisBaseline
+    observations: list[ImageAnalysisObservation] = Field(default_factory=list)
+    summary: ImageAnalysisSummary
+    model: Optional[str] = None
+    error_message: Optional[str] = None
+    created_at: Optional[str] = None
+
+
 # ── Signed uploads ──────────────────────────────────────────────────
 class SignUploadRequest(BaseModel):
     bucket: str = Field(..., description="physique-videos | physique-photos")

@@ -1,3 +1,5 @@
+import SportIdentityBadge from '@/components/SportIdentityBadge';
+import { useAuth } from '@/contexts/AuthContext';
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useLang, LanguageProvider } from '@/lib/passport/LanguageContext';
@@ -36,6 +38,7 @@ function SysIcon({ type, size = 16 }: { type: string; size?: number }) {
 
 function LandingPageInner() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const { lang, toggleLang } = useLang();
   const [loading,    setLoading]    = useState(false);
   const [dropdown,   setDropdown]   = useState<string | null>(null);
@@ -221,7 +224,8 @@ function LandingPageInner() {
 
           <div className="flex flex-col gap-7 max-w-xl">
 
-            <div className="w-full"><BackButton fallbackRoute="/" /></div>
+            <div className="w-full"><BackButton fallbackRoute="/" />
+        <SportIdentityBadge profileId={user?.id} /></div>
 
             {/* SPORT DIGITAL ID pill */}
             <div className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full border" style={{ background: 'rgba(0,122,186,0.1)', borderColor: 'rgba(0,122,186,0.3)' }}>

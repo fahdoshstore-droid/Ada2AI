@@ -4,19 +4,22 @@
  * Also supports /analyze/single and /analyze/team (backward-compatible)
  */
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { motion, AnimatePresence } from "framer-motion";
 import Ada2aiNavbar from "@/components/Ada2aiNavbar";
 import {
   Upload, FileVideo, CheckCircle, Loader2, Users, Zap, Activity,
   Target, Play, RotateCcw, AlertCircle, BarChart3, Navigation,
-  TrendingUp, Shield, Swords, Timer,
+  TrendingUp, Shield, Swords, Timer, Database, Info,
 } from "lucide-react";
 import { toast } from "sonner";
+import { yoloEndpoint, yoloFetch } from "@/lib/yoloApi";
 
 type Step = "idle" | "uploading" | "analyzing" | "done" | "error";
 type Mode = "single" | "team" | "full";
+
+interface MatchOption { id: number; home_team: string; away_team: string; match_date?: string; competition?: string; }
 
 interface VideoInfo { fps: number; width: number; height: number; frame_count: number; duration: number }
 
@@ -39,6 +42,11 @@ interface FullResult {
   events: { event_type: string; timestamp: number; frame: number; confidence: number; actors: any[]; location: any; metadata: any }[];
   event_counts: Record<string, number>;
   graph: { metadata: { total_players: number; total_events: number; tactical_zones: string[] } };
+  persistence?: { status: string; persisted?: number; skipped?: number; error?: string; reason?: string; supabase_enabled?: boolean };
+  data_provenance?: {
+    source: string; llm_generated: boolean; calibration: string;
+    metric_classes: Record<string, string[]>;
+  };
 }
 
 function formatMeters(m: number) {
@@ -70,6 +78,28 @@ export default function YOLOAnalysis() {
   const [fullResult, setFullResult] = useState<FullResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Match linking (pilot): select an EXISTING match before analysis — no fake matches.
+  const [matches, setMatches] = useState<MatchOption[]>([]);
+  const [selectedMatchId, setSelectedMatchId] = useState<string>("");
+  const [matchesLoading, setMatchesLoading] = useState(false);
+  const [matchesError, setMatchesError] = useState<string | null>(null);
+
+  // Fetch existing matches from the YOLO backend (reads existing `matches` table).
+  const fetchMatches = useCallback(async () => {
+    setMatchesLoading(true); setMatchesError(null);
+    try {
+      const res = await yoloFetch(yoloEndpoint("/matches"));
+      if (!res.ok) throw new Error(`matches fetch ${res.status}`);
+      const data = await res.json();
+      setMatches(data.matches || []);
+      if (data.error) setMatchesError(data.error);
+    } catch (e: any) {
+      setMatchesError(e?.message || "تعذّر جلب المباريات");
+    } finally { setMatchesLoading(false); }
+  }, []);
+
+  // Load matches once on mount (only needed for "full" mode)
+  useEffect(() => { fetchMatches(); }, [fetchMatches]);
 
   const handleFile = useCallback((f: File) => {
     if (!f.type.startsWith("video/")) { toast.error("يرجى اختيار ملف فيديو"); return; }
@@ -95,11 +125,17 @@ export default function YOLOAnalysis() {
       formData.append("conf_threshold", "0.4");
       formData.append("frame_stride", mode === "full" ? "3" : "10");
 
-      const endpoint = mode === "full" ? "/yolo/analyze/full"
-        : mode === "team" ? "/yolo/analyze/team"
-        : "/yolo/analyze/single";
+      // Match linking: only attach match_id for full analysis (pilot requirement).
+      // The backend refuses to persist without a valid existing match_id.
+      if (mode === "full" && selectedMatchId) {
+        formData.append("match_id", selectedMatchId);
+      }
 
-      const res = await fetch(endpoint, { method: "POST", body: formData });
+      const endpoint = mode === "full" ? yoloEndpoint("/analyze/full")
+        : mode === "team" ? yoloEndpoint("/analyze/team")
+        : yoloEndpoint("/analyze/single");
+
+      const res = await yoloFetch(endpoint, { method: "POST", body: formData });
       clearInterval(progressInterval); setProgress(100);
 
       if (!res.ok) {
@@ -216,6 +252,50 @@ export default function YOLOAnalysis() {
                 </div>
               )}
 
+              {/* Match Selector (pilot — full mode only) */}
+              {mode === "full" && step === "idle" && file && (
+                <div className="rounded-xl p-4" style={{ background: "rgba(0,122,186,0.05)", border: "1px solid rgba(0,122,186,0.15)" }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Database size={14} style={{ color: "#007ABA" }} />
+                    <span className="text-xs font-semibold" style={{ color: "#007ABA" }}>ربط المباراة (مطلوب للحفظ)</span>
+                  </div>
+                  {matchesLoading ? (
+                    <div className="flex items-center gap-2 text-xs text-[#EEEFEE]/40">
+                      <Loader2 size={12} className="animate-spin" /> جاري تحميل المباريات...
+                    </div>
+                  ) : matchesError ? (
+                    <div className="text-xs text-amber-400/70">
+                      تعذّر جلب المباريات: {matchesError}
+                      <button onClick={fetchMatches} className="underline mr-2">إعادة المحاولة</button>
+                    </div>
+                  ) : matches.length === 0 ? (
+                    <div className="text-xs text-[#EEEFEE]/40">
+                      لا توجد مباريات في قاعدة البيانات. سيتم تشغيل التحليل بدون حفظ.
+                    </div>
+                  ) : (
+                    <select
+                      value={selectedMatchId}
+                      onChange={e => setSelectedMatchId(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg text-sm text-[#EEEFEE]"
+                      style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
+                    >
+                      <option value="">— اختر مباراة —</option>
+                      {matches.map(m => (
+                        <option key={m.id} value={m.id} style={{ color: "#000" }}>
+                          #{m.id} {m.home_team || "—"} vs {m.away_team || "—"}
+                          {m.match_date ? ` (${m.match_date})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {!selectedMatchId && matches.length > 0 && (
+                    <div className="text-xs text-amber-400/60 mt-2 flex items-center gap-1">
+                      <AlertCircle size={11} /> الحفظ في قاعدة البيانات يتطلب اختيار مباراة موجودة
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Progress */}
               {(step === "uploading" || step === "analyzing") && (
                 <div className="rounded-2xl p-8" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}>
@@ -268,6 +348,72 @@ export default function YOLOAnalysis() {
                   </div>
                 </div>
               </div>
+
+              {/* Data Provenance Banner (CV vs LLM separation) */}
+              {fullResult.data_provenance && (
+                <div className="rounded-xl p-4" style={{ background: "rgba(255,165,0,0.04)", border: "1px solid rgba(255,165,0,0.15)" }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Info size={14} style={{ color: "#FFA500" }} />
+                    <span className="text-xs font-semibold" style={{ color: "#FFA500" }}>مصدر البيانات و التصنيف</span>
+                  </div>
+                  <div className="space-y-1 text-xs text-[#EEEFEE]/50">
+                    <div><span className="text-[#EEEFEE]/30">المصدر: </span><span className="font-bold text-[#EEEFEE]/70">{fullResult.data_provenance.source}</span></div>
+                    <div><span className="text-[#EEEFEE]/30">LLM: </span><span className="font-bold">{fullResult.data_provenance.llm_generated ? "نعم" : "لا — رؤية حاسوبية فقط"}</span></div>
+                    <div className="text-amber-400/60"><span className="text-[#EEEFEE]/30">المعايرة: </span>غير معاير — CALIBRATION: NOT VALIDATED</div>
+                    {fullResult.data_provenance.metric_classes && (
+                      <div className="mt-2 space-y-1">
+                        <div><span className="text-green-400/60">CV مقيس: </span>{(fullResult.data_provenance.metric_classes.cv_measured || []).join("، ")}</div>
+                        <div><span className="text-amber-400/60">مشتق غير معاير: </span>{(fullResult.data_provenance.metric_classes.cv_derived_uncalibrated || []).join("، ")}</div>
+                        <div><span className="text-blue-400/60">استدلالي: </span>{(fullResult.data_provenance.metric_classes.cv_heuristic || []).join("، ")}</div>
+                        <div><span className="text-red-400/60">غير مقيس: </span>{(fullResult.data_provenance.metric_classes.not_measured || []).join("، ")}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Persistence Status Panel */}
+              {fullResult.persistence && (
+                <div className="rounded-xl p-4" style={{
+                  background: fullResult.persistence.status === "persisted" ? "rgba(0,220,200,0.04)" : "rgba(255,255,255,0.02)",
+                  border: `1px solid ${fullResult.persistence.status === "persisted" ? "rgba(0,220,200,0.15)" : "rgba(255,255,255,0.06)"}`
+                }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Database size={14} style={{ color: fullResult.persistence.status === "persisted" ? "#00DCC8" : "#EEEFEE60" }} />
+                    <span className="text-xs font-semibold" style={{ color: fullResult.persistence.status === "persisted" ? "#00DCC8" : "#EEEFEE60" }}>
+                      حالة الحفظ في قاعدة البيانات
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-xs text-[#EEEFEE]/50">
+                    <div>
+                      <span className="text-[#EEEFEE]/30">الحالة: </span>
+                      <span className="font-bold" style={{
+                        color: fullResult.persistence.status === "persisted" ? "#00DCC8" :
+                               fullResult.persistence.status === "skipped" ? "#FFA500" : "#ef4444"
+                      }}>
+                        {fullResult.persistence.status === "persisted" ? "تم الحفظ ✓" :
+                         fullResult.persistence.status === "skipped" ? "تخطّي" :
+                         fullResult.persistence.status === "error" ? "خطأ" : fullResult.persistence.status}
+                      </span>
+                    </div>
+                    {fullResult.persistence.persisted != null && (
+                      <div><span className="text-[#EEEFEE]/30">صفحات محفوظة: </span><span className="font-bold">{fullResult.persistence.persisted}</span></div>
+                    )}
+                    {fullResult.persistence.skipped != null && (
+                      <div><span className="text-[#EEEFEE]/30">تخطّي: </span><span className="font-bold">{fullResult.persistence.skipped}</span></div>
+                    )}
+                    {fullResult.persistence.supabase_enabled === false && (
+                      <div className="text-amber-400/60">Supabase غير مفعّل على الخادم</div>
+                    )}
+                    {fullResult.persistence.error && (
+                      <div className="text-red-400/70 text-xs">{fullResult.persistence.error}</div>
+                    )}
+                    {fullResult.persistence.reason && (
+                      <div className="text-[#EEEFEE]/30">{fullResult.persistence.reason}</div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Key Metrics */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

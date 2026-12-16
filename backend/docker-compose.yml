@@ -8,7 +8,7 @@ services:
   yolo-1:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.yolo
     container_name: ada2ai-yolo-1
     ports:
       - "5001:5001"
@@ -16,6 +16,13 @@ services:
       - WORKER_ID=1
       - REDIS_URL=redis://redis:6379
       - CUDA_ENABLED=${CUDA_ENABLED:-false}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
+      - PILOT_MODE=${PILOT_MODE:-closed}
+      - PILOT_TOKEN=${PILOT_TOKEN:-}
+      - ADA2AI_UPLOAD_DIR=/app/uploads
     volumes:
       - ./uploads:/app/uploads
       - yolo-models:/app/models
@@ -39,7 +46,7 @@ services:
   yolo-2:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.yolo
     container_name: ada2ai-yolo-2
     ports:
       - "5002:5001"
@@ -47,6 +54,13 @@ services:
       - WORKER_ID=2
       - REDIS_URL=redis://redis:6379
       - CUDA_ENABLED=${CUDA_ENABLED:-false}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
+      - PILOT_MODE=${PILOT_MODE:-closed}
+      - PILOT_TOKEN=${PILOT_TOKEN:-}
+      - ADA2AI_UPLOAD_DIR=/app/uploads
     volumes:
       - ./uploads:/app/uploads
       - yolo-models:/app/models
@@ -70,7 +84,7 @@ services:
   yolo-3:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.yolo
     container_name: ada2ai-yolo-3
     ports:
       - "5003:5001"
@@ -78,6 +92,13 @@ services:
       - WORKER_ID=3
       - REDIS_URL=redis://redis:6379
       - CUDA_ENABLED=${CUDA_ENABLED:-false}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
+      - PILOT_MODE=${PILOT_MODE:-closed}
+      - PILOT_TOKEN=${PILOT_TOKEN:-}
+      - ADA2AI_UPLOAD_DIR=/app/uploads
     volumes:
       - ./uploads:/app/uploads
       - yolo-models:/app/models
@@ -130,6 +151,13 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379
       - CUDA_ENABLED=${CUDA_ENABLED:-false}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-}
+      - PILOT_MODE=${PILOT_MODE:-closed}
+      - PILOT_TOKEN=${PILOT_TOKEN:-}
+      - ADA2AI_UPLOAD_DIR=/app/uploads
     volumes:
       - ./uploads:/app/uploads
       - yolo-models:/app/models

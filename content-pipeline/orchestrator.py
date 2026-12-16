@@ -38,15 +38,16 @@ AGENTIC_VIDEO_EDITOR_DIR = Path.home() / "agentic-video-editor"
 OUTPUT_DIR = PIPELINE_DIR / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:14b")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5")
 ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 VIDEODB_API_KEY = os.getenv("VIDEODB_API_KEY", "")
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 
-# ─── AI Provider (Anthropic → Ollama fallback) ─────────
+# ─── AI Provider (Anthropic → OpenAI GPT-5.5 fallback) ─────────
 def ai_call(prompt: str, max_tokens: int = 500) -> str:
-    """Call AI: Anthropic if key available, else Ollama."""
+    """Call AI: Anthropic if key available, else OpenAI GPT-5.5."""
     
     if ANTHROPIC_KEY and len(ANTHROPIC_KEY) > 10:
         try:
@@ -59,28 +60,38 @@ def ai_call(prompt: str, max_tokens: int = 500) -> str:
             )
             return response.content[0].text
         except Exception as e:
-            print(f"⚠️  Anthropic failed: {e}, falling back to Ollama")
-    
-    # Fallback: Ollama
+            print(f"⚠️  Anthropic failed: {e}, falling back to OpenAI GPT-5.5")
+
+    if not OPENAI_API_KEY:
+        print("❌ No AI provider configured: set ANTHROPIC_API_KEY or OPENAI_API_KEY")
+        sys.exit(1)
+
+    # Fallback: OpenAI Responses API
     payload = json.dumps({
-        "model": OLLAMA_MODEL,
-        "prompt": prompt,
-        "stream": False,
-        "options": {"num_predict": max_tokens}
+        "model": OPENAI_MODEL,
+        "input": prompt,
+        "max_output_tokens": max_tokens,
     }).encode()
-    
+
     try:
         req = urllib.request.Request(
-            f"{OLLAMA_URL}/api/generate",
+            f"{OPENAI_BASE_URL.rstrip('/')}/responses",
             data=payload,
-            headers={"Content-Type": "application/json"}
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {OPENAI_API_KEY}"}
         )
         with urllib.request.urlopen(req, timeout=120) as resp:
             data = json.loads(resp.read())
-            return data.get("response", "")
+            if isinstance(data.get("output_text"), str):
+                return data["output_text"]
+            chunks = []
+            for item in data.get("output", []):
+                for content in item.get("content", []):
+                    text = content.get("text")
+                    if isinstance(text, str):
+                        chunks.append(text)
+            return "\n".join(chunks)
     except urllib.error.URLError as e:
-        print(f"❌ Ollama not running: {e}")
-        print("   Start with: ollama serve")
+        print(f"❌ OpenAI GPT-5.5 request failed: {e}")
         sys.exit(1)
 
 def extract_json(text: str) -> dict:

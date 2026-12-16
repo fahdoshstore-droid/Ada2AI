@@ -79,7 +79,7 @@ function DashboardRedirect() {
     return <Redirect to="/dashboard/player" />;
   }
 
-  const destination = roleDashboardPaths[role] || "/dashboard/player";
+  const destination = roleDashboardPaths[role] || "/passport";
   return <Redirect to={destination} />;
 }
 

@@ -19,7 +19,7 @@ import { getSupabase } from "../../db";
 import { classifyIntent, type ClassifyResult } from "./classifier";
 import type { Intent } from "./intents";
 
-// ─── LLM Provider (multi-provider: google / kimi / ollama / forge / anthropic) ──────────
+// ─── LLM Provider (multi-provider: google / openai / kimi / forge / anthropic) ──────────
 
 type LLMModel = ReturnType<ReturnType<typeof createOpenAI>["chat"]> | ReturnType<ReturnType<typeof createAnthropic>["languageModel"]>;
 
@@ -34,7 +34,7 @@ function createLLMModel(): LLMModel {
   // 2. Kimi / Moonshot AI — OpenAI-compatible, great Arabic support
   if (provider === "kimi") {
     if (!ENV.kimiApiKey) {
-      throw new Error("[RAG] KIMI_API_KEY not configured — set it or use RAG_PROVIDER=ollama");
+      throw new Error("[RAG] KIMI_API_KEY not configured — set it or use RAG_PROVIDER=openai");
     }
     const kimi = createOpenAI({
       baseURL: ENV.kimiBaseUrl,
@@ -43,13 +43,16 @@ function createLLMModel(): LLMModel {
     return kimi.chat(ENV.kimiModel);
   }
 
-  // 3. Ollama (local, free, offline) — uses OpenAI-compatible API at /v1
-  if (provider === "ollama") {
-    const ollama = createOpenAI({
-      baseURL: `${ENV.ollamaBaseUrl}/v1`,
-      apiKey: "ollama", // Ollama doesn't require a key
+  // 3. OpenAI GPT-5.5
+  if (provider === "openai") {
+    if (!ENV.openaiApiKey) {
+      throw new Error("[RAG] OPENAI_API_KEY not configured — required for RAG_PROVIDER=openai");
+    }
+    const openai = createOpenAI({
+      baseURL: ENV.openaiBaseUrl,
+      apiKey: ENV.openaiApiKey,
     });
-    return ollama.chat(ENV.ollamaModel);
+    return openai.chat(ENV.openaiModel);
   }
 
   // 4. Forge (OpenAI-compatible cloud proxy)
@@ -65,19 +68,19 @@ function createLLMModel(): LLMModel {
       apiKey: ENV.forgeApiKey || "unused",
       fetch: createPatchedFetch(fetch),
     });
-    return forge.chat("gpt-4o");
+    return forge.chat(ENV.forgeModel);
   }
 
   // 5. Anthropic (cloud, direct)
   if (provider === "anthropic") {
     if (!ENV.anthropicApiKey) {
-      throw new Error("[RAG] ANTHROPIC_API_KEY not configured — set it or use RAG_PROVIDER=kimi");
+      throw new Error("[RAG] ANTHROPIC_API_KEY not configured — set it or use RAG_PROVIDER=openai");
     }
     const anthropic = createAnthropic({ apiKey: ENV.anthropicApiKey });
     return anthropic.languageModel("claude-sonnet-4-20250514");
   }
 
-  throw new Error(`[RAG] Unknown RAG_PROVIDER: "${provider}" — use "google", "kimi", "ollama", "forge", or "anthropic"`);
+  throw new Error(`[RAG] Unknown RAG_PROVIDER: "${provider}" — use "google", "openai", "kimi", "forge", or "anthropic"`);
 }
 
 // ─── System Prompt ────────────────────────────────────────────────────

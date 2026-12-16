@@ -1,3 +1,4 @@
+import SportIdentityBadge from '@/components/SportIdentityBadge'
 /**
  * Dashboard Home - Unified dashboard for all user types
  */
@@ -52,6 +53,7 @@ export default function DashboardHome() {
     <DashboardLayout>
       <div>
         <BackButton fallbackRoute="/dashboards" />
+        <SportIdentityBadge profileId={user?.id} />
         {loading && <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'200px',color:'#9CA3AF'}}>{isRTL ? 'جاري التحميل...' : 'Loading...'}</div>}
         {/* Welcome Header */}
         <div style={{ marginBottom: '32px' }}>

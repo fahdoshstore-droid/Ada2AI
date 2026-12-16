@@ -1,0 +1,11 @@
+# Custom ByteTrack config — reduces false/fleeting tracks.
+# Single change vs upstream default: new_track_thresh 0.25 -> 0.45,
+# so an unmatched low-confidence detection no longer spawns a new track.
+# track_buffer unchanged (30) -> no added merge risk.
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.45
+track_buffer: 30
+match_thresh: 0.8
+fuse_score: True

@@ -1,3 +1,4 @@
+import { usePlayerSportIdentities } from '@/hooks/useSportIdentity';
 import { useState, useEffect } from 'react';
 import { getLevelInfo } from '@/lib/passport/levels';
 import type { Athlete } from '@/lib/passport/types';
@@ -53,7 +54,7 @@ const activityTimeline = [
 function AthletePageInner() {
   const { lang } = useLang();
   const [profileIndex, setProfileIndex] = useState(0);
-  const [qrDataUrl, setQrDataUrl]       = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState<{ sportId: string; url: string } | null>(null);
   const [flipped, setFlipped]           = useState(false);
   const [scanning, setScanning]         = useState(false);
   const [scanned, setScanned]           = useState(false);
@@ -63,6 +64,7 @@ function AthletePageInner() {
 
   // Fetch real data from Supabase
   const { players: playersData, isLoading: playersLoading, error: playersError } = usePlayers();
+  const { identities } = usePlayerSportIdentities(playersData || []);
   const currentPlayerId = playersData?.[0]?.id;
   const { evaluations: evaluationsData, isLoading: evalLoading, error: evalError } = useEvaluations(currentPlayerId || '');
 
@@ -73,9 +75,28 @@ function AthletePageInner() {
   const data: Athlete[] = (playersData && playersData.length > 0)
     ? playersData.map((p: any) => {
         const evals = (p.id === currentPlayerId && evaluationsData) ? evaluationsData : [];
-        return mapPlayerToAthlete(p, evals);
+        return mapPlayerToAthlete(p, evals, p.user_id ? identities[p.user_id] : null);
       })
     : [];
+
+  const athlete = data[profileIndex] ?? data[0];
+  const firstSport = athlete?.sports[0] ?? '';
+  const [activeSport, setActiveSport] = useState<string>('');
+  useEffect(() => {
+    setActiveSport(firstSport);
+    setFlipped(false);
+  }, [profileIndex, firstSport]);
+  useEffect(() => {
+    let active = true;
+    setQrDataUrl(null);
+    if (athlete?.sportId) {
+      const payload = JSON.stringify({ sportId: athlete.sportId });
+      QRCode.toDataURL(payload, { width: 280, margin: 2, color: { dark: '#00DCC8', light: '#000A0F' } })
+        .then(value => { if (active) setQrDataUrl({ sportId: athlete.sportId, url: value }); })
+        .catch(() => { if (active) setQrDataUrl(null); });
+    }
+    return () => { active = false; };
+  }, [athlete?.id, athlete?.sportId]);
 
   if (loading) return <div className="flex items-center justify-center min-h-[400px]"><div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
   if (error) return <div className="text-red-500 text-center p-8">{lang === 'ar' ? 'خطأ في تحميل البيانات' : 'Error loading data'}: {error}</div>;
@@ -87,15 +108,6 @@ function AthletePageInner() {
     </div>
   );
 
-  const athlete = data[profileIndex];
-
-  // Active sport for radar — default to first sport the athlete plays
-  const [activeSport, setActiveSport] = useState<string>(athlete.sports[0]);
-  useEffect(() => {
-    setActiveSport(athlete.sports[0]);
-    setFlipped(false);
-    setQrDataUrl('');
-  }, [profileIndex, athlete.sports]);
   const radarData = evaluationsData && evaluationsData.length > 0
     ? computeRadarData(evaluationsData)
     : [
@@ -118,15 +130,6 @@ function AthletePageInner() {
   const border = levelBorders[levelInfo.level];
   const glow   = levelGlows[levelInfo.level];
 
-  useEffect(() => {
-    const data = JSON.stringify({
-      id: athlete.id, sportId: athlete.sportId, name: athlete.name,
-      sports: athlete.sports, level: levelInfo.level, points: athlete.sportPoints,
-      ts: new Date().toISOString(),
-    });
-    QRCode.toDataURL(data, { width: 280, margin: 2, color: { dark: '#00DCC8', light: '#000A0F' } })
-      .then(setQrDataUrl);
-  }, []);
 
   async function handleCheckIn() {
     setScanning(true);
@@ -137,7 +140,7 @@ function AthletePageInner() {
   }
 
   function handleCopyShare() {
-    const text = `${athlete.id} · ${levelInfo.level} ${lang === 'ar' ? 'رياضي' : 'Athlete'} · ${athlete.sportPoints} pts · ada2ai Sport Passport`;
+    const text = `${athlete.sportId || '—'} · ${levelInfo.level} ${lang === 'ar' ? 'رياضي' : 'Athlete'} · ${athlete.sportPoints} pts · ada2ai Sport Passport`;
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -188,9 +191,9 @@ function AthletePageInner() {
                     <div className={`px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r ${levelGradients[levelInfo.level]} text-white shadow-md`}>
                       {t(levelInfo.level as 'Gold'|'Silver'|'Bronze'|'Platinum', lang)} {t('athleteRole', lang)}
                     </div>
-                    <div className="sport-badge px-2.5 py-0.5 rounded-full text-xs text-green-300">
+                    {athlete.sportId && <div className="sport-badge px-2.5 py-0.5 rounded-full text-xs text-green-300">
                       {t('sportIdVerified', lang)}
-                    </div>
+                    </div>}
                   </div>
                   <div>
                     {athlete.name
@@ -236,7 +239,7 @@ function AthletePageInner() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
                 {[
                   { label: 'ID',              value: athlete.id },
-                  { label: 'Sport ID',          value: athlete.sportId.startsWith('*') ? athlete.sportId : `****${athlete.sportId.slice(-4)}` },
+                  { label: 'Sport ID',          value: athlete.sportId || '—' },
                   { label: t('city', lang),   value: athlete.city || '—' },
                   { label: t('age', lang),    value: athlete.age ? `${athlete.age} ${t('years', lang)}` : '—' },
                 ].map(({ label, value }) => (
@@ -320,8 +323,8 @@ function AthletePageInner() {
 
               <div className="qr-pulse rounded-2xl overflow-hidden border-2 bg-[#000A0F] p-3"
                 style={{ borderColor: `${accent}50` }}>
-                {qrDataUrl
-                  ? <img src={qrDataUrl} alt="SportID QR" className="w-52 h-52 rounded-lg" />
+                {qrDataUrl && qrDataUrl.sportId === athlete.sportId
+                  ? <img src={qrDataUrl.url} alt="SportID QR" className="w-52 h-52 rounded-lg" />
                   : <div className="w-52 h-52 flex items-center justify-center">
                       <div className="w-8 h-8 border-2 border-[#007ABA]/30 border-t-[#007ABA] rounded-full animate-spin" />
                     </div>

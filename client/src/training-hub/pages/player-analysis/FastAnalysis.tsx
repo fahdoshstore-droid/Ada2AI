@@ -35,45 +35,82 @@ const ANALYSIS_STEPS: AnalysisStep[] = [
 ]
 
 /**
- * Call the real video analysis backend and return structured results.
+ * Extract a single frame from a video file as base64 (client-side, no server needed).
+ * Uses HTML5 video + canvas — seeks to 25% of duration for a representative frame.
+ */
+async function extractVideoFrame(file: File): Promise<{ imageData: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    video.muted = true
+    const url = URL.createObjectURL(file)
+
+    video.onloadedmetadata = () => {
+      // Seek to 25% of duration for a representative frame
+      video.currentTime = Math.min(video.duration * 0.25, 2.0)
+    }
+
+    video.onseeked = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = video.videoWidth || 640
+      canvas.height = video.videoHeight || 480
+      const ctx = canvas.getContext('2d')
+      if (!ctx) { URL.revokeObjectURL(url); reject(new Error('Canvas not supported')); return }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+      URL.revokeObjectURL(url)
+      resolve({ imageData: dataUrl.split(',')[1], mimeType: 'image/jpeg' })
+    }
+
+    video.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to load video')) }
+    video.src = url
+  })
+}
+
+/**
+ * Call the LLM (Claude Vision) analysis endpoint — NOT computer vision.
+ * This is a single-image LLM interpretation, clearly separate from YOLO CV.
  * Falls back to an error indicator if the API is unavailable.
  */
 async function callAnalysisAPI(file: File): Promise<PlayerAnalysisResult> {
-  const formData = new FormData()
-  formData.append('video', file)
+  // Extract a frame client-side, then send as base64 to /api/analyze (LLM path)
+  const { imageData, mimeType } = await extractVideoFrame(file)
 
-  const res = await fetch('/api/scout/analyze', {
+  const res = await fetch('/api/analyze', {
     method: 'POST',
-    body: formData,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageData, mimeType }),
   })
 
   if (!res.ok) {
-    throw new Error(`Analysis API returned ${res.status}`)
+    throw new Error(`LLM Analysis API returned ${res.status}`)
   }
 
   const data = await res.json()
+  const report = data.report ?? data
 
-  // The API may return results in various shapes — normalise to PlayerAnalysisResult
+  // Normalise LLM report to PlayerAnalysisResult — LABEL AS LLM, NOT CV
   return {
-    playerName: data.playerName ?? data.player_name ?? 'Unknown',
-    jerseyNumber: data.jerseyNumber ?? data.jersey_number,
-    position: data.position,
-    overallRating: data.overallRating ?? data.overall_rating ?? data.score ?? 0,
+    playerName: report.playerName ?? report.player_name ?? '—',
+    jerseyNumber: report.jerseyNumber ?? report.jersey_number,
+    position: report.recommendation?.bestPosition ?? report.position,
+    overallRating: report.overallRating ?? report.overall_rating ?? report.score ?? 0,
     metrics: {
-      speed: data.metrics?.speed ?? data.speed ?? 0,
-      acceleration: data.metrics?.acceleration ?? data.acceleration ?? 0,
-      agility: data.metrics?.agility ?? data.agility ?? 0,
-      technique: data.metrics?.technique ?? data.technique ?? 0,
-      passing: data.metrics?.passing ?? data.passing ?? 0,
-      vision: data.metrics?.vision ?? data.vision ?? 0,
-      physical: data.metrics?.physical ?? data.physical ?? 0,
-      stamina: data.metrics?.stamina ?? data.stamina ?? 0,
+      speed: report.athleticIndicators?.speed?.score ?? report.metrics?.speed ?? 0,
+      acceleration: report.athleticIndicators?.speed?.score ?? report.metrics?.acceleration ?? 0,
+      agility: report.athleticIndicators?.agility?.score ?? report.metrics?.agility ?? 0,
+      technique: report.technicalIndicators?.technique?.score ?? report.metrics?.technique ?? 0,
+      passing: report.technicalIndicators?.passing?.score ?? report.metrics?.passing ?? 0,
+      vision: report.mentalIndicators?.decisionMaking?.score ?? report.metrics?.vision ?? 0,
+      physical: report.athleticIndicators?.strength?.score ?? report.metrics?.physical ?? 0,
+      stamina: report.athleticIndicators?.endurance?.score ?? report.metrics?.stamina ?? 0,
     },
-    highlights: data.highlights ?? [],
-    aiInsights: data.aiInsights ?? data.ai_insights ?? [],
-    heatmapData: data.heatmapData ?? data.heatmap_data,
-    movementData: data.movementData ?? data.movement_data,
-    extractedFrames: data.extractedFrames ?? data.extracted_frames,
+    highlights: [],
+    aiInsights: [
+      '⚠️ هذا تحليل LLM (Claude Vision) لصورة واحدة — ليس قياس رؤية حاسوبية',
+      ...(report.recommendation?.scoutNote ? [report.recommendation.scoutNote] : []),
+      ...(report.confidence?.reason ? [report.confidence.reason] : []),
+    ],
   }
 }
 
@@ -98,9 +135,8 @@ function FastAnalysis({ file, onProgress, onComplete }: FastAnalysisProps) {
         )
         setCurrentStep(i)
 
-        await new Promise((resolve) =>
-          setTimeout(resolve, 1000 + Math.random() * 2000)
-        )
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        // Note: these are UI step indicators, not real processing times
 
         setSteps((prev) =>
           prev.map((step, idx) =>
@@ -122,7 +158,7 @@ function FastAnalysis({ file, onProgress, onComplete }: FastAnalysisProps) {
           overallRating: 0,
           metrics: { speed: 0, acceleration: 0, agility: 0, technique: 0, passing: 0, vision: 0, physical: 0, stamina: 0 },
           highlights: [],
-          aiInsights: [err instanceof Error ? err.message : 'Analysis unavailable — API error'],
+          aiInsights: ['⚠️ تحليل LLM غير متاح', err instanceof Error ? err.message : 'API error'],
         })
       }
     }

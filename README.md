@@ -29,8 +29,8 @@
 | الخادم المحلي | Express.js + Node.js (PM2 :3002) |
 | الخادم السحابي | Vercel Edge Functions |
 | قاعدة البيانات | Supabase (PostgreSQL + RLS) |
-| الذكاء الاصطناعي | Anthropic Claude (أساسي) → Ollama محلي (احتياطي) |
-| النماذج المحلية | gemma3:4b (vision), qwen3:14b (text) |
+| الذكاء الاصطناعي | Anthropic Claude (أساسي) → OpenAI GPT-5.5 (احتياطي) |
+| نموذج OpenAI | gpt-5.5 |
 
 ## المسارات (13 صفحة)
 
@@ -115,16 +115,16 @@
 النظام يستخدم `server/_core/ai-provider.ts` كواجهة موحدة:
 
 ```
-analyzeVision()        → رفع صورة + سؤال → JSON (Claude Sonnet → Ollama gemma3:4b)
-analyzeText()          → سؤال نصي → JSON (Claude Sonnet → Ollama qwen3:14b)
-analyzeVisionPremium() → تحليل متقدم (Claude Opus → Ollama gemma3:4b)
+analyzeVision()        → رفع صورة + سؤال → JSON (Claude Sonnet → OpenAI GPT-5.5)
+analyzeText()          → سؤال نصي → JSON (Claude Sonnet → OpenAI GPT-5.5)
+analyzeVisionPremium() → تحليل متقدم (Claude Opus → OpenAI GPT-5.5)
 getProviderStatus()    → حالة المزود الحالي
 ```
 
 آلية العمل:
 1. إذا `ANTHROPIC_API_KEY` موجود → يستخدم Claude
-2. إذا فشل Claude أو المفتاح غير موجود → ينتقل لـ Ollama محلي تلقائياً
-3. لا إعداد إضافي مطلوب — Ollama يعمل على البورت 11434
+2. إذا فشل Claude أو المفتاح غير موجود → ينتقل لـ OpenAI GPT-5.5
+3. يتطلب fallback ضبط `OPENAI_API_KEY`
 
 ## متغيرات البيئة
 
@@ -132,8 +132,9 @@ getProviderStatus()    → حالة المزود الحالي
 |---------|-------|-------|
 | `SUPABASE_URL` | ✅ | رابط مشروع Supabase |
 | `SUPABASE_ANON_KEY` | ✅ | مفتاح Supabase العام |
-| `ANTHROPIC_API_KEY` | ❌ | مفتاح Anthropic (بدونه يستخدم Ollama محلي) |
-| `OLLAMA_BASE_URL` | ❌ | رابط Ollama (افتراضي: localhost:11434) |
+| `ANTHROPIC_API_KEY` | ❌ | مفتاح Anthropic |
+| `OPENAI_API_KEY` | ❌ | مفتاح OpenAI لاستخدام GPT-5.5 fallback |
+| `OPENAI_MODEL` | ❌ | اسم موديل OpenAI (افتراضي: gpt-5.5) |
 | `VITE_FRONTEND_FORGE_API_KEY` | ❌ | مفتاح Google Maps عبر proxy |
 | `PORT` | ❌ | بورت الخادم (افتراضي: 3000) |
 

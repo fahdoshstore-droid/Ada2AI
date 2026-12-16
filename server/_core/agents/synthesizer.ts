@@ -302,9 +302,10 @@ class SynthesizerAgent implements Agent {
       return kimi.chat(ENV.kimiModel);
     }
 
-    if (provider === "ollama") {
-      const ollama = createOpenAI({ baseURL: `${ENV.ollamaBaseUrl}/v1`, apiKey: "ollama" });
-      return ollama.chat(ENV.ollamaModel);
+    if (provider === "openai") {
+      if (!ENV.openaiApiKey) throw new Error("OPENAI_API_KEY not configured");
+      const openai = createOpenAI({ baseURL: ENV.openaiBaseUrl, apiKey: ENV.openaiApiKey });
+      return openai.chat(ENV.openaiModel);
     }
 
     if (provider === "forge") {

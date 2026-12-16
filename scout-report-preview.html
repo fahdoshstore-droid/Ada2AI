@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نموذج تقييم الكشاف</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05080f;--card:#0A0E1A;--line:#1F2937;--txt:#EEEFEE;--mut:#9CA3AF;--acc:#00DCC8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Cairo,sans-serif;padding:24px 16px}
+.wrap{max-width:1500px;margin:0 auto}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:var(--mut);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+label{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+input,textarea{width:100%;background:#05080f;border:1px solid #374151;border-radius:8px;color:var(--txt);padding:10px 12px;font-family:inherit;font-size:14px}
+textarea{resize:vertical;min-height:60px}
+.mid{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-bottom:16px}
+.pitch{position:relative;width:100%;aspect-ratio:2/3;background:linear-gradient(#14532d,#166534);border:2px solid #fff3;border-radius:10px;overflow:hidden}
+.pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #fff4}
+.pitch:after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;border:2px solid #fff4;border-radius:50%;transform:translate(-50%,-50%)}
+.pos{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font-size:10px;font-weight:700;cursor:pointer;z-index:2}
+.pos.on{background:var(--acc);color:#000A0F;border-color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1500px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.mid{grid-template-columns:1fr}.pitch{max-width:230px}}
+.pill h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.pill h3 b{font-family:Orbitron,sans-serif;font-size:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #ffffff0d;font-size:13px}
+.stars{display:flex;gap:3px}
+.stars button{width:26px;height:26px;border-radius:6px;border:1px solid #374151;background:transparent;color:var(--mut);font-family:inherit;cursor:pointer;font-weight:700;font-size:12px}
+.bar{height:6px;background:#ffffff14;border-radius:3px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .2s}
+.total{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px}
+.big{font-family:Orbitron,sans-serif;font-size:44px;font-weight:800}
+.btns{display:flex;gap:10px}
+.btn{padding:12px 22px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;background:var(--acc);color:#000A0F}
+.btn.o{background:transparent;color:var(--acc);border:1px solid #00DCC84d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>نموذج تقييم الكشاف</h1>
+  <p class="sub">معاينة تفاعلية — اضغط الأرقام لتغيير التقييم (1 ضعيف … 5 ممتاز)، والمجموع يتحدث مباشرة.</p>
+
+  <div class="card head">
+    <div><label>اسم اللاعب *</label><input value="غيث القرشي"></div>
+    <div><label>سنة الميلاد</label><input value="2010"></div>
+    <div><label>النادي</label><input value="أكاديمية النجوم"></div>
+    <div><label>المركز *</label><input value="محور"></div>
+    <div><label>الفئة المستهدفة</label><input value="تحت 16"></div>
+    <div><label>تاريخ الاكتشاف *</label><input type="date" value="2026-04-10"></div>
+    <div><label>المباراة</label><input value="النجوم × الأمل"></div>
+  </div>
+
+  <div class="mid">
+    <div class="card"><label>مركز اللاعب في الملعب</label><div class="pitch" id="pitch"></div></div>
+    <div class="card"><label>رأي الكشاف</label><textarea style="min-height:140px">لاعب محور متوازن، يملك رؤية جيدة وتمريرات دقيقة، ويحتاج لتطوير القوة البدنية.</textarea>
+      <div style="margin-top:12px"><label>اسم الكشاف *</label><input value="بدر الجناحي"></div></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="card total">
+    <div><label>النتيجة الإجمالية</label><div class="big" id="total">0%</div></div>
+    <div class="btns"><button class="btn o" onclick="window.print()">طباعة</button><button class="btn">حفظ التقرير</button></div>
+  </div>
+</div>
+
+<script>
+const P=[
+ {k:'technical',ar:'الفني',c:'#F4A582',items:['التمرير القصير','التمرير الطويل','دقة التمرير','الاستلام الموجه','وضعية الجسم','المسح','التصويب','إتقان الكرات الرأسية'],v:[3,3,4,4,3,3,3,5]},
+ {k:'tactical',ar:'التكتيكي',c:'#5BC0EB',items:['الألعاب المركزية','خلق المساحة','إجادة الأدوار التكتيكية','الوعي التكتيكي','الانضباط التكتيكي','الحالة الدفاعية','الحالة الهجومية','الكرات الثابتة'],v:[3,4,4,4,4,3,3,3]},
+ {k:'physical',ar:'البدني',c:'#A8B0BD',items:['البنية الجسمانية','التحمل الهوائي','المرونة','السرعة','القوة','الرشاقة','التوافق','التوازن'],v:[5,3,3,3,4,3,4,3]},
+ {k:'mental',ar:'الذهني',c:'#7BD389',items:['الشخصية','سرعة اتخاذ القرار','سرعة ردة الفعل','القدرة على الاستيعاب','التطور','الانضباط الانفعالي','التواصل','القيادة'],v:[4,4,3,4,4,3,3,3]}
+];
+const grid=document.getElementById('grid');
+function render(){
+  grid.innerHTML='';let sum=0;
+  P.forEach((p,pi)=>{
+    const s=p.v.reduce((a,b)=>a+b,0);sum+=s;const pct=Math.round(s/40*100);
+    const d=document.createElement('div');d.className='card pill';
+    d.innerHTML=`<h3 style="color:${p.c}">${p.ar}<b>${pct}%</b></h3><div class="bar"><i style="width:${pct}%;background:${p.c}"></i></div>`+
+    p.items.map((t,i)=>`<div class="row"><span>${t}</span><span class="stars">${[1,2,3,4,5].map(n=>`<button data-p="${pi}" data-i="${i}" data-n="${n}" style="${p.v[i]===n?`background:${p.c};color:#000;border-color:${p.c}`:''}">${n}</button>`).join('')}</span></div>`).join('')+
+    `<div style="margin-top:10px"><label>ملاحظات ${p.ar}</label><textarea></textarea></div>`;
+    grid.appendChild(d);
+  });
+  document.getElementById('total').textContent=Math.round(sum/160*100)+'%';
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[b.dataset.p].v[b.dataset.i]=+b.dataset.n;render()});
+render();
+const pos=[['ST','مهاجم',50,10],['LW','جناح أيسر',16,22],['RW','جناح أيمن',84,22],['CAM','صانع',50,32],['LM','وسط أيسر',14,42],['RM','وسط أيمن',86,42],['CM','محور',50,50],['CDM','ارتكاز',50,62],['LB','ظهير أيسر',14,74],['CB','قلب دفاع',50,78],['RB','ظهير أيمن',86,74],['GK','حارس',50,92]];
+const pitch=document.getElementById('pitch');
+pos.forEach(([c,t,x,y])=>{const b=document.createElement('button');b.className='pos'+(c==='CM'?' on':'');b.textContent=c;b.title=t;b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>b.classList.toggle('on');pitch.appendChild(b)});
+</script>
+</body>
+</html>

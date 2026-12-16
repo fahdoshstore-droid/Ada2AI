@@ -12,6 +12,7 @@ export type { GuideSession } from '@/components/VisualGuide'
  * These are mapped from the Supabase Player + Profile in useCoachDashboard.
  */
 export interface Player {
+  user_id?: string | null
   id: string
   profile_id?: string
   name: string          // from profile.full_name

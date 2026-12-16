@@ -17,6 +17,7 @@ import {
 import { Icon } from "../../components/Icon";
 import type { CheckIn, CheckInStatus, SignedUrlResponse } from "../../lib/types";
 import { photoLabelFromPath } from "../../lib/types";
+import { ownedPhysiqueMediaPath } from "../../lib/physiqueMedia";
 
 const STATUS_TONE: Record<CheckInStatus, "neutral" | "teal" | "success"> = {
   draft: "neutral",
@@ -29,19 +30,25 @@ interface CoachCheckIn extends CheckIn {
 }
 
 /** Fetches a short-lived signed download URL for one stored check-in photo. */
-function CheckInPhoto({ path }: { path: string }) {
+function CheckInPhoto({ path, athleteId }: { path: string; athleteId: string }) {
+  const { userId } = useAuth();
+  // Only sign paths inside this athlete's own folder of the private bucket.
+  const ownedPath = ownedPhysiqueMediaPath(path, "physique-photos", athleteId, import.meta.env.VITE_SUPABASE_URL);
   const { data, isLoading } = useQuery<string>({
-    queryKey: ["photo-signed", path],
-    enabled: !!path,
+    queryKey: ["photo-signed", userId, athleteId, ownedPath],
+    enabled: !!userId && !!ownedPath,
     queryFn: async () => {
       const res = await api.post<SignedUrlResponse>("/uploads/signed-url", {
         bucket: "physique-photos",
-        path,
+        path: ownedPath!,
       });
       return res.signed_url;
     },
     staleTime: 5 * 60 * 1000,
   });
+  if (!ownedPath || !userId) {
+    return <span className="text-xs text-ada-muted">Private photo unavailable</span>;
+  }
   if (isLoading) {
     return <div className="ada-inset h-28 w-24 animate-pulse rounded-2xl" />;
   }
@@ -178,7 +185,7 @@ export function CoachCheckIns() {
           {selected.photo_urls?.length ? (
             <div className="mt-4 flex flex-wrap gap-3">
               {selected.photo_urls.map((p) => (
-                <CheckInPhoto key={p} path={p} />
+                <CheckInPhoto key={p} path={p} athleteId={selected.athlete_id} />
               ))}
             </div>
           ) : null}

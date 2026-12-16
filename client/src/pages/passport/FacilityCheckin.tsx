@@ -1,3 +1,4 @@
+import { usePlayerSportIdentities } from '@/hooks/useSportIdentity';
 import { useState, useEffect } from 'react';
 import { getLevelInfo } from '@/lib/passport/levels';
 import type { Athlete } from '@/lib/passport/types';
@@ -19,6 +20,7 @@ function CheckInPageInner() {
 
   // Fetch real data from Supabase
   const { players: playersData, isLoading: loading, error: fetchError } = usePlayers();
+  const { identities } = usePlayerSportIdentities(playersData || []);
   const currentPlayerId = playersData?.[0]?.id;
   const { evaluations: evaluationsData } = useEvaluations(currentPlayerId || '');
 
@@ -26,7 +28,7 @@ function CheckInPageInner() {
   const data: Athlete[] = (playersData && playersData.length > 0)
     ? playersData.map((p: any) => {
         const evals = (p.id === currentPlayerId && evaluationsData) ? evaluationsData : [];
-        return mapPlayerToAthlete(p, evals);
+        return mapPlayerToAthlete(p, evals, p.user_id ? identities[p.user_id] : null);
       })
     : [];
 
@@ -43,6 +45,7 @@ function CheckInPageInner() {
   const sampleAthletes = data;
 
   async function doScan(athleteIdx = 0) {
+    if (!sampleAthletes[athleteIdx]?.sportId) { setScanState('error'); setScannedAthlete(null); return; }
     setScanState('scanning');
     setScannedAthlete(null);
     await new Promise(r => setTimeout(r, 2000));
@@ -53,7 +56,8 @@ function CheckInPageInner() {
   }
 
   function handleManualLookup() {
-    const idx = manualId === sampleAthletes[1].sportId ? 1 : 0;
+    const idx = sampleAthletes.findIndex(athlete => !!athlete.sportId && athlete.sportId === manualId.trim());
+    if (idx < 0) { setScanState('error'); setScannedAthlete(null); return; }
     doScan(idx);
     setManualId('');
   }

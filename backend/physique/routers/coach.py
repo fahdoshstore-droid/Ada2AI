@@ -2,7 +2,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..ai_provider import analyze_text
+from ..ai_provider import analyze_text, ProviderError
 from ..deps import AuthUser, require_athlete
 from ..schemas import CoachChatRequest, CoachChatResponse
 from ..supabase_service import get_athlete_profile, get_service_client
@@ -33,8 +33,16 @@ def coach_chat(req: CoachChatRequest, user: AuthUser = Depends(require_athlete))
 
     try:
         result = analyze_text(prompt, SYSTEM_PROMPT)
+    except ProviderError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider error: {exc.provider} {exc.error_type} ({exc.status_code}) -- {exc.message}",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI provider unavailable: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider unavailable: {exc}",
+        )
 
     # Persist the exchange as chat messages (athlete question + AI reply).
     client = get_service_client()

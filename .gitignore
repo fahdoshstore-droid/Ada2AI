@@ -136,3 +136,8 @@ content-pipeline/output/*.mp4
 content-pipeline/output/*.mp3
 content-pipeline/output/*.png
 data/
+
+# Local generated artifacts (do not commit)
+output/
+reports/
+content-pipeline/input/

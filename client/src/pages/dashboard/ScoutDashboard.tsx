@@ -6,14 +6,13 @@
  * STEP 2: Score computed in useScoutPlayers hook
  * STEP 3: Filters (position, region, rating range, age range, name search)
  * STEP 4: Compare panel (side-by-side stats from evaluations + match_stats)
- * STEP 5: Send Invite button (coach_players insert)
+ * STEP 5: Assignment creation is intentionally unavailable in the client.
  */
 import React, { useState, useEffect, useMemo } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useAuth } from '@/contexts/AuthContext'
 import DashboardLayout from '@/components/DashboardLayout'
 import BackButton from '@/components/BackButton'
-import { supabase } from '@/lib/supabase'
 import { useScoutPlayers, computeScore, type ScoutPlayer } from '@/hooks/useScoutPlayers'
 import ScoutReportsPanel, { type ReportPrefill } from './scout/ScoutReportsPanel'
 import {
@@ -130,24 +129,9 @@ export default function ScoutDashboard() {
       return
     }
 
-    setInviteState(prev => ({ ...prev, [playerId]: 'sending' }))
-
-    const { error: err } = await supabase
-      .from('coach_players')
-      .insert({
-        coach_id: user.id,
-        player_id: playerId,
-        status: 'pending'
-      })
-
-    if (err) {
-      setInviteState(prev => ({ ...prev, [playerId]: 'error' }))
-      setTimeout(() => setInviteState(prev => ({ ...prev, [playerId]: 'idle' })), 2000)
-      return
-    }
-
-    setInviteState(prev => ({ ...prev, [playerId]: 'sent' }))
-    setInvitesSent(prev => new Set(Array.from(prev).concat(playerId)))
+    // Football assignments are deliberately read-only from the browser. A
+    // client-side invite cannot safely create a coaches.id-based assignment.
+    setInviteState(prev => ({ ...prev, [playerId]: 'error' }))
     setTimeout(() => setInviteState(prev => ({ ...prev, [playerId]: 'idle' })), 3000)
   }
 

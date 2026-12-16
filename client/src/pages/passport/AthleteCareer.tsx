@@ -1,3 +1,4 @@
+import { usePlayerSportIdentities } from '@/hooks/useSportIdentity';
 import { useState, useEffect } from 'react';
 import type { Athlete } from '@/lib/passport/types';
 import { useLang, LanguageProvider } from '@/lib/passport/LanguageContext';
@@ -207,6 +208,7 @@ function CareerPageInner() {
 
   // Fetch real data from Supabase
   const { players: playersData, isLoading: playersLoading, error: playersError } = usePlayers();
+  const { identities } = usePlayerSportIdentities(playersData || []);
   const currentPlayerId = playersData?.[0]?.id;
   const { evaluations: evaluationsData, isLoading: evalLoading, error: evalError } = useEvaluations(currentPlayerId || '');
 
@@ -217,7 +219,7 @@ function CareerPageInner() {
   const data: Athlete[] = (playersData && playersData.length > 0)
     ? playersData.map((p: any) => {
         const evals = (p.id === currentPlayerId && evaluationsData) ? evaluationsData : [];
-        return mapPlayerToAthlete(p, evals);
+        return mapPlayerToAthlete(p, evals, p.user_id ? identities[p.user_id] : null);
       })
     : [];
 
