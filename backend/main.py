@@ -278,9 +278,16 @@ async def analyze_full_video(
     match_metadata_json: Optional[str] = Form(None),
     external_match_data_json: Optional[str] = Form(None),
     run_id: Optional[str] = Form(None),
+    pitch_calibration_json: Optional[str] = Form(None),
+    auto_pitch_calibration: bool = Form(True),
 ):
     """
     Full video analysis: detect → track → pose → events → graph.
+
+    Pitch calibration: ``pitch_calibration_json`` (labelled lines/points per
+    frame range, see vision_core.pitch) overrides everything; otherwise lines
+    are detected and verified automatically per shot. Frames that fail
+    verification have no pitch coordinates (NOT_AVAILABLE), never a guess.
 
     Returns complete intelligence output including:
     - Player tracking with velocity/acceleration
@@ -300,12 +307,24 @@ async def analyze_full_video(
             pixels_per_meter=pixels_per_meter,
             pose_enabled=pose_enabled,
             tracking_backend="bytetrack",
+            auto_pitch_calibration=auto_pitch_calibration,
         )
+        manual_calibration = None
+        if pitch_calibration_json:
+            try:
+                manual_calibration = json.loads(pitch_calibration_json)
+            except json.JSONDecodeError as exc:
+                raise HTTPException(status_code=400, detail=f"invalid pitch_calibration_json: {exc}")
+            if not isinstance(manual_calibration, dict):
+                raise HTTPException(status_code=400, detail="pitch_calibration_json must be a JSON object")
         pipeline = VisionPipeline(config)
-        result = pipeline.analyze_video(tmp_path)
+        result = pipeline.analyze_video(tmp_path, pitch_calibration=manual_calibration)
 
         if result.get("status") == "failed":
             raise HTTPException(status_code=400, detail=result.get("error", "Analysis failed"))
+
+        calibration = result.get("calibration") or {}
+        calibrated = bool(calibration.get("validated"))
 
         # ── Enrich Intelligence Bridge with REAL data ──
         enrichment = _bridge.enrich(result)
@@ -340,6 +359,7 @@ async def analyze_full_video(
             "pixels_per_meter": pixels_per_meter,
             "pose_enabled": pose_enabled,
             "tracking_backend": "bytetrack",
+            "pitch_calibration": "manual" if manual_calibration else ("auto" if auto_pitch_calibration else "off"),
         }
 
         # ── Generate match intelligence if match_id provided (Phases 8-15) ──
@@ -347,13 +367,20 @@ async def analyze_full_video(
             from football_intelligence.match_intelligence import MatchIntelligenceEngine
             mi_engine = MatchIntelligenceEngine(
                 pixels_per_meter=pixels_per_meter,
-                calibrated=False,
+                calibrated=calibrated,
             )
             match_ref = int(match_id) if str(match_id).isdigit() else str(match_id)
             match_intel = mi_engine.generate_match_intelligence(
                 analysis_result=result,
                 match_id=match_ref,
                 external_match_data=external_match_data,
+                calibration_result={
+                    **calibration,
+                    "calibration_label": (
+                        f"{calibration.get('method')}: {calibration.get('status')}, "
+                        f"{calibration.get('frame_coverage', 0):.0%} of frames"
+                    ) if calibrated else None,
+                },
             )
             result["match_intelligence"] = match_intel
 
@@ -380,10 +407,17 @@ async def analyze_full_video(
         result["data_provenance"] = {
             "source": "YOLO11n + ByteTrack (computer vision)",
             "llm_generated": False,
-            "calibration": "NOT VALIDATED — pixels_per_meter is uncalibrated. Use /calibration/manual for homography calibration.",
+            "calibration": (
+                f"VALIDATED homography ({calibration.get('method')}, status {calibration.get('status')}, "
+                f"{calibration.get('frame_coverage', 0):.0%} of frames). Distance/speed only from those frames."
+                if calibrated else
+                f"NOT AVAILABLE — {calibration.get('reason') or 'no verified pitch calibration'}. "
+                "Distance and speed are not reported."
+            ),
             "metric_classes": {
                 "cv_measured": ["position", "frames_visible"],
-                "cv_derived_uncalibrated": ["distance", "speed", "acceleration"],
+                ("cv_derived_from_homography" if calibrated else "not_available_uncalibrated"):
+                    ["distance", "speed", "acceleration"],
                 "cv_heuristic": ["pass", "sprint", "shot", "pressure", "transition", "possession"],
                 "not_measured": ["goals", "assists", "tackles", "interceptions", "duels", "pass_accuracy", "shots_on_target"],
             },
@@ -1009,10 +1043,15 @@ async def analyze_match_intelligence(
         )
 
     # Generate match intelligence
+    # The pipeline's own verified calibration decides; the legacy form flag
+    # cannot mark an uncalibrated analysis as calibrated.
+    pipeline_calibration = analysis_result.get("calibration") or {}
+    calibrated = bool(pipeline_calibration.get("validated"))
     engine = _get_match_intelligence_engine(calibrated=calibrated)
     intelligence = engine.generate_match_intelligence(
         analysis_result=analysis_result,
         match_id=match_id,
+        calibration_result=pipeline_calibration or None,
     )
 
     processing_time = time.time() - t0
