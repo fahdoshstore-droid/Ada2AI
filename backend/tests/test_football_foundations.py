@@ -539,3 +539,34 @@ def test_pipeline_without_calibration_reports_not_available(video):
     assert p1["physical_metrics"]["status"] == "NOT_AVAILABLE"
     assert res["possession"]["space"] == "image"
     assert "shot" in res["ball_evidence"]["unavailable_events"]
+
+
+# ── goalkeepers (phase 1b) ───────────────────────────────────────────────
+def test_goalkeeper_in_a_box_joins_the_team_defending_that_goal():
+    from vision_core.team_classifier import assign_goalkeepers
+    g = PitchGeometry()
+    o = MatchOrientation(g, team1_attacks_positive_x_first_half=True)  # team 1 defends X=0
+    roles = {1: "team", 7: "other", 8: "other", 9: "other"}
+    teams = {1: 1}
+    samples = {
+        7: [(t, 4.0 + 0.1 * t, 34.0) for t in range(20)],              # left box
+        8: [(t, 101.0, 30.0 + 0.2 * t) for t in range(20)],             # right box
+        9: [(t, 30.0 + 2 * t, 20.0 + t) for t in range(20)],            # roams: referee
+    }
+    teams2, roles2, info = assign_goalkeepers(roles, teams, samples, o.attacks_positive_x, o.period_of,
+                                              g.length, g.width)
+    assert roles2[7] == roles2[8] == "goalkeeper" and roles2[9] == "other"
+    assert teams2[7] == 1 and teams2[8] == 2 and 9 not in teams2
+    assert info["goalkeepers"]["7"]["goal"] == "X=0"
+
+
+def test_goalkeeper_stays_other_without_orientation_or_positions():
+    from vision_core.team_classifier import assign_goalkeepers
+    g = PitchGeometry()
+    o = MatchOrientation(g)  # nothing known
+    teams, roles, info = assign_goalkeepers({7: "other"}, {}, {7: [(t, 3.0, 34.0) for t in range(20)]},
+                                            o.attacks_positive_x, o.period_of, g.length, g.width)
+    assert roles[7] == "other" and 7 not in teams and "orientation" in info["not_assigned"]["7"]
+    teams, roles, info = assign_goalkeepers({7: "other"}, {}, {7: [(0, 3.0, 34.0)]},
+                                            o.attacks_positive_x, o.period_of, g.length, g.width)
+    assert roles[7] == "other"

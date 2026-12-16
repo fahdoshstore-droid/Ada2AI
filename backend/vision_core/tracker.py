@@ -193,7 +193,7 @@ class SportsTracker:
         for tid, role in (roles or {}).items():
             if tid in self.tracks:
                 self.tracks[tid].role = role
-                if role != "team":
+                if role not in ("team", "goalkeeper"):
                     self.tracks[tid].team = None
 
     def prune_lost(self, max_disappeared: int = None):

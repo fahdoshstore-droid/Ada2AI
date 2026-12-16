@@ -28,7 +28,7 @@ from .tracker import SportsTracker
 from .pose import PoseExtractor, PoseResult
 from .events import EventExtractor, SemanticEvent
 from .graph import SportsGraphBuilder
-from .team_classifier import KitColourTeamClassifier
+from .team_classifier import KitColourTeamClassifier, assign_goalkeepers
 from .pitch import MatchOrientation, PitchCalibrationSet, PitchGeometry
 from .pitch_auto import AutoCalibrationParams, AutoPitchCalibrator
 from .ball import (SOURCE_FULL, SOURCE_TILED, BallCandidate, BallTrack, TiledBallDetector,
@@ -66,6 +66,24 @@ class VisionPipeline:
         self._results_cache: Dict[str, dict] = {}
         self._signature_cache: Dict[int, object] = {}
         self._dna_profiles_cache: Dict[int, object] = {}
+
+    def _ball_model(self, track_model):
+        """A second instance of the detection weights for tiled ball passes.
+
+        Ultralytics models are not re-entrant: calling ``predict`` on the
+        model whose ``track`` stream is running deadlocks. Same local weights
+        file, loaded once.
+        """
+        if not hasattr(track_model, "predict"):
+            return None
+        if getattr(self, "_ball_model_cache", None) is None:
+            try:
+                from ultralytics import YOLO
+                self._ball_model_cache = YOLO(self.config.detection_model_path)
+            except Exception as exc:  # pragma: no cover - depends on local weights
+                logger.warning("tiled ball detection disabled: %s", exc)
+                return None
+        return self._ball_model_cache
 
     def _calibration_source(self, pitch_calibration: Optional[dict]):
         """Manual labelled calibration if supplied, else automatic, else none."""
@@ -126,8 +144,9 @@ class VisionPipeline:
         frame_idx = 0
         all_frame_results = []
         ball_track = BallTrack(width or 1, max_gap_frames=max(1, int(round(self.config.ball_max_gap_seconds * fps))))
-        tiled_ball = (TiledBallDetector(model, device=self.config.device, conf=self.config.ball_tile_confidence)
-                      if self.config.ball_tiled_detection and hasattr(model, "predict") else None)
+        ball_model = self._ball_model(model) if self.config.ball_tiled_detection else None
+        tiled_ball = (TiledBallDetector(ball_model, device=self.config.device, conf=self.config.ball_tile_confidence)
+                      if ball_model is not None else None)
 
         # Use YOLO track mode for persistent IDs
         results = model.track(
@@ -274,6 +293,23 @@ class VisionPipeline:
                 for _, ts, _, pp in frame_buffer
                 for tid, xy in pp.items() if tid in team_assignments
             )
+
+        # Goalkeepers: "other" kits that stay in one penalty area join the
+        # team defending that goal (needs pitch positions + orientation).
+        goalkeeper_info = {"goalkeepers": {}, "reason": "no validated pitch calibration"}
+        if calibration_set.validated:
+            samples: Dict[int, list] = {}
+            for _, ts, _, pp in frame_buffer:
+                for tid, xy in pp.items():
+                    samples.setdefault(tid, []).append((ts, xy[0], xy[1]))
+            team_assignments, roles, goalkeeper_info = assign_goalkeepers(
+                roles, team_assignments, samples, orientation.attacks_positive_x, orientation.period_of,
+                self.geometry.length, self.geometry.width)
+            if goalkeeper_info["goalkeepers"]:
+                self.tracker.assign_teams(team_assignments, roles)
+                for obs in self._replay_frame_observations:
+                    obs["team"] = team_assignments.get(obs["track_id"])
+        team_assignment_info = {**team_assignment_info, "goalkeepers": goalkeeper_info}
 
         # Event pass over the buffered frames. Team/role come from the
         # classifier (covers tracks the tracker has already pruned).

@@ -33,6 +33,7 @@ import numpy as np
 ROLE_TEAM = "team"
 ROLE_OTHER = "other"          # referee or goalkeeper (excluded)
 ROLE_UNKNOWN = "unknown"      # not enough colour evidence
+ROLE_GOALKEEPER = "goalkeeper"  # an "other" track that stays in one penalty area
 
 
 def _kmeans_weighted(X: np.ndarray, w: np.ndarray, k: int, seed: int = 0,
@@ -274,6 +275,71 @@ class KitColourTeamClassifier:
             "validation_status": "not_validated_without_ground_truth",
         }
         return assignments, info
+
+
+def assign_goalkeepers(
+    roles: Dict[int, str],
+    assignments: Dict[int, int],
+    pitch_samples: Dict[int, List[Tuple[float, float, float]]],
+    attacks_positive_x,
+    period_of,
+    pitch_length: float,
+    pitch_width: float,
+    *,
+    min_samples: int = 10,
+    min_in_box: float = 0.8,
+) -> Tuple[Dict[int, int], Dict[int, str], dict]:
+    """Attach goalkeepers to the team that defends their goal.
+
+    A track the kit clustering put in "other" (referee or goalkeeper) is a
+    goalkeeper when at least ``min_in_box`` of its pitch positions
+    ``(timestamp, X, Y)`` lie inside one penalty area. Its team is the one
+    defending that goal in that period (``attacks_positive_x(team, period)``
+    from the match orientation). Needs pitch coordinates and a known
+    orientation; otherwise the track stays "other". The referee rarely stays
+    inside one penalty area, so it stays "other".
+    """
+    from .pitch import PENALTY_AREA_DEPTH, PENALTY_AREA_HALF_WIDTH
+
+    cy = pitch_width / 2.0
+    margin = 2.0
+    roles, assignments = dict(roles), dict(assignments)
+    found, skipped = {}, {}
+    for tid, role in list(roles.items()):
+        if role != ROLE_OTHER:
+            continue
+        pts = pitch_samples.get(tid) or []
+        if len(pts) < min_samples:
+            skipped[str(tid)] = f"{len(pts)} pitch positions (need {min_samples})"
+            continue
+        in_y = [abs(Y - cy) <= PENALTY_AREA_HALF_WIDTH + margin for _, _, Y in pts]
+        near0 = np.mean([iy and X <= PENALTY_AREA_DEPTH + margin for (_, X, _), iy in zip(pts, in_y)])
+        nearL = np.mean([iy and X >= pitch_length - PENALTY_AREA_DEPTH - margin
+                         for (_, X, _), iy in zip(pts, in_y)])
+        if max(near0, nearL) < min_in_box:
+            continue
+        goal_at_x0 = near0 >= nearL
+        period = period_of(float(np.median([t for t, _, _ in pts])))
+        team = None
+        for candidate in (1, 2):
+            pos = attacks_positive_x(candidate, period)
+            # The team attacking +X defends the X=0 goal.
+            if pos is not None and pos == goal_at_x0:
+                team = candidate
+        if team is None:
+            skipped[str(tid)] = "orientation unknown: cannot tell whose goal this is"
+            continue
+        roles[tid] = ROLE_GOALKEEPER
+        assignments[tid] = team
+        found[str(tid)] = {"team": team, "goal": "X=0" if goal_at_x0 else "X=L",
+                           "share_in_box": round(float(max(near0, nearL)), 3), "period": period}
+    info = {
+        "method": "other-kit track staying inside one penalty area; team from match orientation",
+        "goalkeepers": found,
+        "not_assigned": skipped,
+        "provenance": "derived_from_homography",
+    }
+    return assignments, roles, info
 
 
 # Backward-compatible name (scripts and tests import this).
