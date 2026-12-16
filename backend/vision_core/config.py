@@ -105,6 +105,9 @@ class VisionConfig:
     # Labelled pitch landmarks/lines per frame range (see vision_core.pitch).
     # None -> pitch coordinates and physical metrics are NOT_AVAILABLE.
     pitch_calibration: Optional[dict] = None
+    # Without a manual calibration, detect and label pitch lines per shot
+    # (vision_core.pitch_auto). Frames that fail verification stay NOT_AVAILABLE.
+    auto_pitch_calibration: bool = True
     # Seconds (video time) at which the second half starts; None = one period.
     second_half_start_seconds: Optional[float] = None
     # True if team 1 attacks the canonical X=L goal in the first half.

@@ -30,6 +30,7 @@ from .events import EventExtractor, SemanticEvent
 from .graph import SportsGraphBuilder
 from .team_classifier import KitColourTeamClassifier
 from .pitch import MatchOrientation, PitchCalibrationSet, PitchGeometry
+from .pitch_auto import AutoCalibrationParams, AutoPitchCalibrator
 
 
 class VisionPipeline:
@@ -55,6 +56,15 @@ class VisionPipeline:
         self._results_cache: Dict[str, dict] = {}
         self._signature_cache: Dict[int, object] = {}
         self._dna_profiles_cache: Dict[int, object] = {}
+
+    def _calibration_source(self, pitch_calibration: Optional[dict]):
+        """Manual labelled calibration if supplied, else automatic, else none."""
+        spec = pitch_calibration if pitch_calibration is not None else self.config.pitch_calibration
+        if spec:
+            return PitchCalibrationSet.from_config(self.geometry, spec)
+        if self.config.auto_pitch_calibration:
+            return AutoPitchCalibrator(self.geometry, AutoCalibrationParams())
+        return PitchCalibrationSet.from_config(self.geometry, None)
 
     def _new_team_classifier(self) -> KitColourTeamClassifier:
         return KitColourTeamClassifier(fit_window_seconds=self.config.team_fit_window_seconds)
@@ -82,8 +92,8 @@ class VisionPipeline:
         self.event_extractor.configure(None, None)
         self.team_classifier = self._new_team_classifier()
         self._replay_frame_observations = []
-        calibration_set = PitchCalibrationSet.from_config(
-            self.geometry, pitch_calibration if pitch_calibration is not None else self.config.pitch_calibration)
+        calibration_set = self._calibration_source(pitch_calibration)
+        auto_calibration = isinstance(calibration_set, AutoPitchCalibrator)
         frame_buffer: List[tuple] = []  # (frame, timestamp, detections, pitch_positions)
 
         # Open video
@@ -147,10 +157,14 @@ class VisionPipeline:
                     if det.is_person:
                         self.team_classifier.add_detection(frame_image, det.bbox, det.track_id, timestamp)
 
+            # Automatic calibration: per shot, tracked between frames.
+            if auto_calibration:
+                calibration_set.update(frame_idx, frame_image)
+
             # Pitch coordinates of each player's foot point (validated
-            # calibration only; otherwise nothing is projected).
+            # calibration of THIS frame only; otherwise nothing is projected).
             pitch_positions: Dict[int, tuple] = {}
-            if calibration_set.validated:
+            if calibration_set.calibration_for(frame_idx) is not None:
                 for det in detections:
                     if det.is_person and det.track_id >= 0:
                         x1, _, x2, y2 = det.bbox
@@ -317,8 +331,11 @@ class VisionPipeline:
                     "pitch_coordinates": "available",
                     "physical_distances_and_speeds": "available",
                     "frame_coverage": calibration_info["frame_coverage"],
-                    "note": "Foot points projected with a homography fitted to labelled pitch lines; "
-                            "frames outside calibrated ranges have no pitch position.",
+                    "note": ("Foot points projected with a homography fitted to automatically detected and "
+                             "verified pitch lines, per shot; frames without a verified calibration have no "
+                             "pitch position." if auto_calibration else
+                             "Foot points projected with a homography fitted to labelled pitch lines; "
+                             "frames outside calibrated ranges have no pitch position."),
                 }
                 if calibration_set.validated else
                 {

@@ -27,8 +27,9 @@ otherwise every projection returns ``None`` and callers must report
 NOT_AVAILABLE. A broadcast camera pans and zooms, so one homography is valid
 only for the frame range it was labelled on (``PitchCalibrationSet``).
 
-Automatic labelling of line segments is NOT implemented: the
-``extract_pitch_line_segments`` helper only proposes candidate segments.
+Automatic detection and labelling of lines lives in ``vision_core.pitch_auto``
+(per-shot calibration with frame-to-frame tracking); it feeds the same
+``fit_pitch_homography`` so its output passes the same residual checks.
 """
 from __future__ import annotations
 
@@ -102,6 +103,10 @@ class PitchGeometry:
             "goal_x0_post_high": (0.0, cy + GOAL_HALF_WIDTH),
             "goal_xL_post_low": (L, cy - GOAL_HALF_WIDTH),
             "goal_xL_post_high": (L, cy + GOAL_HALF_WIDTH),
+            "centre_circle_halfway_low": (L / 2, cy - CENTRE_CIRCLE_RADIUS),
+            "centre_circle_halfway_high": (L / 2, cy + CENTRE_CIRCLE_RADIUS),
+            "centre_circle_x0_side": (L / 2 - CENTRE_CIRCLE_RADIUS, cy),
+            "centre_circle_xL_side": (L / 2 + CENTRE_CIRCLE_RADIUS, cy),
         }
 
     def lines(self) -> Dict[str, Tuple[Point, Point]]:
@@ -124,6 +129,10 @@ class PitchGeometry:
             "penalty_box_xL_side_high": ((L - pa, cy + pw), (L, cy + pw)),
             "goal_area_x0_front": ((ga, cy - gw), (ga, cy + gw)),
             "goal_area_xL_front": ((L - ga, cy - gw), (L - ga, cy + gw)),
+            "goal_area_x0_side_low": ((0.0, cy - gw), (ga, cy - gw)),
+            "goal_area_x0_side_high": ((0.0, cy + gw), (ga, cy + gw)),
+            "goal_area_xL_side_low": ((L - ga, cy - gw), (L, cy - gw)),
+            "goal_area_xL_side_high": ((L - ga, cy + gw), (L, cy + gw)),
         }
 
     def contains(self, X: float, Y: float, margin: float = 0.0) -> bool:
