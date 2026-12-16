@@ -124,7 +124,7 @@ export default function PlayerAnalysis() {
                 <div className="glass-premium rounded-2xl p-6">
                   <div className="mb-4 flex items-center gap-3 text-xs font-semibold text-teal-prime">
                     <span className="h-px w-8 bg-teal-prime" />
-                    <span className="arabic-text">{t('الهوية الرياضية')}{selectedPlayer.position ? ` · ${selectedPlayer.position}` : ''}</span>
+                    <span className="arabic-text">{t('الهوية الرياضية')}{selectedPlayer.position ? ` · ${t(selectedPlayer.position)}` : ''}</span>
                   </div>
                   <h2 className="mb-5 text-4xl font-black leading-[1.15] tracking-tightest text-ice-white arabic-text">{selectedPlayer.name || t('غير معروف')}</h2>
                   

@@ -33,7 +33,7 @@ import { supabase } from '../../lib/supabase'
 import PageHeader from '../../components/cinema/PageHeader'
 
 // ── Results Form ──────────────────────────────────────────────
-import { t } from '@/i18n'
+import { t, formatDate } from '@/i18n'
 
 function ResultsForm({
   analysisId,
@@ -477,7 +477,7 @@ export default function CoachWorkspace() {
                         </p>
                         <p className="text-ice-muted text-xs arabic-text">
                           {analysis.created_at
-                            ? new Date(analysis.created_at).toLocaleDateString('ar-SA')
+                            ? formatDate(analysis.created_at)
                             : '—'}
                         </p>
                       </div>
@@ -585,7 +585,7 @@ export default function CoachWorkspace() {
                           </p>
                           <p className="text-ice-muted text-xs arabic-text">
                             {analysis.updated_at
-                              ? new Date(analysis.updated_at).toLocaleDateString('ar-SA')
+                              ? formatDate(analysis.updated_at)
                               : '—'}
                           </p>
                         </div>

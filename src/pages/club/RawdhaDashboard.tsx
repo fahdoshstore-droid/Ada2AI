@@ -128,7 +128,7 @@ export default function RawdhaDashboard() {
                           {player.name}
                         </p>
                         <p className="text-xs text-ice-muted arabic-text truncate">
-                          {player.position}
+                          {player.position ? t(player.position) : ''}
                         </p>
                       </div>
                     </div>

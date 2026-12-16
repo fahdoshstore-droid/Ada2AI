@@ -9,7 +9,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, Users } from 'lucide-react'
 import { getSavedAnalyses, type SavedAnalysis } from '../../services/savedAnalyses'
-import { t } from '@/i18n'
+import { t, formatDate } from '@/i18n'
 
 function AnalysisCard({ a }: { a: SavedAnalysis }) {
   const home = a.match?.home_team ?? t('الفريق الأول')
@@ -33,7 +33,7 @@ function AnalysisCard({ a }: { a: SavedAnalysis }) {
               {home} <span className="text-ice-muted">×</span> {away}
             </h3>
             <p className="mt-1 text-sm text-ice-muted arabic-text">
-              {a.match?.match_date ? new Date(a.match.match_date).toLocaleDateString('ar-SA') : ''}
+              {a.match?.match_date ? formatDate(a.match.match_date) : ''}
               {a.match?.home_score != null && a.match?.away_score != null ? ` · ${t('النتيجة {home}-{away}', { home: a.match.home_score, away: a.match.away_score })}` : ''}
             </p>
           </div>

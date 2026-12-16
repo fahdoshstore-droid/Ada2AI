@@ -53,7 +53,7 @@ export default function OwnSportIdentity() {
         </p>
         <p className="mt-2 text-2xl font-black text-ice-white arabic-text">{player.name || t('بدون اسم')}</p>
         <p className="mt-1 text-sm text-ice-muted arabic-text">
-          {[player.position, player.sport ? sportLabel(player.sport) : null, player.club].filter(Boolean).join(' · ')}
+          {[player.position ? t(player.position) : null, player.sport ? sportLabel(player.sport) : null, player.club].filter(Boolean).join(' · ')}
         </p>
         {sportId && (
           <p className="mt-3 text-xs text-ice-muted arabic-text">

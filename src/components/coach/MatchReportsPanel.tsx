@@ -12,7 +12,7 @@ import {
   listEligibleReports, getMatchReport, ApiAuthError,
   type EligibleReport, type MatchReport, type MatchSummary, type ExternalGoal,
 } from '../../services/matchIntelligence'
-import { t } from '@/i18n'
+import { t, formatDate } from '@/i18n'
 
 
 function title(m: MatchSummary) {
@@ -65,7 +65,7 @@ function ReportView({ match, report }: { match: MatchSummary; report: MatchRepor
         </p>
         <h3 className="mt-1 text-2xl font-black text-ice-white arabic-text">{title(match)}</h3>
         <p className="mt-1 text-xs text-ice-muted arabic-text">
-          {[match.match_date ? new Date(match.match_date).toLocaleDateString('ar-SA') : null, match.venue].filter(Boolean).join(' · ')}
+          {[match.match_date ? formatDate(match.match_date) : null, match.venue].filter(Boolean).join(' · ')}
         </p>
       </div>
 
@@ -224,7 +224,7 @@ export default function MatchReportsPanel() {
                     <div>
                       <p className="text-sm font-medium text-ice-white arabic-text">{title(item.match)}</p>
                       <p className="mt-0.5 text-[11px] text-ice-muted arabic-text">
-                        {[item.match.competition, item.match.match_date ? new Date(item.match.match_date).toLocaleDateString('ar-SA') : null].filter(Boolean).join(' · ')}
+                        {[item.match.competition, item.match.match_date ? formatDate(item.match.match_date) : null].filter(Boolean).join(' · ')}
                       </p>
                       <p className="mt-1 text-[11px] text-teal-prime arabic-text">{t('تقرير متاح')}</p>
                     </div>

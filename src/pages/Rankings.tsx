@@ -198,7 +198,7 @@ export default function Rankings() {
                       
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-ice-white text-sm arabic-text">{player.name}</div>
-                        <div className="text-xs text-ice-muted">{player.club} - {player.position}</div>
+                        <div className="text-xs text-ice-muted">{player.club} - {player.position ? t(player.position) : ''}</div>
                       </div>
                       
                       <div className="flex items-center gap-1 bg-teal-prime/10 px-3 py-1.5 rounded-lg">

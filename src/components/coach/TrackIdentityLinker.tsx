@@ -154,7 +154,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
                     {byClub.map(([club, group]) => (
                       <optgroup key={club} label={club}>
                         {group.map(p => (
-                          <option key={p.id} value={p.id}>{p.name || t('بدون اسم')}{p.position ? ` · ${p.position}` : ''}</option>
+                          <option key={p.id} value={p.id}>{p.name || t('بدون اسم')}{p.position ? ` · ${t(p.position)}` : ''}</option>
                         ))}
                       </optgroup>
                     ))}

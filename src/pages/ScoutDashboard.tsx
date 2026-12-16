@@ -307,7 +307,7 @@ export default function ScoutDashboard() {
                             </h3>
                             {player.position && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-prime/10 text-teal-prime border border-teal-prime/20 arabic-text">
-                                {player.position}
+                                {player.position ? t(player.position) : ''}
                               </span>
                             )}
                           </div>

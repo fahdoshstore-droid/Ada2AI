@@ -17,7 +17,7 @@ import { toUiStatus } from '../services/analysis'
 import { AnalysisResultsView } from '../components/coach/AnalysisResultsView'
 import PageHeader from '../components/cinema/PageHeader'
 import matchAerial from '../assets/cinema/match-aerial.jpg'
-import { t } from '@/i18n'
+import { t, formatDate } from '@/i18n'
 
 const STATUS_CONFIG: Record<string, { icon: typeof Clock; label: string; color: string; spin?: boolean }> = {
   queued: { icon: Clock, label: t('في الانتظار'), color: 'text-amber-400 bg-amber-400/10' },
@@ -148,7 +148,7 @@ export default function VideoAnalysis() {
                       </h3>
                       <p className="text-ice-muted text-xs arabic-text">
                         {analysis.created_at
-                          ? new Date(analysis.created_at).toLocaleDateString('ar-SA', {
+                          ? formatDate(analysis.created_at, {
                               year: 'numeric', month: 'short', day: 'numeric'
                             })
                           : t('تاريخ غير معروف')}

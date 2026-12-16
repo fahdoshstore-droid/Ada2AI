@@ -11,7 +11,7 @@ import type { Player } from '../../lib/supabase'
 import type { AnalysisResults } from '../../services/analysis'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { StatusKey } from '../../lib/tokens'
-import { t } from '@/i18n'
+import { t, formatDate } from '@/i18n'
 
 type Tab = 'players' | 'analyses' | 'stats' | 'workspace' | 'add-player'
 
@@ -293,7 +293,7 @@ export default function AdminDashboard() {
                           <StatusBadge status={(analysis.status ?? 'queued') as StatusKey} />
                           <div>
                             <p className="text-ice-white text-sm arabic-text">{analysis.title || t('تحليل فيديو')}</p>
-                            <p className="text-ice-muted text-xs arabic-text">{analysis.created_at ? new Date(analysis.created_at).toLocaleDateString('ar-SA') : '-'}</p>
+                            <p className="text-ice-muted text-xs arabic-text">{analysis.created_at ? formatDate(analysis.created_at) : '-'}</p>
                           </div>
                         </div>
 

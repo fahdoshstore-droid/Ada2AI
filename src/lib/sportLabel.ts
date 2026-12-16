@@ -6,5 +6,5 @@ const SPORT_LABELS: Record<string, string> = {
 
 /** Stored sport values are sometimes English keys; show them in Arabic. */
 export function sportLabel(sport: string): string {
-  return SPORT_LABELS[sport.trim().toLowerCase()] ?? sport
+  return SPORT_LABELS[sport.trim().toLowerCase()] ?? t(sport)
 }

@@ -147,7 +147,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
             <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-teal-prime">
               <span className="h-px w-10 bg-teal-prime" />
               <span className="arabic-text">
-                {t('الهوية الرياضية')}{player.position ? ` · ${player.position}` : ''}{player.sport ? ` · ${sportLabel(player.sport)}` : ''}
+                {t('الهوية الرياضية')}{player.position ? ` · ${t(player.position)}` : ''}{player.sport ? ` · ${sportLabel(player.sport)}` : ''}
               </span>
             </div>
 

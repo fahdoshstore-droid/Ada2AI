@@ -113,7 +113,7 @@ export default function EvaluationForm() {
                 {player.name || t('لاعب')}
               </h1>
               <p className="text-xs text-ice-muted arabic-text">
-                {player.position || '—'} · {player.sport ? sportLabel(player.sport) : '—'} · {player.club || '—'}
+                {player.position ? t(player.position) : '—'} · {player.sport ? sportLabel(player.sport) : '—'} · {player.club || '—'}
               </p>
             </div>
           </div>

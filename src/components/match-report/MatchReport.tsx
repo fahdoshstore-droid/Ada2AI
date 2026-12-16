@@ -323,7 +323,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
             <section className={card}>
               <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[17px] font-bold text-ice-white arabic-text">{t('حسابي')}</h2><Chip kind="cv">{t('بيانات حيّة')}</Chip></div>
               {ownClubPlayer
-                ? <p className="text-sm text-ice-white arabic-text">{ownClubPlayer.player.name} · {ownClubPlayer.player.position || '—'} · <span className="font-display text-teal-prime" dir="ltr">{ownClubPlayer.sportId ?? '—'}</span><br /><span className="text-[13px] text-ice-muted">{t('أرقامك تظهر هنا بعد أول مباراة محلَّلة يربطك فيها المدرب بمسار. ما تحته مثال.')}</span></p>
+                ? <p className="text-sm text-ice-white arabic-text">{ownClubPlayer.player.name} · {ownClubPlayer.player.position ? t(ownClubPlayer.player.position) : '—'} · <span className="font-display text-teal-prime" dir="ltr">{ownClubPlayer.sportId ?? '—'}</span><br /><span className="text-[13px] text-ice-muted">{t('أرقامك تظهر هنا بعد أول مباراة محلَّلة يربطك فيها المدرب بمسار. ما تحته مثال.')}</span></p>
                 : <p className="text-[13px] text-ice-muted arabic-text">{t('حسابك غير مربوط بسجل لاعب بعد. ما تحته مثال توضيحي.')}</p>}
             </section>
           )}
@@ -417,7 +417,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
                 <div className="text-[11px] text-ice-muted arabic-text">{t('الهوية الرياضية')} · Sport ID {real ? '' : t('· مثال')}</div>
                 <div className="text-xl font-black text-ice-white arabic-text">{real ? real.player.name : shown.name}</div>
                 <div className="font-display text-[15px] font-extrabold text-teal-prime" dir="ltr" style={{ textAlign: 'right' }}>{real ? real.sportId ?? '—' : shown.sportId}</div>
-                <div className="text-[11px] text-ice-muted arabic-text">{t('كرة قدم')} · {real ? real.player.position || '—' : t(shown.pos)} {real?.player.club ? ` · ${real.player.club}` : ''}</div>
+                <div className="text-[11px] text-ice-muted arabic-text">{t('كرة قدم')} · {real ? (real.player.position ? t(real.player.position) : '—') : t(shown.pos)} {real?.player.club ? ` · ${real.player.club}` : ''}</div>
               </div>
               {real
                 ? <p className="text-[13px] text-ice-muted arabic-text">{t('هذه هويتك الحقيقية. أرقام المباريات تُضاف إليها بعد أول مباراة محلَّلة.')}</p>

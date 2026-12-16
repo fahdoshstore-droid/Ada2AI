@@ -30,6 +30,7 @@ import type { StatusKey } from '../../lib/tokens'
 
 // ── Skill Bar ──────────────────────────────────────────────────
 import { t } from '@/i18n'
+import { sportLabel } from '@/lib/sportLabel'
 
 function SkillBar({ label, value }: { label: string; value: number }) {
   return (
@@ -219,7 +220,7 @@ export default function PlayerDashboard() {
                   )}
                 </div>
                 <p className="text-teal-prime text-sm arabic-text">
-                  {playerRecord.position} · {playerRecord.sport}
+                  {playerRecord.position ? t(playerRecord.position) : ''} · {playerRecord.sport ? sportLabel(playerRecord.sport) : ''}
                 </p>
                 <SportIdentityBadge profileId={profile?.id} />
                 {playerRecord.club && (
@@ -533,8 +534,8 @@ export default function PlayerDashboard() {
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: t('الرياضة'), value: playerRecord.sport },
-              { label: t('المركز'), value: playerRecord.position },
+              { label: t('الرياضة'), value: playerRecord.sport ? sportLabel(playerRecord.sport) : playerRecord.sport },
+              { label: t('المركز'), value: playerRecord.position ? t(playerRecord.position) : playerRecord.position },
               { label: t('العمر'), value: playerRecord.age ? t('{v} سنة', { v: playerRecord.age }) : null },
               { label: t('الطول'), value: playerRecord.height_cm ? t('{v} سم', { v: playerRecord.height_cm }) : null },
               { label: t('الوزن'), value: playerRecord.weight_kg ? t('{v} كغ', { v: playerRecord.weight_kg }) : null },
