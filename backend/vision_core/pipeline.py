@@ -17,6 +17,7 @@ import time
 import asyncio
 import logging
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List, Dict, Optional
 
 logger = logging.getLogger("vision_core")
@@ -27,7 +28,8 @@ from .tracker import SportsTracker
 from .pose import PoseExtractor, PoseResult
 from .events import EventExtractor, SemanticEvent
 from .graph import SportsGraphBuilder
-from .team_classifier import JerseyColorTeamClassifier
+from .team_classifier import KitColourTeamClassifier
+from .pitch import MatchOrientation, PitchCalibrationSet, PitchGeometry
 
 
 class VisionPipeline:
@@ -44,7 +46,8 @@ class VisionPipeline:
         self.tracker = SportsTracker(self.config)
         self.pose_extractor = PoseExtractor(self.config.pixels_per_meter)
         self.event_extractor = EventExtractor(self.config)
-        self.team_classifier = JerseyColorTeamClassifier()
+        self.geometry = PitchGeometry(self.config.pitch_length_m, self.config.pitch_width_m)
+        self.team_classifier = self._new_team_classifier()
         self._graph_builder: Optional[SportsGraphBuilder] = None
         self._last_analysis: Optional[dict] = None
         self._replay_frame_observations: List[dict] = []
@@ -53,13 +56,21 @@ class VisionPipeline:
         self._signature_cache: Dict[int, object] = {}
         self._dna_profiles_cache: Dict[int, object] = {}
 
-    def analyze_video(self, video_path: str, team_assignment: str = "position") -> dict:
+    def _new_team_classifier(self) -> KitColourTeamClassifier:
+        return KitColourTeamClassifier(fit_window_seconds=self.config.team_fit_window_seconds)
+
+    def analyze_video(self, video_path: str, team_assignment: str = "position",
+                      pitch_calibration: Optional[dict] = None) -> dict:
         """
-        Full video analysis: detect → track → pose → events → graph.
+        Full video analysis: detect → track → pose → teams → events → graph.
 
         Args:
             video_path: Path to video file
-            team_assignment: "position" (x-based) or "none"
+            team_assignment: kept for API compatibility; teams always come
+                from kit-colour clustering (no position-based guess).
+            pitch_calibration: labelled pitch points/lines per frame range
+                (see ``vision_core.pitch.PitchCalibrationSet.from_config``);
+                defaults to ``config.pitch_calibration``.
 
         Returns:
             Complete analysis result dict
@@ -68,8 +79,12 @@ class VisionPipeline:
 
         # Reset all subsystems
         self.tracker.reset()
-        self.event_extractor.reset()
-        self.team_classifier = JerseyColorTeamClassifier()
+        self.event_extractor.configure(None, None)
+        self.team_classifier = self._new_team_classifier()
+        self._replay_frame_observations = []
+        calibration_set = PitchCalibrationSet.from_config(
+            self.geometry, pitch_calibration if pitch_calibration is not None else self.config.pitch_calibration)
+        frame_buffer: List[tuple] = []  # (frame, timestamp, detections, pitch_positions)
 
         # Open video
         cap = cv2.VideoCapture(video_path)
@@ -130,10 +145,21 @@ class VisionPipeline:
             if frame_image is not None:
                 for det in detections:
                     if det.is_person:
-                        self.team_classifier.add_detection(frame_image, det.bbox, det.track_id)
+                        self.team_classifier.add_detection(frame_image, det.bbox, det.track_id, timestamp)
+
+            # Pitch coordinates of each player's foot point (validated
+            # calibration only; otherwise nothing is projected).
+            pitch_positions: Dict[int, tuple] = {}
+            if calibration_set.validated:
+                for det in detections:
+                    if det.is_person and det.track_id >= 0:
+                        x1, _, x2, y2 = det.bbox
+                        xy = calibration_set.project(frame_idx, (x1 + x2) / 2.0, y2)
+                        if xy is not None:
+                            pitch_positions[det.track_id] = xy
 
             # Update tracker
-            self.tracker.update_from_results(detections, frame_idx, timestamp, fps)
+            self.tracker.update_from_results(detections, frame_idx, timestamp, fps, pitch_positions)
 
             # Pose estimation
             pose_results = []
@@ -145,31 +171,23 @@ class VisionPipeline:
                     raw_poses = self.detector.detect_pose(frame)
                     pose_results = self.pose_extractor.process_poses(raw_poses, detections)
 
-            # Event extraction
-            self.event_extractor.process_frame(
-                frame_number=frame_idx,
-                timestamp=timestamp,
-                detections=detections,
-                tracks=self.tracker.tracks,
-                frame_width=width,
-                frame_height=height,
-            )
+            # Events need final teams (clustered over the whole clip) and the
+            # match orientation, so they are extracted in a pass after the loop.
+            frame_buffer.append((frame_idx, timestamp, detections, pitch_positions))
 
             # Capture compact replay observations while detections remain live.
             for det in detections:
                 if not det.is_person:
                     continue
-                track = self.tracker.tracks.get(det.track_id)
-                team = track.team if track else None
                 cx, cy = det.center
                 self._replay_frame_observations.append({
                     "timestamp": timestamp,
                     "frame": frame_idx,
                     "track_id": det.track_id,
-                    "team": team,
+                    "team": None,  # filled after team clustering
                     "class_id": det.class_id,
                     "confidence": det.confidence,
-                    "pitch": None,
+                    "pitch": self._replay_pitch(pitch_positions.get(det.track_id)),
                     "image": {"x": (cx / width) if width else None,
                               "y": (cy / height) if height else None,
                               "width": width,
@@ -197,13 +215,47 @@ class VisionPipeline:
 
         cap.release()
 
-        # Team assignment: jersey evidence first, position split only as an
-        # explicitly reported fallback. Team labels remain anonymous.
+        # Team assignment: kit-colour clustering only. When it fails, teams
+        # stay unknown (reported) instead of a left/right position guess.
         team_assignments, team_assignment_info = self.team_classifier.classify()
-        if team_assignments:
-            self.tracker.assign_teams(team_assignments)
-        else:
-            self.tracker.assign_teams_by_position(width)
+        roles = dict(self.team_classifier.roles)
+        self.tracker.assign_teams(team_assignments, roles)
+        for obs in self._replay_frame_observations:
+            obs["team"] = team_assignments.get(obs["track_id"])
+
+        # Which goal each team attacks, per half (configured, else inferred).
+        orientation = MatchOrientation(
+            self.geometry,
+            self.config.second_half_start_seconds,
+            self.config.team1_attacks_positive_x_first_half,
+        )
+        if calibration_set.validated:
+            orientation.infer(
+                (team_assignments[tid], orientation.period_of(ts), xy[0])
+                for _, ts, _, pp in frame_buffer
+                for tid, xy in pp.items() if tid in team_assignments
+            )
+
+        # Event pass over the buffered frames. Team/role come from the
+        # classifier (covers tracks the tracker has already pruned).
+        team_view = {
+            tid: SimpleNamespace(team=team_assignments.get(tid), role=role)
+            for tid, role in roles.items()
+        }
+        if calibration_set.validated:
+            self.event_extractor.configure(self.geometry, orientation)
+        for f_idx, ts, dets, _ in frame_buffer:
+            self.event_extractor.process_frame(
+                frame_number=f_idx,
+                timestamp=ts,
+                detections=dets,
+                tracks=team_view,
+                frame_width=width,
+                frame_height=height,
+                projector=(lambda x, y, _f=f_idx: calibration_set.project(_f, x, y)),
+            )
+        self.event_extractor.finalize(self.tracker.tracks)
+        frame_buffer.clear()
 
         # Build sports graph
         self._graph_builder.build_from_tracker(self.tracker.tracks, fps)
@@ -229,31 +281,61 @@ class VisionPipeline:
             "pose_enabled": self.config.pose_enabled,
             "processing_time_seconds": round(elapsed, 2),
         }
+        calibration_info = calibration_set.to_dict()
+        frames_covered = sum(
+            1 for fr in all_frame_results if calibration_set.calibration_for(fr["frame"]) is not None
+        )
+        calibration_info["frame_coverage"] = round(frames_covered / len(all_frame_results), 4) \
+            if all_frame_results else 0.0
         replay_artifact = self._build_replay_artifact(
             video_info=video_info,
             analysis_info=analysis_info,
+            calibration=calibration_info,
         )
+        players = {}
+        for tid, track in self.tracker.tracks.items():
+            if not (track.positions and track.positions[0].get("class_id") == 0):
+                continue
+            summary = self.tracker.get_track_summary(tid, fps) or {}
+            summary["calibration_validated"] = bool(
+                calibration_set.validated
+                and summary.get("physical_metrics", {}).get("status") == "AVAILABLE"
+            )
+            players[str(tid)] = summary
         result = {
             "status": "success",
             "replay_artifact": replay_artifact,
             "video_info": video_info,
             "analysis_info": analysis_info,
-            "players": {
-                str(tid): {**(self.tracker.get_track_summary(tid, fps) or {}), "calibration_validated": False}
-                for tid, track in self.tracker.tracks.items()
-                if track.positions and track.positions[0].get("class_id") == 0
-            },
+            "players": players,
             "formation": self.tracker.get_formation_map(width, height),
-            "positioning_evidence": {
-                "status": "image_space_only",
-                "provenance": "derived",
-                "coordinate_space": "normalized_image",
-                "pitch_coordinates": "unavailable",
-                "physical_distances_and_speeds": "unavailable",
-                "note": "Broadcast pitch landmarks were not independently validated; positions are normalized image coordinates only.",
-            },
+            "positioning_evidence": (
+                {
+                    "status": "pitch_metres",
+                    "provenance": "derived_from_homography",
+                    "coordinate_space": "pitch_canonical_m",
+                    "pitch_coordinates": "available",
+                    "physical_distances_and_speeds": "available",
+                    "frame_coverage": calibration_info["frame_coverage"],
+                    "note": "Foot points projected with a homography fitted to labelled pitch lines; "
+                            "frames outside calibrated ranges have no pitch position.",
+                }
+                if calibration_set.validated else
+                {
+                    "status": "image_space_only",
+                    "provenance": "derived",
+                    "coordinate_space": "normalized_image",
+                    "pitch_coordinates": "NOT_AVAILABLE",
+                    "physical_distances_and_speeds": "NOT_AVAILABLE",
+                    "reason": calibration_set.reason,
+                    "note": "No validated pitch calibration; positions are normalized image coordinates only.",
+                }
+            ),
             "team_assignment": team_assignment_info,
-            "calibration": {"validated": False, "is_calibrated": False, "status": "not_validated"},
+            "calibration": calibration_info,
+            "orientation": orientation.to_dict(),
+            "possession": self.event_extractor.get_possession(),
+            "pass_summary": self.event_extractor.get_pass_summary(),
             "confirmed_identities": {},
             "events": self.event_extractor.get_timeline(),
             "event_counts": self._count_events(),
@@ -376,7 +458,22 @@ class VisionPipeline:
             "video_info": result["video_info"],
         }
 
-    def _build_replay_artifact(self, video_info: Optional[dict] = None, analysis_info: Optional[dict] = None) -> Optional[dict]:
+    def _replay_pitch(self, xy) -> Optional[dict]:
+        """Canonical metres -> centred metres on the replay's 105x68 scale.
+
+        ``db.replay_artifact`` normalises centred metres assuming 105x68, so
+        positions are rescaled to keep the pitch fraction correct for any
+        configured pitch size.
+        """
+        if xy is None:
+            return None
+        cx, cy = self.geometry.to_centered(xy[0], xy[1])
+        return {"x": cx * 105.0 / self.geometry.length,
+                "y": cy * 68.0 / self.geometry.width,
+                "provenance": "homography"}
+
+    def _build_replay_artifact(self, video_info: Optional[dict] = None, analysis_info: Optional[dict] = None,
+                               calibration: Optional[dict] = None) -> Optional[dict]:
         """Build the compact replay artifact without changing run semantics."""
         if not self._replay_frame_observations:
             return None
@@ -393,7 +490,7 @@ class VisionPipeline:
             run_id="pending",
             observations_by_frame=self._replay_frame_observations,
             tracks=tracks,
-            calibration={"is_calibrated": False, "validated": False, "status": "not_validated"},
+            calibration=calibration or {"is_calibrated": False, "validated": False, "status": "not_validated"},
             confirmed_identities={},
         )
 
@@ -449,10 +546,11 @@ class VisionPipeline:
         gc.collect()
         logger.info("VisionPipeline cleanup: models unloaded, memory freed")
 
-    async def analyze_video_async(self, video_path: str, team_assignment: str = "position") -> dict:
+    async def analyze_video_async(self, video_path: str, team_assignment: str = "position",
+                                  pitch_calibration: Optional[dict] = None) -> dict:
         """Async wrapper for analyze_video. Runs in thread pool for non-blocking API."""
         loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(None, self.analyze_video, video_path, team_assignment)
+        return await loop.run_in_executor(None, self.analyze_video, video_path, team_assignment, pitch_calibration)
 
     async def analyze_frame_async(self, frame, frame_number: int = 0, timestamp: float = 0.0, fps: float = 25.0) -> dict:
         """Async wrapper for analyze_frame."""
