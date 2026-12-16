@@ -6,7 +6,7 @@
  * underneath. Only values that exist are passed in — nothing is estimated.
  */
 import { useId, type ReactNode } from 'react'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export interface RadarAxis { label: string; value: number }
 
@@ -46,7 +46,7 @@ export default function RadarCard({ eyebrow, headline, headlineCaption, color, a
   const summary = axes.map(a => `${a.label} ${a.value}`).join(`${t('،')} `)
 
   return (
-    <figure className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-5" dir="rtl">
+    <figure className="flex flex-col rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-5" dir={dir()}>
       <figcaption>
         <p className="text-[11px] font-bold tracking-wide text-ice-muted arabic-text">{eyebrow}</p>
         <p className="mt-2 flex items-baseline gap-2">

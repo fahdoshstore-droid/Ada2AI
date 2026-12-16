@@ -23,7 +23,7 @@ import { sportLabel } from '../../lib/sportLabel'
 import aerialPitch from '../../assets/cinema/aerial-pitch.jpg'
 
 // ── Skill Bar ──────────────────────────────────────
-import { t, locale } from '@/i18n'
+import { t, dir, locale } from '@/i18n'
 function SkillBar({ label, value, icon: Icon }: { label: string; value: number; icon: React.ElementType }) {
   const pct = Math.min(Math.max(value, 0), 100)
   const reduced = useReducedMotion()
@@ -115,7 +115,7 @@ function ProfileLayout({ player, evaluation, previousEvaluation, justCreated, co
   const headline = rawHeadline.some(h => h.value > 0) ? rawHeadline : []
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       <div className="mx-auto grid max-w-[1600px] lg:grid-cols-12">
         {/* ── Info column (scrolls) ── */}
         <div ref={infoRef} className="relative order-2 -mt-14 px-4 pb-24 sm:px-8 lg:order-1 lg:col-span-7 lg:mt-0 lg:px-14 lg:pb-32 lg:pt-36">
@@ -391,7 +391,7 @@ export default function PlayerProfile() {
   // Error
   if (error) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
+      <div dir={dir()} className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
         <div className="absolute inset-0 bg-gradient-radial opacity-30" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -416,7 +416,7 @@ export default function PlayerProfile() {
   // Empty — player not found
   if (!player) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
+      <div dir={dir()} className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
         <div className="absolute inset-0 bg-gradient-radial opacity-30" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}

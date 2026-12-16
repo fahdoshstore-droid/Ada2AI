@@ -21,7 +21,7 @@ import type { SavedFormation } from '../../services/formations'
 import { PITCH_LENGTH, PITCH_WIDTH, SPARSE_POINTS_THRESHOLD, buildDensityGrid, MAX_HEATMAP_ERROR_METERS } from '../../services/calibration'
 
 // ── Formations ──────────────────────────────────────────────
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface PlayerPos { x: number; y: number }
 type Role = 'gk' | 'def' | 'mid' | 'fwd'
@@ -249,7 +249,7 @@ export default function PitchView({ players, formation, onFormationChange }: Pit
   const grid = drawMovement && !sparse ? buildDensityGrid(mv!.points, 12, 18) : null
 
   return (
-    <div dir="rtl" className="space-y-3">
+    <div dir={dir()} className="space-y-3">
       {/* Saved formations */}
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <div className="min-w-[160px] flex-1">

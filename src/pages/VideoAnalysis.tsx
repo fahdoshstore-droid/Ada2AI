@@ -17,7 +17,7 @@ import { toUiStatus } from '../services/analysis'
 import { AnalysisResultsView } from '../components/coach/AnalysisResultsView'
 import PageHeader from '../components/cinema/PageHeader'
 import matchAerial from '../assets/cinema/match-aerial.jpg'
-import { t, formatDate } from '@/i18n'
+import { t, dir, formatDate } from '@/i18n'
 
 const STATUS_CONFIG: Record<string, { icon: typeof Clock; label: string; color: string; spin?: boolean }> = {
   queued: { icon: Clock, label: t('في الانتظار'), color: 'text-amber-400 bg-amber-400/10' },
@@ -47,7 +47,7 @@ export default function VideoAnalysis() {
 
   if (!user) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex items-center justify-center">
+      <div dir={dir()} className="min-h-screen bg-navy flex items-center justify-center">
         <p className="text-ice-muted arabic-text">{t('يرجى تسجيل الدخول أولاً')}</p>
       </div>
     )
@@ -55,7 +55,7 @@ export default function VideoAnalysis() {
 
   if (error) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex items-center justify-center px-4">
+      <div dir={dir()} className="min-h-screen bg-navy flex items-center justify-center px-4">
         <div className="glass-card rounded-2xl p-8 max-w-md w-full text-center">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
           <p className="text-red-400 arabic-text mb-4">{error}</p>
@@ -71,7 +71,7 @@ export default function VideoAnalysis() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       <PageHeader
         eyebrow={t('تحليل الفيديو')}
         image={matchAerial}

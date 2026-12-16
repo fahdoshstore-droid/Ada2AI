@@ -16,7 +16,7 @@ import {
   AlertCircle, CheckCircle, Star
 } from 'lucide-react'
 import type { StatusKey } from '../../lib/tokens'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export default function RawdhaDashboard() {
   const navigate = useNavigate()
@@ -41,7 +41,7 @@ export default function RawdhaDashboard() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       {/* Header — Floodlight working register */}
       <div className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_0%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />

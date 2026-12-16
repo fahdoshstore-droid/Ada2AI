@@ -6,13 +6,13 @@
 import { useNavigate } from 'react-router-dom'
 import { Home, ArrowRight } from 'lucide-react'
 import { Letterbox } from '../components/cinema/Cinema'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export default function NotFound() {
   const navigate = useNavigate()
 
   return (
-    <div dir="rtl" className="relative flex min-h-screen items-center overflow-hidden bg-[#000A0F] px-4">
+    <div dir={dir()} className="relative flex min-h-screen items-center overflow-hidden bg-[#000A0F] px-4">
       <div className="absolute inset-0 bg-[radial-gradient(55%_50%_at_50%_30%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />
       <div className="grain-overlay" />
       <Letterbox height="3svh" />

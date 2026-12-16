@@ -11,7 +11,7 @@ import type { Player } from '../../lib/supabase'
 import type { AnalysisResults } from '../../services/analysis'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { StatusKey } from '../../lib/tokens'
-import { t, formatDate } from '@/i18n'
+import { t, dir, formatDate } from '@/i18n'
 
 type Tab = 'players' | 'analyses' | 'stats' | 'workspace' | 'add-player'
 
@@ -52,7 +52,7 @@ function EditPlayerModal({ player, onClose }: { player: Player; onClose: () => v
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" dir="rtl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" dir={dir()}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -145,7 +145,7 @@ export default function AdminDashboard() {
   const displayedPlayers = searchQuery.length > 1 ? searchResults : players
 
   return (
-    <div className="min-h-screen bg-navy" dir="rtl">
+    <div className="min-h-screen bg-navy" dir={dir()}>
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
         <div className="flex items-center justify-between">
@@ -354,7 +354,7 @@ export default function AdminDashboard() {
 
         {/* TAB — Add Player */}
         {activeTab === 'add-player' && (
-          <div className="max-w-lg mx-auto" dir="rtl">
+          <div className="max-w-lg mx-auto" dir={dir()}>
             <div className="glass-card rounded-2xl p-6">
               <h2 className="text-lg font-black text-ice-white arabic-text mb-6">
                 {t('إضافة لاعب جديد — نادي الروضة')}

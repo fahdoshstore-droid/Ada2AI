@@ -25,7 +25,7 @@ import type { Player } from '../lib/supabase'
 import EvaluationReport from '../components/evaluation/EvaluationReport'
 import { trackEvent } from '../lib/analytics'
 import { useEvaluations } from '../hooks/useEvaluations'
-import { t } from '@/i18n'
+import { t, isEn } from '@/i18n'
 
 // Filter values are stored/compared as Arabic; display goes through t(f) below.
 const filters = ['الكل', 'مهاجم', 'وسط', 'مدافع', 'حارس', 'جناح'] // i18n-ignore i18n-keys: الكل | مهاجم | وسط | مدافع | حارس | جناح
@@ -125,7 +125,7 @@ export default function ScoutDashboard() {
           className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-prime/25 bg-teal-prime/5 px-4 py-3 text-sm font-medium text-teal-prime transition-colors hover:border-teal-prime/50 hover:bg-teal-prime/10 arabic-text"
         >
           <span>{t('تقرير المباراة — اللاعبون وبطاقات الهوية الرياضية')}</span>
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true">{isEn() ? '→' : '←'}</span>
         </button>
       </div>
 

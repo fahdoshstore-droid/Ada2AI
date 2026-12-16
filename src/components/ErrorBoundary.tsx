@@ -5,7 +5,7 @@
  */
 import { Component, type ReactNode, type ErrorInfo } from 'react'
 import { captureError } from '../lib/monitoring'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div
-          dir="rtl"
+          dir={dir()}
           className="min-h-screen bg-navy flex flex-col items-center justify-center px-4"
         >
           <div className="glass-card rounded-2xl p-8 max-w-md w-full text-center">

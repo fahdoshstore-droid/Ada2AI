@@ -15,7 +15,7 @@ import { trackEvent } from '../../lib/analytics'
 import EvaluationReport from '../../components/evaluation/EvaluationReport'
 import { sportLabel } from '../../lib/sportLabel'
 import { ArrowRight, Loader2, AlertCircle } from 'lucide-react'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export default function EvaluationForm() {
   const { playerId } = useParams<{ playerId: string }>()
@@ -54,7 +54,7 @@ export default function EvaluationForm() {
 
   if (loadingPlayer) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex items-center justify-center">
+      <div dir={dir()} className="min-h-screen bg-navy flex items-center justify-center">
         <Loader2 className="w-10 h-10 text-teal-prime animate-spin" />
       </div>
     )
@@ -62,7 +62,7 @@ export default function EvaluationForm() {
 
   if (playerError || !player) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
+      <div dir={dir()} className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
         <div className="absolute inset-0 bg-gradient-radial opacity-30" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -86,7 +86,7 @@ export default function EvaluationForm() {
   }
 
   return (
-    <div dir="rtl" className="relative min-h-screen bg-navy pb-12">
+    <div dir={dir()} className="relative min-h-screen bg-navy pb-12">
       <div className="absolute inset-0 bg-gradient-radial opacity-30" />
       <div className="absolute inset-0 grid-pattern opacity-10" />
 

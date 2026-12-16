@@ -14,7 +14,7 @@ import { useMemo, useState } from 'react'
 import { Link2, Link2Off, Loader2, UserCheck } from 'lucide-react'
 import type { Player } from '../../lib/supabase'
 import { useMatchTracks, useLinkTrack } from '../../hooks/useTrackLinks'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface Props {
   matchId: string
@@ -76,7 +76,7 @@ export default function TrackIdentityLinker({ matchId, players }: Props) {
   }
 
   return (
-    <div className="glass-card rounded-2xl p-5 md:p-6" dir="rtl">
+    <div className="glass-card rounded-2xl p-5 md:p-6" dir={dir()}>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="text-lg font-black tracking-tightest text-ice-white arabic-text">{t('من هو كل لاعب؟')}</h3>

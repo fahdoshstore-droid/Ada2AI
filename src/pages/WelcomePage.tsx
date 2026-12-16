@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import type { UserType } from '../lib/supabase'
 import { Letterbox } from '../components/cinema/Cinema'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface RoleConfig {
   greeting: string
@@ -142,7 +142,7 @@ export default function WelcomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#000A0F] flex items-center justify-center relative overflow-hidden py-28" dir="rtl">
+    <div className="min-h-screen bg-[#000A0F] flex items-center justify-center relative overflow-hidden py-28" dir={dir()}>
       {/* Floodlight backdrop: one radial glow, grain, letterbox */}
       <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_0%,rgba(0,220,200,0.14),transparent_70%)]" aria-hidden="true" />
       <div className="grain-overlay" />

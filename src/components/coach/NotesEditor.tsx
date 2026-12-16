@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { useCreateEvaluation } from '../../hooks/useEvaluations'
 import { Loader2, Save, CheckCircle2, AlertCircle } from 'lucide-react'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface NotesEditorProps {
   playerId: string
@@ -52,7 +52,7 @@ export function NotesEditor({ playerId, evaluationId, initialNotes = '', onSaved
   }
 
   return (
-    <div className="space-y-2" dir="rtl">
+    <div className="space-y-2" dir={dir()}>
       <textarea
         value={notes}
         onChange={e => { setNotes(e.target.value); setSaved(false) }}

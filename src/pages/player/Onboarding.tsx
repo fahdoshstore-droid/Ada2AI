@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 
 // ── Types ──────────────────────────────────────────────────────
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 type Foot = 'right' | 'left' | 'both'
 
@@ -163,7 +163,7 @@ export default function PlayerOnboarding() {
   // ── UI ────────────────────────────────────────────────────
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F] flex flex-col">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F] flex flex-col">
       {/* Header — Floodlight working register */}
       <div className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_0%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />
@@ -273,7 +273,7 @@ export default function PlayerOnboarding() {
                       onChange={(e) => setStep1(prev => ({ ...prev, position: e.target.value || GENERAL }))}
                       placeholder={t('عام')}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base placeholder:text-ice-muted/50 focus:outline-none focus:border-teal-prime transition-colors arabic-text"
-                      dir="rtl"
+                      dir={dir()}
                     />
                     <p className="text-ice-muted/60 text-xs mt-1 arabic-text">{t('اتركه فارغاً ليكون "عام"')}</p>
                   </div>
@@ -286,7 +286,7 @@ export default function PlayerOnboarding() {
                     value={step1.birth_year}
                     onChange={(e) => setStep1(prev => ({ ...prev, birth_year: Number(e.target.value) }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base focus:outline-none focus:border-teal-prime transition-colors arabic-text"
-                    dir="rtl"
+                    dir={dir()}
                   >
                     {BIRTH_YEARS.map((y) => (
                       <option key={y} value={y} className="bg-navy-dark">
@@ -375,7 +375,7 @@ export default function PlayerOnboarding() {
                     onChange={(e) => setStep2(prev => ({ ...prev, club: e.target.value }))}
                     placeholder={t('اسم النادي')}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base placeholder:text-ice-muted/50 focus:outline-none focus:border-teal-prime transition-colors arabic-text"
-                    dir="rtl"
+                    dir={dir()}
                   />
                 </div>
 
@@ -386,7 +386,7 @@ export default function PlayerOnboarding() {
                     value={step2.region}
                     onChange={(e) => setStep2(prev => ({ ...prev, region: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-ice-white text-base focus:outline-none focus:border-teal-prime transition-colors arabic-text"
-                    dir="rtl"
+                    dir={dir()}
                   >
                     <option value="" className="bg-navy-dark">{t('اختر المنطقة')}</option>
                     {REGIONS.map((r) => (

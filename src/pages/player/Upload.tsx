@@ -15,7 +15,7 @@ import {
   Video, CheckCircle, AlertCircle,
   Loader2, ArrowRight, FileVideo
 } from 'lucide-react'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export default function PlayerUpload() {
   const { user } = useAuth()
@@ -93,7 +93,7 @@ export default function PlayerUpload() {
   // Loading player
   if (loadingPlayer) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#000A0F] flex items-center justify-center">
+      <div dir={dir()} className="min-h-screen bg-[#000A0F] flex items-center justify-center">
         <div className="relative">
           <div className="w-12 h-12 border-4 border-teal-prime border-t-transparent rounded-full animate-spin" />
           <div className="absolute inset-0 w-12 h-12 border-4 border-teal-prime/20 rounded-full" />
@@ -103,7 +103,7 @@ export default function PlayerUpload() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F] relative overflow-hidden">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F] relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_0%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />
       <div className="grain-overlay" />
 

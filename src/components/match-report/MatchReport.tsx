@@ -24,7 +24,7 @@ import {
 } from './simData'
 import { useTeamReport } from '../../hooks/useClubReport'
 import { useAuth } from '../../contexts/AuthContext'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 type ChipKind = 'cv' | 'coach' | 'none'
 const CHIP: Record<ChipKind, string> = {
@@ -166,7 +166,7 @@ export default function MatchReport({ role }: { role: ReportRole }) {
   const shownName = (name?: string) => (role === 'scout' ? firstName(name) : name || t('بدون اسم'))
 
   return (
-    <div dir="rtl" className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div dir={dir()} className="mx-auto flex w-full max-w-3xl flex-col gap-4">
 
       {/* Layer 1 — the live club account */}
       {role !== 'scout' && <section className={card} aria-label={t('فريقي')}>

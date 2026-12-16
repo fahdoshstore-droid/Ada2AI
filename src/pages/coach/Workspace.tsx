@@ -33,7 +33,7 @@ import { supabase } from '../../lib/supabase'
 import PageHeader from '../../components/cinema/PageHeader'
 
 // ── Results Form ──────────────────────────────────────────────
-import { t, formatDate } from '@/i18n'
+import { t, dir, formatDate, isEn } from '@/i18n'
 
 function ResultsForm({
   analysisId,
@@ -324,12 +324,12 @@ export default function CoachWorkspace() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       <PageHeader
         eyebrow={t('لوحة المدربين')}
         icon={Briefcase}
-        titleTop={t('مساحة')}
-        titleBottom={t('العمل')}
+        titleTop={isEn() ? t('مساحة العمل') : t('مساحة')}
+        titleBottom={isEn() ? undefined : t('العمل')}
         description={t('تشكيل الفريق، والفيديوهات التي تنتظر تقييمك، وتحليل اللاعبين والمنافسين.')}
         compact
       >

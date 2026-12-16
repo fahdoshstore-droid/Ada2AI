@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext'
 import type { UserType } from '../lib/supabase'
 import { Letterbox } from '../components/cinema/Cinema'
 import keeperRain from '../assets/cinema/keeper-rain.jpg'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 export default function LoginPage() {
   const { signIn, signUp, user, profile, profileError, loading: authLoading } = useAuth()
@@ -91,7 +91,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative grid min-h-screen overflow-hidden bg-[#000A0F] lg:grid-cols-2" dir="rtl">
+    <div className="relative grid min-h-screen overflow-hidden bg-[#000A0F] lg:grid-cols-2" dir={dir()}>
       {/* Form side */}
       <div className="relative flex items-center justify-center px-4 pb-16 pt-28">
         <div className="absolute inset-0 bg-[radial-gradient(55%_50%_at_70%_10%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function LoginPage() {
                     onChange={(e) => setName(e.target.value)}
                     className="w-full px-4 py-3 rounded-lg bg-navy-light border border-white/10 text-ice-white focus:border-teal-prime focus:outline-none transition-colors arabic-text"
                     placeholder={t('محمد العلي')}
-                    dir="rtl"
+                    dir={dir()}
                   />
                 </div>
                 <div>
@@ -141,7 +141,7 @@ export default function LoginPage() {
                     value={userType}
                     onChange={(e) => setUserType(e.target.value as UserType)}
                     className="w-full px-4 py-3 rounded-lg bg-navy-light border border-white/10 text-ice-white focus:border-teal-prime focus:outline-none transition-colors arabic-text"
-                    dir="rtl"
+                    dir={dir()}
                   >
                     <option value="player">{t('لاعب')}</option>
                     <option value="coach">{t('مدرب')}</option>

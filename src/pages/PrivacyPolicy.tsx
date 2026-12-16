@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 import PageHeader from '../components/cinema/PageHeader'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 const sections = [
   {
@@ -31,7 +31,7 @@ const sections = [
 
 export default function PrivacyPolicy() {
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       <PageHeader
         eyebrow={t('الخصوصية')}
         icon={ShieldCheck}

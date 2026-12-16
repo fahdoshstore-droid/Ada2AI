@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth, roleDashboard } from '../contexts/AuthContext'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -109,7 +109,7 @@ function RoleMismatch({ required, current, onSwitch }: { required: string[]; cur
   const area = AREA_LABEL[required[0]] ?? t('هذه الصفحة')
   const needed = required.map(r => ROLE_LABEL[r] ?? r).join(t('أو'))
   return (
-    <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[#000A0F] px-4 pt-20">
+    <div dir={dir()} className="flex min-h-screen items-center justify-center bg-[#000A0F] px-4 pt-20">
       <div className="w-full max-w-md border border-white/10 bg-white/[0.03] p-8 text-center">
         <p className="text-xs font-semibold text-teal-prime arabic-text">{area}</p>
         <h1 className="mt-3 text-2xl font-black text-ice-white arabic-text">{t('هذه الصفحة لحسابات {needed}', { needed })}</h1>

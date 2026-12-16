@@ -29,7 +29,7 @@ import { SectionHeader } from '../../components/SectionHeader'
 import type { StatusKey } from '../../lib/tokens'
 
 // ── Skill Bar ──────────────────────────────────────────────────
-import { t } from '@/i18n'
+import { t, dir, isEn } from '@/i18n'
 import { sportLabel } from '@/lib/sportLabel'
 
 function SkillBar({ label, value }: { label: string; value: number }) {
@@ -178,7 +178,7 @@ export default function PlayerDashboard() {
 
   if (fetchError) {
     return (
-      <div dir="rtl" className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
+      <div dir={dir()} className="min-h-screen bg-navy flex flex-col items-center justify-center px-4">
         <AlertCircle className="w-12 h-12 text-red-400 mb-4" />
         <p className="text-ice-white font-bold text-lg mb-2 arabic-text">{fetchError}</p>
         <button
@@ -196,7 +196,7 @@ export default function PlayerDashboard() {
   // ── Render ───────────────────────────────────────────────
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#000A0F]">
+    <div dir={dir()} className="min-h-screen bg-[#000A0F]">
       {/* Header — Floodlight working register */}
       <div className="relative border-b border-white/10 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_0%,rgba(0,220,200,0.12),transparent_70%)]" aria-hidden="true" />
@@ -267,7 +267,7 @@ export default function PlayerDashboard() {
           className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-prime/25 bg-teal-prime/5 px-4 py-3 text-sm font-medium text-teal-prime transition-colors hover:border-teal-prime/50 hover:bg-teal-prime/10 arabic-text"
         >
           <span>{t('تقرير المباراة — أدائي وبطاقتي')}</span>
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true">{isEn() ? '→' : '←'}</span>
         </button>
 
         {/* ── MEDIA SECTION ── */}

@@ -17,7 +17,7 @@ import type { Player } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCreateScoutReport } from '../../hooks/useCreateScoutReport'
 import { AXES, POSITIONS, axisPercent, emptyScores, overallFromScores } from './axes'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface Props {
   player: Player
@@ -78,7 +78,7 @@ export default function EvaluationReport({ player, variant = 'scout', onClose, o
   }
 
   return (
-    <div dir="rtl" className="glass-premium rounded-2xl border border-teal-prime/20 p-5 md:p-6">
+    <div dir={dir()} className="glass-premium rounded-2xl border border-teal-prime/20 p-5 md:p-6">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-black tracking-tightest text-ice-white arabic-text">

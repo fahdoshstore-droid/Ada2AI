@@ -7,7 +7,7 @@
  */
 import { type AnalysisResults } from '../../services/analysis'
 import { StatBar } from './StatBar'
-import { t } from '@/i18n'
+import { t, dir } from '@/i18n'
 
 interface Props {
   results: AnalysisResults | null | undefined
@@ -65,14 +65,14 @@ export function AnalysisResultsView({ results, playerName }: Props) {
   // Show error if YOLO processing failed
   if (results.error) {
     return (
-      <div className="bg-red-400/10 rounded-lg p-3 border border-red-400/20" dir="rtl">
+      <div className="bg-red-400/10 rounded-lg p-3 border border-red-400/20" dir={dir()}>
         <p className="text-sm text-red-400 arabic-text">{t('⚠️ فشل التحليل: {error}', { error: results.error })}</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4" dir="rtl">
+    <div className="space-y-4" dir={dir()}>
       {playerName && (
         <p className="text-xs text-ice-muted arabic-text mb-2">
           {t('نتائج تحليل:')} <span className="text-ice-white font-medium">{playerName}</span>

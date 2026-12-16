@@ -12,7 +12,7 @@ import {
   listEligibleReports, getMatchReport, ApiAuthError,
   type EligibleReport, type MatchReport, type MatchSummary, type ExternalGoal,
 } from '../../services/matchIntelligence'
-import { t, formatDate } from '@/i18n'
+import { t, dir, formatDate } from '@/i18n'
 
 
 function title(m: MatchSummary) {
@@ -181,7 +181,7 @@ export default function MatchReportsPanel() {
   const current = selected.phase !== 'idle' ? items.find(i => i.match.id === selected.id) : undefined
 
   return (
-    <div className="glass-card rounded-2xl p-6" dir="rtl">
+    <div className="glass-card rounded-2xl p-6" dir={dir()}>
       <div className="mb-6 flex items-center justify-between">
         <h3 className="flex items-center gap-3 text-lg font-bold text-ice-white">
           <span className="font-display text-2xl font-black text-teal-prime/80" aria-hidden="true">03</span>
