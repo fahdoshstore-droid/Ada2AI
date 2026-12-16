@@ -146,6 +146,10 @@ class TemporalProfileEngine:
                 "transition_speed": signature.transition_count / max(1, signature.possession_time + 1) * 60,
                 "positional_discipline": 1.0 - abs(signature.zone_time_pct.get("half_space", 0.5) - 0.5) if hasattr(signature.zone_time_pct, 'get') else 0.5,
             }
+            if getattr(signature, "physical_metrics_status", "AVAILABLE") != "AVAILABLE":
+                # No verified pitch calibration: do not record 0 m as a trend.
+                for k in ("avg_speed", "max_speed", "distance_covered"):
+                    dims.pop(k, None)
             for dim_name, value in dims.items():
                 if dim_name not in profile.trajectories:
                     profile.trajectories[dim_name] = EvolutionTrajectory(dimension=dim_name)
