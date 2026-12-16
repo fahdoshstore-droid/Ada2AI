@@ -1,13 +1,16 @@
+import { SportIdentityBadge } from "../../components/SportIdentityBadge";
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../hooks/useAuth";
 import { useCoachProfile } from "../../hooks/useProfile";
+import { useCoachWorkoutSummaries } from "../../hooks/useCoachWorkoutSummaries";
 import {
   Button,
   Card,
   EmptyState,
+  ErrorState,
   LoadingState,
   SectionTitle,
   Stat,
@@ -83,7 +86,7 @@ function StatusPill({ status }: { status: AthleteCheckInStatus }) {
 
 export function CoachDashboard() {
   const { userId } = useAuth();
-  const { data: profile, isLoading } = useCoachProfile();
+  const { data: profile, isLoading, error: profileError } = useCoachProfile();
 
   const roster = useQuery<RosterRow[]>({
     queryKey: ["coach-roster", userId],
@@ -101,6 +104,31 @@ export function CoachDashboard() {
       return (data ?? []) as unknown as RosterRow[];
     },
   });
+
+  const athleteIds = (roster.data ?? []).map((row) => row.athlete_id);
+  const athleteNames = Object.fromEntries(
+    (roster.data ?? []).map((row) => [
+      row.athlete_id,
+      row.athlete?.display_name ?? "Athlete",
+    ]),
+  );
+  const workoutSummaries = useCoachWorkoutSummaries(athleteIds, athleteNames);
+  const workoutStatusRank: Record<string, number> = {
+    MISSED: 0,
+    IN_PROGRESS: 1,
+    NOT_STARTED: 2,
+    COMPLETED: 3,
+  };
+  const sortedWorkoutSummaries = [...workoutSummaries.summaries].sort(
+    (a, b) => workoutStatusRank[a.progress.status] - workoutStatusRank[b.progress.status],
+  );
+  const activeWorkouts = sortedWorkoutSummaries.length;
+  const completedWorkouts = sortedWorkoutSummaries.filter(
+    (summary) => summary.progress.status === "COMPLETED",
+  ).length;
+  const needsAttention = sortedWorkoutSummaries.filter(
+    (summary) => summary.progress.status === "MISSED" || summary.progress.status === "NOT_STARTED",
+  ).length;
 
   const programs = useQuery<number>({
     queryKey: ["coach-programs-count", userId],
@@ -166,24 +194,19 @@ export function CoachDashboard() {
     }
     setAssigning(true);
     try {
-      // 1. Query profiles by email.
-      const { data: prof, error: profErr } = await supabase
-        .from("profiles")
-        .select("id, user_type")
-        .eq("email", email)
-        .maybeSingle();
-      if (profErr) throw profErr;
-      // 2. Verify the profile exists.
-      if (!prof) {
+      // 1-3. Resolve the athlete by email via a narrow SECURITY DEFINER lookup
+      //       (migration 007 physique_resolve_athlete_by_email). Returns the
+      //       athlete's uuid ONLY when the caller is a coach and the matched
+      //       profile is an athlete. No arbitrary profile columns are exposed
+      //       and enumeration is impossible (single exact-email lookup, athletes
+      //       only) — so a row-level profiles SELECT policy is not needed.
+      const { data: athleteId, error: resolveErr } = await supabase.rpc(
+        "physique_resolve_athlete_by_email",
+        { p_email: email },
+      );
+      if (resolveErr) throw resolveErr;
+      if (!athleteId) {
         setAssignMsg({ tone: "err", text: "Athlete not found for that email." });
-        return;
-      }
-      // 3. Verify the role is athlete.
-      if (prof.user_type !== "athlete") {
-        setAssignMsg({
-          tone: "err",
-          text: `That user is not an athlete (role: ${prof.user_type ?? "none"}).`,
-        });
         return;
       }
       // 4. Check already assigned (RLS: coach can read own roster rows).
@@ -191,7 +214,7 @@ export function CoachDashboard() {
         .from("physique_coach_athletes")
         .select("id")
         .eq("coach_id", userId)
-        .eq("athlete_id", prof.id)
+        .eq("athlete_id", athleteId)
         .maybeSingle();
       if (existErr) throw existErr;
       if (existing) {
@@ -201,7 +224,7 @@ export function CoachDashboard() {
       // 5. Insert the assignment (RLS: physique_coach_athletes_insert_coach).
       const { error: insErr } = await supabase
         .from("physique_coach_athletes")
-        .insert({ coach_id: userId, athlete_id: prof.id, status: "active" });
+        .insert({ coach_id: userId, athlete_id: athleteId, status: "active" });
       if (insErr) {
         // 23505 unique_violation → already assigned (race).
         if (insErr.code === "23505") {
@@ -233,6 +256,7 @@ export function CoachDashboard() {
   }
 
   if (isLoading) return <LoadingState />;
+  if (profileError) return <ErrorState message="Could not load your coach profile. Please try again." />;
   if (!profile) return <Navigate to="/onboard" replace />;
 
   const sortedRoster = [...(roster.data ?? [])].sort(
@@ -246,7 +270,7 @@ export function CoachDashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">
-            {profile.display_name ? `Coach ${profile.display_name}` : "Coach dashboard"}
+            {profile.display_name ? `Coach ${profile.display_name}` : "Coach dashboard · متابعة المتدربين"}
           </h1>
           <p className="mt-1 text-sm text-ada-muted">
             {profile.specialties.length ? profile.specialties.join(" · ") : "Set your specialties"} ·{" "}
@@ -260,6 +284,53 @@ export function CoachDashboard() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Athletes" value={roster.data?.length ?? "—"} accent />
+        <Stat label="Workouts today · تمارين اليوم" value={activeWorkouts} />
+        <Stat label="Completed · مكتمل" value={completedWorkouts} />
+        <Stat label="Needs attention · يحتاج متابعة" value={needsAttention} />
+      </div>
+
+      <Card>
+        <SectionTitle hint="Today">Today's athlete activity · نشاط المتدربين اليوم</SectionTitle>
+        {workoutSummaries.isLoading ? (
+          <LoadingState label="Loading athlete activity..." />
+        ) : sortedWorkoutSummaries.length ? (
+          <ul className="divide-y divide-white/5">
+            {sortedWorkoutSummaries.map((summary) => (
+              <li key={summary.athleteId}>
+                <Link
+                  to={`/app/workouts?athlete=${summary.athleteId}`}
+                  className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-white/5"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-ada-text">{summary.athleteName}</div>
+                    <div className="truncate text-xs text-ada-muted">
+                      {summary.programName} · {summary.dayName}
+                    </div>
+                    <div className="text-xs text-ada-muted">
+                      {summary.progress.completed}/{summary.progress.total} exercises ·{" "}
+                      {summary.progress.percent}%
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-xs font-semibold text-ada-text">
+                      {summary.progress.status.replace(/_/g, " ")}
+                    </div>
+                    <div className="text-xs text-ada-teal">Open →</div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="No athlete activity yet"
+            description="Assign athletes and programs to start tracking today's workouts."
+            icon="🏋️"
+          />
+        )}
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Programs" value={programs.data ?? "—"} />
         <Stat label="Verified" value={profile.is_verified ? "Yes" : "No"} />
         <Stat label="Accepting" value={profile.is_accepting_athletes ? "Yes" : "No"} />
@@ -267,6 +338,23 @@ export function CoachDashboard() {
 
       {/* ── Pending check-ins counter + latest check-in widget ── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Link to="/app/workouts" className="block">
+          <Card className="transition hover:border-ada-teal/25">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-ada-muted">
+                  Athlete workouts · تمارين المتدربين
+                </div>
+                <div className="mt-1 text-sm text-ada-text">
+                  Track completion and actual performance
+                </div>
+              </div>
+              <span className="text-2xl">🏋️</span>
+            </div>
+            <div className="mt-2 text-xs text-ada-teal">Open workouts →</div>
+          </Card>
+        </Link>
+
         <Link to="/app/checkins" className="block">
           <Card
             className={
@@ -278,7 +366,7 @@ export function CoachDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-ada-muted">
-                  Pending check-ins
+                  Check-ins awaiting review · متابعات بحاجة مراجعة
                 </div>
                 <div
                   className={`mt-1 font-mono-num text-3xl ${
@@ -337,8 +425,8 @@ export function CoachDashboard() {
             </Link>
           ) : (
             <EmptyState
-              title="No check-ins yet"
-              description="Athletes will appear here once they submit a weekly check-in."
+            title="No weekly check-ins yet · لا توجد متابعات أسبوعية بعد"
+            description="Athletes will appear here after they submit their weekly check-in."
               icon="◴"
             />
           )}
@@ -384,7 +472,7 @@ export function CoachDashboard() {
 
       {/* ── Roster with check-in status ── */}
       <Card>
-        <SectionTitle hint="Pending first">Your athletes</SectionTitle>
+        <SectionTitle hint="Priority view">Your athletes · المتدربون</SectionTitle>
         {roster.isLoading ? (
           <LoadingState label="Loading roster…" />
         ) : sortedRoster.length ? (
@@ -401,6 +489,7 @@ export function CoachDashboard() {
                       <div className="font-semibold text-ada-text">
                         {row.athlete?.display_name ?? "Unnamed athlete"}
                       </div>
+                      <SportIdentityBadge profileId={row.athlete_id} />
                       <div className="truncate text-xs text-ada-muted">
                         {(row.athlete?.competition_category ?? "none").replace(/_/g, " ")} ·{" "}
                         {row.athlete?.experience_level ?? "—"} ·{" "}

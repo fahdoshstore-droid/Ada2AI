@@ -452,7 +452,7 @@
       "best_role": null,
       "dna_vector": [],
       "dna_labels": [],
-      "matches_analyzed": 7,
+      "matches_analyzed": 8,
       "last_updated": 0.0,
       "temporal_snapshots": [
         {
@@ -601,6 +601,26 @@
             "متحول",
             "مثبت مواقعي"
           ]
+        },
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.01,
+          "avg_speed": 0.0,
+          "max_speed": 0.01,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": -1.0,
+            "transition_focus": -0.998,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "لاعب آمن",
+            "مثبت مواقعي"
+          ]
         }
       ],
       "role_fit_history": [],
@@ -742,6 +762,261 @@
           "dna_labels": [
             "صانع مخاطر",
             "متحول",
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "4": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.01,
+          "avg_speed": 0.0,
+          "max_speed": 0.0,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": 0.0,
+            "transition_focus": -1.0,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "12": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.0,
+          "avg_speed": 0.0,
+          "max_speed": 0.01,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": 0.0,
+            "transition_focus": -0.998,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "106": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.04,
+          "avg_speed": 0.01,
+          "max_speed": 0.04,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": -1.0,
+            "transition_focus": -0.992,
+            "positional_stability": 1.0,
+            "tempo_control": 0.5,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "لاعب آمن",
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "107": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.0,
+          "avg_speed": 0.0,
+          "max_speed": 0.0,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": 0.0,
+            "transition_focus": -1.0,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "119": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.0,
+          "avg_speed": 0.0,
+          "max_speed": 0.0,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": -1.0,
+            "transition_focus": -1.0,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "لاعب آمن",
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "124": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.0,
+          "avg_speed": 0,
+          "max_speed": 0,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": 0.0,
+            "transition_focus": -1.0,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "مثبت مواقعي"
+          ]
+        }
+      ],
+      "role_fit_history": [],
+      "dna_history": [],
+      "scout_notes": [],
+      "coach_corrections": [],
+      "recommendation_history": []
+    },
+    "150": {
+      "name": null,
+      "team": null,
+      "role_fits": {},
+      "best_role": null,
+      "dna_vector": [],
+      "dna_labels": [],
+      "matches_analyzed": 1,
+      "last_updated": 0.0,
+      "temporal_snapshots": [
+        {
+          "match_id": "/var/folders/rv/v_0bkkys13g2rkg9w34l5fhm0000gn/T/tmp53r73vh4.mp4",
+          "total_distance": 0.0,
+          "avg_speed": 0,
+          "max_speed": 0,
+          "dna_traits": {
+            "press_aggression": -1.0,
+            "carry_vs_pass": 0.0,
+            "risk_appetite": -1.0,
+            "transition_focus": -1.0,
+            "positional_stability": 1.0,
+            "tempo_control": 0.0,
+            "half_space_tendency": -1.0,
+            "box_presence": -1.0
+          },
+          "dna_labels": [
+            "لاعب آمن",
             "مثبت مواقعي"
           ]
         }

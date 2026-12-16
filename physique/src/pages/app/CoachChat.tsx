@@ -71,7 +71,7 @@ export function CoachChat() {
   return (
     <div className="flex h-[calc(100vh-9rem)] flex-col md:h-[calc(100vh-7rem)]">
       <div className="mb-3">
-        <h1 className="text-2xl font-bold">AI Coach</h1>
+        <h1 className="text-2xl font-bold">AI Coach · المدرب الذكي</h1>
         <p className="mt-1 text-sm text-ada-muted">
           Elite Classic Physique coaching knowledge, on demand. Not medical advice.
         </p>
@@ -79,7 +79,7 @@ export function CoachChat() {
 
       <div className="flex-1 overflow-y-auto rounded-[var(--radius-card)] border border-ada-teal/12 bg-ada-card p-4">
         {thread.isLoading ? (
-          <LoadingState label="Loading conversation…" />
+          <LoadingState label="Loading conversation · جارٍ التحميل" />
         ) : thread.data?.length ? (
           <div className="flex flex-col gap-3">
             {thread.data.map((m) => (
@@ -119,7 +119,7 @@ export function CoachChat() {
           className="ada-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask your AI coach…"
+          placeholder="Ask your AI coach · اسأل المدرب الذكي"
           maxLength={4000}
           disabled={send.isPending}
         />

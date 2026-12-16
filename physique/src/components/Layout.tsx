@@ -14,12 +14,13 @@ const NAV: Record<Role, NavItem[]> = {
     { to: "/app/athlete", label: "Dashboard", icon: "◎" },
     { to: "/app/chat", label: "AI Coach", icon: "✦" },
     { to: "/app/progress", label: "Progress", icon: "↗" },
-    { to: "/app/checkin", label: "Check-in", icon: "◴" },
+    { to: "/app/checkin", label: "Weekly check-in · المتابعة الأسبوعية", icon: "◴" },
   ],
   coach: [
     { to: "/app/coach", label: "Dashboard", icon: "◎" },
     { to: "/app/programs", label: "Programs", icon: "▤" },
-    { to: "/app/checkins", label: "Check-ins", icon: "🗹" },
+    { to: "/app/nutrition", label: "Nutrition", icon: "🥗" },
+    { to: "/app/checkins", label: "Athlete check-ins · المتابعات", icon: "🗹" },
   ],
   admin: [{ to: "/app/admin", label: "Dashboard", icon: "◎" }],
 };

@@ -20,6 +20,7 @@ import type {
   SignUploadResponse,
   SignedUrlResponse,
 } from "../../lib/types";
+import { ownedPhysiqueMediaPath } from "../../lib/physiqueMedia";
 import { photoLabelFromPath } from "../../lib/types";
 
 type PhotoKey = "front" | "side" | "back";
@@ -37,19 +38,22 @@ const STATUS_TONE: Record<CheckInStatus, "neutral" | "teal" | "success"> = {
 };
 
 /** Fetches a short-lived signed download URL for one stored check-in photo. */
-function CheckInPhoto({ path }: { path: string }) {
+function CheckInPhoto({ path, athleteId }: { path: string; athleteId: string }) {
+  const { userId } = useAuth();
+  const ownedPath = ownedPhysiqueMediaPath(path, "physique-photos", athleteId, import.meta.env.VITE_SUPABASE_URL);
   const { data, isLoading, error } = useQuery<string>({
-    queryKey: ["photo-signed", path],
-    enabled: !!path,
+    queryKey: ["photo-signed", userId, athleteId, ownedPath],
+    enabled: !!userId && !!ownedPath,
     queryFn: async () => {
       const res = await api.post<SignedUrlResponse>("/uploads/signed-url", {
         bucket: "physique-photos",
-        path,
+        path: ownedPath!,
       });
       return res.signed_url;
     },
     staleTime: 5 * 60 * 1000,
   });
+  if (!ownedPath || !userId) return <span className="text-xs text-ada-muted">Private photo unavailable</span>;
   if (isLoading) {
     return <div className="h-28 w-24 animate-pulse rounded-lg bg-ada-surface" />;
   }
@@ -155,7 +159,7 @@ export function CheckIn() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle hint="Weekly">Check-in</SectionTitle>
+      <SectionTitle hint="Weekly">Weekly check-in · المتابعة الأسبوعية</SectionTitle>
 
       <Card>
         <form
@@ -223,7 +227,7 @@ export function CheckIn() {
 
           <div className="flex items-center gap-3">
             <Button type="submit" loading={submit.isPending} disabled={!canSubmit}>
-              Submit check-in
+              Submit weekly check-in
             </Button>
             {submit.isSuccess ? (
               <span className="text-sm text-ada-success">Submitted ✓</span>
@@ -266,7 +270,7 @@ export function CheckIn() {
                 {ci.photo_urls?.length ? (
                   <div className="mt-3 flex flex-wrap gap-3">
                     {ci.photo_urls.map((p) => (
-                      <CheckInPhoto key={p} path={p} />
+                      <CheckInPhoto key={p} path={p} athleteId={ci.athlete_id} />
                     ))}
                   </div>
                 ) : null}
@@ -283,7 +287,7 @@ export function CheckIn() {
           </ul>
         ) : (
           <EmptyState
-            title="No check-ins yet"
+            title="No weekly check-ins yet · لا توجد متابعات أسبوعية بعد"
             description="Submit your first weekly check-in above."
             icon="◴"
           />

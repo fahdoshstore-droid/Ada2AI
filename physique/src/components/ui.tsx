@@ -107,7 +107,7 @@ export function Spinner({ size = 24 }: { size?: number }) {
   );
 }
 
-export function LoadingState({ label = "Loading…" }: { label?: string }) {
+export function LoadingState({ label = "Loading · جارٍ التحميل" }: { label?: string }) {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-ada-muted">
       <Spinner />

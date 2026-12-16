@@ -253,14 +253,13 @@ export default function UploadPage() {
     const ath = r.athleticIndicators;
     const tech = r.technicalIndicators;
     const birthYear = new Date().getFullYear() - (r.ageCategory.code === "U15" ? 14 : r.ageCategory.code === "U17" ? 16 : r.ageCategory.code === "U20" ? 19 : 22);
-    const initials = r.recommendation.bestPositionCode.substring(0, 2);
     return {
       name: r.playerName || "لاعب موهوب",
       jerseyNumber: r.jerseyNumber || overall,
       position: r.recommendation.bestPosition,
       sport: "كرة القدم",
       birthYear,
-      sportId: `SA-${birthYear}-${initials}-${String(overall).padStart(4, "0")}`,
+      sportId: '', // Analysis alone does not establish a canonical person identity.
       avatar: uploadedImageUrl || undefined,
       level,
       stats: {

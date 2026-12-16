@@ -4,6 +4,7 @@
  */
 import type { Player, Profile, Evaluation } from '@/lib/supabase';
 import type { Athlete } from '@/lib/passport/types';
+import { sportIdForPlayer, type SportIdentity } from '@/services/sportIdentity';
 import { getLevelInfo } from '@/lib/passport/levels';
 
 /**
@@ -57,6 +58,7 @@ export function computeRadarData(evaluations: Evaluation[]) {
 export function mapPlayerToAthlete(
   player: Player & { profile?: Profile },
   evaluations: Evaluation[] = [],
+  identity?: SportIdentity | null,
 ): Athlete {
   const profile = player.profile;
   const sportPoints = computeSportPoints(evaluations);
@@ -65,7 +67,7 @@ export function mapPlayerToAthlete(
 
   return {
     id: player.id,
-    sportId: player.id, // Use player ID as sport ID
+    sportId: sportIdForPlayer(player, identity) ?? '', // Unlinked/unavailable identities stay absent.
     name: profile?.full_name || '—',
     nameAr: '', // Not available in Supabase
     age: player.age || 0,

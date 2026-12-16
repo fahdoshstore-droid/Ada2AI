@@ -46,6 +46,9 @@ export function Landing() {
           <Link to="/injury-prevention" className="hidden text-sm font-semibold text-ada-muted hover:text-ada-text sm:inline">
             التوعية والتعافي
           </Link>
+          <Link to="/supplements" className="hidden text-sm font-semibold text-ada-muted hover:text-ada-text sm:inline">
+            المكملات
+          </Link>
           <Link to="/auth" className="text-sm font-semibold text-ada-muted hover:text-ada-text">
             Sign in
           </Link>

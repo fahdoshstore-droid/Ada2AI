@@ -5,10 +5,11 @@ export const ENV = {
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
   isProduction: process.env.NODE_ENV === "production",
   // LLM providers
-  // Local LLM (Ollama) — free, private, works offline
-  ollamaBaseUrl: process.env.OLLAMA_BASE_URL ?? "http://localhost:11434",
-  ollamaModel: process.env.OLLAMA_MODEL ?? "llama3:8b",
-  // Which LLM provider to use for RAG: "google" (Gemini, default), "kimi" (Moonshot), "anthropic" (cloud), "forge" (OpenAI-compatible), "ollama" (local)
+  // OpenAI GPT-5.5 — cloud fallback/replacement for previous local Ollama paths
+  openaiApiKey: process.env.OPENAI_API_KEY ?? "",
+  openaiBaseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1",
+  openaiModel: process.env.OPENAI_MODEL ?? "gpt-5.5",
+  // Which LLM provider to use for RAG: "google" (Gemini, default), "openai" (GPT-5.5), "kimi" (Moonshot), "anthropic" (cloud), "forge" (OpenAI-compatible)
   ragProvider: process.env.RAG_PROVIDER ?? "google",
   anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-3-5-sonnet-20240620",
@@ -22,5 +23,5 @@ export const ENV = {
   // Forge / OpenAI-compatible API (kept for LLM proxy support)
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
-  forgeModel: process.env.FORGE_MODEL ?? "gpt-4o",
+  forgeModel: process.env.FORGE_MODEL ?? "gpt-5.5",
 };

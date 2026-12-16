@@ -149,8 +149,9 @@ SUPABASE_JWT_SECRET=...            # local HS256 JWT verification (preferred ove
 # AI providers (any one enables text AI; env-based selection reuses Ada2AI pattern)
 ANTHROPIC_API_KEY=...              # optional
 ANTHROPIC_MODEL=claude-sonnet-4-5-20250914
-OLLAMA_BASE_URL=http://localhost:11434   # optional, local fallback
-OLLAMA_TEXT_MODEL=qwen3:14b
+OPENAI_API_KEY=...                 # optional GPT-5.5 fallback
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-5.5
 GEMINI_API_KEY=...                 # optional (Phase 2 vision)
 
 # Service

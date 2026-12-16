@@ -23,7 +23,10 @@ The app supports multiple LLM providers selected via `RAG_PROVIDER`:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `RAG_PROVIDER` | `google` | Which LLM to use: `google`, `anthropic`, `kimi`, `forge`, `ollama` |
+| `RAG_PROVIDER` | `google` | Which LLM to use: `google`, `openai`, `anthropic`, `kimi`, `forge` |
+| `OPENAI_API_KEY` | — | Required when GPT-5.5 fallback or `RAG_PROVIDER=openai` is used |
+| `OPENAI_MODEL` | `gpt-5.5` | OpenAI model name |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL |
 | `ANTHROPIC_API_KEY` | — | Required when `RAG_PROVIDER=anthropic` |
 | `ANTHROPIC_MODEL` | `claude-3-5-sonnet-20240620` | Anthropic model ID |
 | `GOOGLE_API_KEY` | — | Required when `RAG_PROVIDER=google` |
@@ -31,11 +34,9 @@ The app supports multiple LLM providers selected via `RAG_PROVIDER`:
 | `KIMI_API_KEY` | — | Moonshot API key |
 | `KIMI_BASE_URL` | `https://api.moonshot.cn/v1` | Kimi API endpoint |
 | `KIMI_MODEL` | `moonshot-v1-8k` | Kimi model name |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
-| `OLLAMA_MODEL` | `llama3:8b` | Ollama model name |
 | `BUILT_IN_FORGE_API_URL` | — | OpenAI-compatible API URL |
 | `BUILT_IN_FORGE_API_KEY` | — | Forge API key |
-| `FORGE_MODEL` | `gpt-4o` | Forge model name |
+| `FORGE_MODEL` | `gpt-5.5` | Forge model name |
 
 ## Optional Variables
 

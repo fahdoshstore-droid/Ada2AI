@@ -2,7 +2,7 @@
  * useProfile - Fetches the current user's profile from Supabase
  * Dedup: Shares a single in-flight request across all consumers.
  */
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase, type Profile, type UserType } from '@/lib/supabase'
 
@@ -30,7 +30,7 @@ function getSharedProfile(userId: string): Promise<Profile | null> {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', userId)
+        .eq('id', userId)
         .single()
       if (error) throw error
       return data as Profile | null
@@ -48,19 +48,29 @@ export function useProfile() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
+  const requestGeneration = useRef(0)
 
   const fetchProfile = useCallback(async () => {
-    if (!user?.id) return
+    const userId = user?.id
+    if (!userId) return
+
+    const generation = ++requestGeneration.current
     setLoading(true)
     setError(null)
+    setProfile(null)
+
     try {
-      const data = await getSharedProfile(user.id)
+      const data = await getSharedProfile(userId)
+      if (generation !== requestGeneration.current) return
       setProfile(data)
     } catch (err) {
+      if (generation !== requestGeneration.current) return
       setError(err instanceof Error ? err : new Error(String(err)))
       setProfile(null)
     } finally {
-      setLoading(false)
+      if (generation === requestGeneration.current) {
+        setLoading(false)
+      }
     }
   }, [user?.id])
 
@@ -69,8 +79,10 @@ export function useProfile() {
     if (user?.id && !authLoading) {
       fetchProfile()
     } else if (!user?.id) {
+      requestGeneration.current += 1
       setProfile(null)
       setError(null)
+      setLoading(false)
     }
   }, [user?.id, authLoading, fetchProfile])
 

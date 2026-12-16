@@ -1,6 +1,6 @@
 /**
  * AI Provider — Unified interface for vision + text analysis
- * Strategy: Anthropic Claude (primary) → Ollama local (fallback)
+ * Strategy: Anthropic Claude (primary) → OpenAI GPT-5.5 (fallback)
  * 
  * Supports:
  *   - Vision analysis (image + prompt → JSON)
@@ -8,9 +8,8 @@
  * 
  * Environment:
  *   ANTHROPIC_API_KEY — if set, uses Claude (sonnet for vision, opus for scout)
- *   OLLAMA_BASE_URL    — defaults to http://localhost:11434
- *   OLLAMA_VISION_MODEL — defaults to gemma3:4b
- *   OLLAMA_TEXT_MODEL   — defaults to qwen3:14b
+ *   OPENAI_API_KEY — required for GPT-5.5 fallback
+ *   OPENAI_MODEL   — defaults to gpt-5.5
  */
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -41,7 +40,7 @@ export interface AIProviderResponse {
   /** Raw text response */
   text: string;
   /** Which provider was used */
-  provider: "anthropic" | "ollama";
+  provider: "anthropic" | "openai";
   /** Which model was used */
   model: string;
 }
@@ -52,16 +51,16 @@ function hasAnthropicKey(): boolean {
   return !!process.env.ANTHROPIC_API_KEY;
 }
 
-function getOllamaBaseUrl(): string {
-  return process.env.OLLAMA_BASE_URL || "http://localhost:11434";
+function hasOpenAIKey(): boolean {
+  return !!process.env.OPENAI_API_KEY;
 }
 
-function getOllamaVisionModel(): string {
-  return process.env.OLLAMA_VISION_MODEL || "gemma3:4b";
+function getOpenAIModel(): string {
+  return process.env.OPENAI_MODEL || "gpt-5.5";
 }
 
-function getOllamaTextModel(): string {
-  return process.env.OLLAMA_TEXT_MODEL || "qwen3:14b";
+function getOpenAIBaseUrl(): string {
+  return (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
 }
 
 // ─── Anthropic Provider ────────────────────────────────────────────────
@@ -119,95 +118,114 @@ async function anthropicText(req: TextRequest, model: string): Promise<AIProvide
   };
 }
 
-// ─── Ollama Provider ───────────────────────────────────────────────────
+// ─── OpenAI Provider ───────────────────────────────────────────────────
 
-async function ollamaVision(req: VisionRequest): Promise<AIProviderResponse> {
-  const model = getOllamaVisionModel();
-  const baseUrl = getOllamaBaseUrl();
+function extractOpenAIText(data: any): string {
+  if (typeof data.output_text === "string") return data.output_text;
+  const chunks: string[] = [];
+  for (const item of data.output || []) {
+    for (const content of item.content || []) {
+      if (typeof content.text === "string") chunks.push(content.text);
+    }
+  }
+  return chunks.join("\n");
+}
 
-  const response = await fetch(`${baseUrl}/api/generate`, {
+async function callOpenAI(body: Record<string, unknown>): Promise<AIProviderResponse> {
+  const model = getOpenAIModel();
+
+  if (!hasOpenAIKey()) {
+    throw new Error("OPENAI_API_KEY is required for GPT-5.5 analysis fallback.");
+  }
+
+  const response = await fetch(`${getOpenAIBaseUrl()}/responses`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      prompt: `${req.systemPrompt}\n\n${req.userMessage}`,
-      images: [req.imageBase64],
-      stream: false,
-      options: { num_predict: req.maxTokens || 4096 },
-    }),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+    },
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`Ollama vision error (${response.status}): ${errText}`);
+    throw new Error(`OpenAI GPT-5.5 error (${response.status}): ${errText}`);
   }
 
   const data = await response.json();
   return {
-    text: data.response || "",
-    provider: "ollama",
-    model,
+    text: extractOpenAIText(data),
+    provider: "openai",
+    model: data.model || model,
   };
 }
 
-async function ollamaText(req: TextRequest): Promise<AIProviderResponse> {
-  const model = getOllamaTextModel();
-  const baseUrl = getOllamaBaseUrl();
+async function openaiVision(req: VisionRequest): Promise<AIProviderResponse> {
+  const model = getOpenAIModel();
+  const mediaType = req.mediaType || "image/png";
 
-  const response = await fetch(`${baseUrl}/api/generate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      prompt: `${req.systemPrompt}\n\n${req.userMessage}`,
-      stream: false,
-      options: { num_predict: req.maxTokens || 4096 },
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Ollama text error (${response.status}): ${errText}`);
-  }
-
-  const data = await response.json();
-  return {
-    text: data.response || "",
-    provider: "ollama",
+  return callOpenAI({
     model,
-  };
+    instructions: req.systemPrompt,
+    input: [
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: req.userMessage },
+          { type: "input_image", image_url: `data:${mediaType};base64,${req.imageBase64}` },
+        ],
+      },
+    ],
+    max_output_tokens: req.maxTokens || 4096,
+  });
+}
+
+async function openaiText(req: TextRequest): Promise<AIProviderResponse> {
+  const model = getOpenAIModel();
+
+  return callOpenAI({
+    model,
+    instructions: req.systemPrompt,
+    input: [
+      {
+        role: "user",
+        content: [{ type: "input_text", text: req.userMessage }],
+      },
+    ],
+    max_output_tokens: req.maxTokens || 4096,
+  });
 }
 
 // ─── Unified API ───────────────────────────────────────────────────────
 
 /**
  * Analyze an image with a vision-capable model.
- * Uses Anthropic Claude if API key is set, otherwise falls back to Ollama.
+ * Uses Anthropic Claude if API key is set, otherwise falls back to OpenAI GPT-5.5.
  */
 export async function analyzeVision(req: VisionRequest): Promise<AIProviderResponse> {
   if (hasAnthropicKey()) {
     try {
       return await anthropicVision(req, "claude-sonnet-4-20250514");
     } catch (err) {
-      console.warn("[AI Provider] Anthropic vision failed, falling back to Ollama:", (err as Error).message);
+      console.warn("[AI Provider] Anthropic vision failed, falling back to OpenAI GPT-5.5:", (err as Error).message);
     }
   }
-  return ollamaVision(req);
+  return openaiVision(req);
 }
 
 /**
  * Analyze text with a text-capable model.
- * Uses Anthropic Claude if API key is set, otherwise falls back to Ollama.
+ * Uses Anthropic Claude if API key is set, otherwise falls back to OpenAI GPT-5.5.
  */
 export async function analyzeText(req: TextRequest): Promise<AIProviderResponse> {
   if (hasAnthropicKey()) {
     try {
       return await anthropicText(req, "claude-sonnet-4-20250514");
     } catch (err) {
-      console.warn("[AI Provider] Anthropic text failed, falling back to Ollama:", (err as Error).message);
+      console.warn("[AI Provider] Anthropic text failed, falling back to OpenAI GPT-5.5:", (err as Error).message);
     }
   }
-  return ollamaText(req);
+  return openaiText(req);
 }
 
 /**
@@ -218,11 +236,10 @@ export async function analyzeVisionPremium(req: VisionRequest): Promise<AIProvid
     try {
       return await anthropicVision(req, "claude-opus-4-5-20250514");
     } catch (err) {
-      console.warn("[AI Provider] Anthropic opus vision failed, falling back to local:", (err as Error).message);
+      console.warn("[AI Provider] Anthropic opus vision failed, falling back to OpenAI GPT-5.5:", (err as Error).message);
     }
   }
-  // For premium analysis, still use the best local vision model
-  return ollamaVision({ ...req, maxTokens: req.maxTokens || 4096 });
+  return openaiVision({ ...req, maxTokens: req.maxTokens || 4096 });
 }
 
 /**
@@ -230,8 +247,8 @@ export async function analyzeVisionPremium(req: VisionRequest): Promise<AIProvid
  */
 export function getProviderStatus(): { vision: string; text: string; provider: string } {
   return {
-    vision: hasAnthropicKey() ? "claude-sonnet-4" : getOllamaVisionModel(),
-    text: hasAnthropicKey() ? "claude-sonnet-4" : getOllamaTextModel(),
-    provider: hasAnthropicKey() ? "anthropic" : "ollama",
+    vision: hasAnthropicKey() ? "claude-sonnet-4" : getOpenAIModel(),
+    text: hasAnthropicKey() ? "claude-sonnet-4" : getOpenAIModel(),
+    provider: hasAnthropicKey() ? "anthropic" : "openai",
   };
 }

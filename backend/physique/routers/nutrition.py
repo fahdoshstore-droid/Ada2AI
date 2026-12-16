@@ -2,7 +2,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..ai_provider import analyze_json
+from ..ai_provider import analyze_json, ProviderError
 from ..deps import AuthUser, require_coach_or_athlete
 from ..schemas import NutritionPlanRequest, NutritionPlanResponse, NutritionTargets
 from ..supabase_service import get_service_client
@@ -37,8 +37,16 @@ def nutrition_plan(req: NutritionPlanRequest, user: AuthUser = Depends(require_c
     )
     try:
         parsed, result = analyze_json(prompt, SYSTEM, SCHEMA)
+    except ProviderError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider error: {exc.provider} {exc.error_type} ({exc.status_code}) -- {exc.message}",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI provider unavailable: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider unavailable: {exc}",
+        )
 
     targets = NutritionTargets(
         calories_kcal=int(parsed["calories_kcal"]),

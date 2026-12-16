@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
@@ -20,6 +20,7 @@ import type {
   ProgramGenerateResponse,
   ProgramFocus,
 } from "../../lib/types";
+import { useNavigate } from "react-router-dom";
 
 const GOALS = ["bulk", "cut", "recomp", "prep", "maintain", "offseason"] as const;
 const EXPERIENCE: ExperienceLevel[] = ["beginner", "intermediate", "advanced", "competitor"];
@@ -51,6 +52,11 @@ interface RosterItem {
   athlete: { display_name: string | null } | null;
 }
 
+interface ProgramAssignmentRow {
+  athlete_id: string;
+  program: { id: string; name: string }[];
+}
+
 export function Programs() {
   const { userId } = useAuth();
   const qc = useQueryClient();
@@ -63,6 +69,12 @@ export function Programs() {
   const [equipment, setEquipment] = useState("gym");
   const [weak, setWeak] = useState("");
   const [recovery, setRecovery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [assignAthleteId, setAssignAthleteId] = useState(searchParams.get("athlete") ?? "");
+  const [assignProgramId, setAssignProgramId] = useState<string | null>(searchParams.get("assign"));
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const navigate = useNavigate();
 
   const roster = useQuery<RosterItem[]>({
     queryKey: ["programs-roster", userId],
@@ -87,10 +99,60 @@ export function Programs() {
         .from("physique_programs")
         .select("*")
         .eq("created_by", userId!)
-        .order("created_at", { ascending: false })
-        .limit(20);
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
+    },
+  });
+
+  const assignments = useQuery<ProgramAssignmentRow[]>({
+    queryKey: ["program-assignments", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("physique_assignments")
+        .select("athlete_id, program:physique_programs(id, name)")
+        .eq("coach_id", userId!)
+        .eq("assignment_type", "program")
+        .eq("is_active", true);
+      if (error) throw error;
+      return (data ?? []) as unknown as ProgramAssignmentRow[];
+    },
+  });
+
+  const assignProgram = useMutation<void, Error, void>({
+    mutationFn: async () => {
+      if (!assignProgramId || !assignAthleteId) return;
+      const { data: existing, error: existingError } = await supabase
+        .from("physique_assignments")
+        .select("id")
+        .eq("athlete_id", assignAthleteId)
+        .eq("assignment_type", "program")
+        .eq("is_active", true);
+      if (existingError) throw existingError;
+      if (existing?.length) {
+        const today = new Date().toISOString().slice(0, 10);
+        const { error: archiveError } = await supabase
+          .from("physique_assignments")
+          .update({ is_active: false, ends_on: today })
+          .in("id", existing.map((row) => row.id));
+        if (archiveError) throw archiveError;
+      }
+      const { error } = await supabase.from("physique_assignments").insert({
+        coach_id: userId,
+        athlete_id: assignAthleteId,
+        assignment_type: "program",
+        program_id: assignProgramId,
+        is_active: true,
+      });
+      if (error) throw error;
+      await supabase.from("physique_programs").update({ status: "active" }).eq("id", assignProgramId);
+    },
+    onSuccess: () => {
+      setAssignProgramId(null);
+      setAssignAthleteId("");
+      qc.invalidateQueries({ queryKey: ["program-assignments", userId] });
+      qc.invalidateQueries({ queryKey: ["coach-programs", userId] });
     },
   });
 
@@ -163,24 +225,136 @@ export function Programs() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["coach-programs", userId] }),
   });
 
+  const duplicateProgram = useMutation<void, Error, string>({
+    mutationFn: async (programId) => {
+      const { data: program, error: programError } = await supabase
+        .from("physique_programs")
+        .select("*")
+        .eq("id", programId)
+        .single();
+      if (programError) throw programError;
+      const { data: copy, error: copyError } = await supabase
+        .from("physique_programs")
+        .insert({
+          created_by: userId,
+          name: `${program.name} (copy)`,
+          description: program.description,
+          goal: program.goal,
+          duration_weeks: program.duration_weeks,
+          days_per_week: program.days_per_week,
+          is_template: true,
+          status: "draft",
+        })
+        .select("id")
+        .single();
+      if (copyError) throw copyError;
+
+      const { data: dayRows, error: dayError } = await supabase
+        .from("physique_program_days")
+        .select("*")
+        .eq("program_id", programId)
+        .order("day_number");
+      if (dayError) throw dayError;
+      for (const day of dayRows ?? []) {
+        const { data: newDay, error: newDayError } = await supabase
+          .from("physique_program_days")
+          .insert({
+            program_id: copy.id,
+            day_number: day.day_number,
+            name: day.name,
+            focus: day.focus,
+            notes: day.notes,
+          })
+          .select("id")
+          .single();
+        if (newDayError) throw newDayError;
+        const { data: blocks, error: blockError } = await supabase
+          .from("physique_program_blocks")
+          .select("*")
+          .eq("day_id", day.id)
+          .order("order_index");
+        if (blockError) throw blockError;
+        if (blocks?.length) {
+          const { error: insertBlocksError } = await supabase.from("physique_program_blocks").insert(
+            blocks.map((block, index) => ({
+              day_id: newDay.id,
+              exercise_id: block.exercise_id,
+              exercise_name: block.exercise_name,
+              order_index: index,
+              sets: block.sets,
+              reps: block.reps,
+              rpe: block.rpe,
+              rest_seconds: block.rest_seconds,
+              tempo: block.tempo,
+              technique_notes: block.technique_notes,
+            })),
+          );
+          if (insertBlocksError) throw insertBlocksError;
+        }
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["coach-programs", userId] }),
+  });
+
+  const archiveProgram = useMutation<void, Error, string>({
+    mutationFn: async (programId) => {
+      const { error } = await supabase.from("physique_programs").update({ status: "archived" }).eq("id", programId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["coach-programs", userId] }),
+  });
+
   if (isLoading) return <LoadingState />;
   if (!profile) return <Navigate to="/onboard" replace />;
 
   const res = generate.data;
   const canGenerate = athleteId && !generate.isPending;
+  const normalizedSearch = search.trim().toLowerCase();
+  const visiblePrograms = (programs.data ?? []).filter((program) => {
+    const matchesSearch = !normalizedSearch || program.name.toLowerCase().includes(normalizedSearch);
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "templates" && program.is_template) ||
+      program.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+  const activePrograms = visiblePrograms.filter((program) => program.status === "active");
+  const draftPrograms = visiblePrograms.filter((program) => program.status === "draft");
+  const archivedPrograms = visiblePrograms.filter((program) => program.status === "archived");
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Programs</h1>
+        <h1 className="text-2xl font-bold">Training programs · البرامج التدريبية</h1>
         <p className="mt-1 text-sm text-ada-muted">
-          Generate a personalized program with the AI Program Generator, then save it to a
-          rostered athlete.
+          Generate a personalized training program, save it to your library, and assign it to a rostered athlete.
         </p>
       </div>
 
       <Card>
-        <SectionTitle>AI Program Generator</SectionTitle>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="min-w-[240px] flex-1">
+            <span className="ada-label">Search program name</span>
+            <input className="ada-input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="3-Day Push Pull Legs…" />
+          </label>
+          <label>
+            <span className="ada-label">Filter</span>
+            <select className="ada-input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+              <option value="templates">Templates</option>
+            </select>
+          </label>
+          <Button variant="subtle" onClick={() => navigate("/app/program-builder/new")}>
+            Create program
+          </Button>
+        </div>
+      </Card>
+
+      <Card>
+        <SectionTitle>AI program generator · إنشاء برنامج تدريبي</SectionTitle>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -243,7 +417,7 @@ export function Programs() {
 
           <div className="sm:col-span-2">
             <Button type="submit" loading={generate.isPending} disabled={!canGenerate}>
-              Generate program
+              Generate training program
             </Button>
             {!roster.data?.length ? (
               <p className="mt-2 text-xs text-ada-muted">
@@ -258,7 +432,7 @@ export function Programs() {
             <ErrorState
               message={
                 generate.error.status === 503
-                  ? "AI provider unavailable. Try again shortly."
+                  ? generate.error.message || "AI provider unavailable. Try again shortly."
                   : generate.error.message
               }
             />
@@ -318,28 +492,115 @@ export function Programs() {
 
       {/* ── Saved programs ── */}
       <Card>
-        <SectionTitle>Your programs</SectionTitle>
+        <SectionTitle hint="Independent programs">Program library · مكتبة البرامج</SectionTitle>
         {programs.isLoading ? (
           <LoadingState label="Loading programs…" />
-        ) : programs.data?.length ? (
-          <ul className="divide-y divide-white/5">
-            {programs.data.map((p) => (
-              <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="font-semibold text-ada-text">{p.name}</span>
-                <span className="text-ada-muted">
-                  {p.goal ?? "—"} · {p.duration_weeks ?? "—"}w · <Badge>{p.status}</Badge>
-                </span>
-              </li>
-            ))}
-          </ul>
+        ) : visiblePrograms.length ? (
+          <div className="space-y-6">
+            {[
+              { title: "Active programs · البرامج النشطة", rows: activePrograms },
+              { title: "Templates · القوالب", rows: draftPrograms },
+              { title: "Archived · المؤرشفة", rows: archivedPrograms },
+            ].map(({ title, rows }) => rows.length ? (
+              <div key={title}>
+                <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-ada-muted">{title}</div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {rows.map((program) => {
+              const assignedAthletes = (assignments.data ?? []).filter(
+                (assignment) => assignment.program?.[0]?.id === program.id,
+              );
+              return (
+                <div key={program.id} className="rounded-lg border border-white/10 bg-ada-surface p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-base font-semibold text-ada-text">{program.name}</div>
+                      <div className="mt-1 text-xs text-ada-muted">
+                        {program.goal ?? "—"} · {program.duration_weeks ?? "—"} weeks ·{" "}
+                        {program.days_per_week ?? "—"} days/week
+                      </div>
+                      <div className="mt-2 text-xs text-ada-muted">
+                        {assignedAthletes.length
+                          ? `Assigned: ${assignedAthletes.map((row) => row.program?.[0]?.name ?? "Athlete").join(", ")}`
+                          : "Not assigned"}
+                      </div>
+                    </div>
+                    <Badge>{program.is_template ? "DRAFT TEMPLATE" : program.status.toUpperCase()}</Badge>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button variant="ghost" onClick={() => navigate(`/app/program/${program.id}`)}>
+                      Open
+                    </Button>
+                    <Button variant="ghost" onClick={() => navigate(`/app/program-builder/${program.id}`)}>
+                      Edit
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      onClick={() => {
+                        setAssignProgramId(program.id);
+                        setAssignAthleteId("");
+                      }}
+                    >
+                      Assign
+                    </Button>
+                    <Button variant="ghost" onClick={() => duplicateProgram.mutate(program.id)}>
+                      Duplicate
+                    </Button>
+                    {program.status !== "archived" ? (
+                      <Button variant="ghost" onClick={() => archiveProgram.mutate(program.id)}>
+                        Archive
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+                  })}
+                </div>
+              </div>
+            ) : null)}
+          </div>
         ) : (
           <EmptyState
-            title="No saved programs yet"
-            description="Generate a program above and save it to build your library."
+            title="No training programs yet · لا توجد برامج تدريبية"
+            description="Generate a training program above and save it to build your library."
             icon="▤"
           />
         )}
       </Card>
+
+      {assignProgramId ? (
+        <Card>
+          <SectionTitle>Assign training program · تعيين البرنامج التدريبي</SectionTitle>
+          <div className="space-y-4">
+            <label className="block">
+              <span className="ada-label">Athlete</span>
+              <select className="ada-input" value={assignAthleteId} onChange={(e) => setAssignAthleteId(e.target.value)}>
+                <option value="" disabled>Select athlete</option>
+                {roster.data?.map((row) => (
+                  <option key={row.athlete_id} value={row.athlete_id}>
+                    {row.athlete?.display_name ?? row.athlete_id}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="ghost" onClick={() => navigate(`/app/program/${assignProgramId}`)}>
+                Preview program
+              </Button>
+              <Button variant="ghost" onClick={() => setAssignProgramId(null)}>
+                Cancel
+              </Button>
+              <Button
+                loading={assignProgram.isPending}
+                disabled={!assignAthleteId}
+                onClick={() => assignProgram.mutate()}
+              >
+                Assign program to athlete
+              </Button>
+            </div>
+            {assignProgram.error ? <ErrorState message={assignProgram.error.message} /> : null}
+          </div>
+        </Card>
+      ) : null}
     </div>
   );
 }

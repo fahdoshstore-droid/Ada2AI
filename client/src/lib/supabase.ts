@@ -36,6 +36,7 @@ export interface Profile {
 }
 
 export interface Player {
+  user_id?: string | null // Canonical profile link; never substitute players.id.
   id: string
   profile_id: string
   academy_id?: string
@@ -109,7 +110,7 @@ export const getProfile = async (userId: string) => {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
-    .eq('user_id', userId)
+    .eq('id', userId)
     .single()
   return { data, error }
 }

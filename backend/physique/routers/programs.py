@@ -1,8 +1,8 @@
-"""AI Program Generator — builds a personalized training program."""
+"""AI Program Generator -- builds a personalized training program."""
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..ai_provider import analyze_json
+from ..ai_provider import analyze_json, ProviderError
 from ..deps import AuthUser, require_coach
 from ..schemas import ProgramGenerateRequest, ProgramGenerateResponse, ProgramDayModel
 from ..supabase_service import get_service_client
@@ -34,8 +34,19 @@ def generate_program(req: ProgramGenerateRequest, user: AuthUser = Depends(requi
     )
     try:
         parsed, result = analyze_json(prompt, SYSTEM, SCHEMA)
+    except ProviderError as exc:
+        # Surface the real provider error (sanitized, no secrets).
+        # This lets the frontend and the user see the actual failure
+        # (e.g. "authentication_error" instead of a generic message).
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider error: {exc.provider} {exc.error_type} ({exc.status_code}) -- {exc.message}",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI provider unavailable: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider unavailable: {exc}",
+        )
 
     days = [ProgramDayModel(**d) for d in parsed.get("days", [])]
 

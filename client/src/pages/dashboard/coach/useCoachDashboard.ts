@@ -92,6 +92,7 @@ export function useCoachDashboard() {
       return {
         id: cp.id,
         profile_id: cp.profile_id,
+        user_id: cp.user_id,
         name,
         sport: profile?.sport || '',
         position: cp.position || '',

@@ -13,8 +13,6 @@
  * CV-derived values accordingly (see metric provenance in the response).
  */
 
-import { supabase } from "./supabase";
-
 const YOLO_BASE = import.meta.env.VITE_YOLO_API_URL || "/yolo";
 
 export function yoloEndpoint(path: string): string {
@@ -28,8 +26,11 @@ export async function yoloFetch(
   input: RequestInfo | URL,
   init: RequestInit = {},
 ): Promise<Response> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
+  // Closed pilot: the backend validates the shared Supabase anon key via
+  // SUPABASE_ANON_KEY (string match). A session access JWT would require the
+  // cloud project's JWT secret on the backend, which is not configured, so
+  // always send the anon key for a stable auth path.
+  const token = import.meta.env.VITE_SUPABASE_ANON_KEY;
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   return fetch(input, { ...init, headers });

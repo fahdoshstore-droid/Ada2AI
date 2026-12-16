@@ -1,3 +1,4 @@
+import CoachSportIdentity from "@/components/coach/CoachSportIdentity";
 /**
  * CoachDashboard — Interactive Tactical Board (Enhanced)
  * Features:
@@ -972,6 +973,8 @@ export default function CoachDashboard(props: any = {}) {
 
           {/* ── Right Panel ────────────────────────────────────────────────── */}
           <div className="space-y-4">
+            <CoachSportIdentity isRTL={isRTL} />
+
 
             {/* Selected player info */}
             {selectedPlayer !== null && (() => {

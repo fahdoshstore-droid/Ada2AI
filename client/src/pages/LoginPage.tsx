@@ -40,6 +40,10 @@ export default function LoginPage() {
   // ── After login, redirect immediately (don't wait for profile) ──
   useEffect(() => {
     if (user) {
+      // An auth event can establish a valid session before the form's
+      // signInWithPassword promise settles. Never leave this route's local
+      // submit state disabled in that case.
+      setLoading(false)
       navigate('/dashboard')
     }
   }, [user, navigate])

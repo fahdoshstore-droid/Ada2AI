@@ -2,7 +2,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..ai_provider import analyze_json
+from ..ai_provider import analyze_json, ProviderError
 from ..deps import AuthUser, require_coach_or_athlete
 from ..schemas import CheckInReportResponse
 from ..supabase_service import get_service_client, is_assigned_coach
@@ -59,8 +59,16 @@ def checkin_report(check_in_id: str, user: AuthUser = Depends(require_coach_or_a
     )
     try:
         parsed, result = analyze_json(prompt, SYSTEM, SCHEMA)
+    except ProviderError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider error: {exc.provider} {exc.error_type} ({exc.status_code}) -- {exc.message}",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI provider unavailable: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"AI provider unavailable: {exc}",
+        )
 
     # Persist the AI check-in report and link it back to the check-in.
     report_row = client.table("physique_ai_reports").insert({

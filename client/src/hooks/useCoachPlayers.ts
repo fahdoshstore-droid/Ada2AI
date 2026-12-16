@@ -1,5 +1,5 @@
 /**
- * useCoachPlayers - Fetch players assigned to a coach via coach_players table
+ * useCoachPlayers - Fetch players assigned to a coach via football_coach_players
  * Joins players with profiles for full roster data
  */
 import { useQuery } from '@tanstack/react-query'
@@ -21,35 +21,26 @@ export function useCoachPlayers(coachId: string | null) {
     queryFn: async () => {
       if (!coachId) return []
 
-      // Try coach_players table first; fallback to players by academy/club
-      const { data: linkData, error: linkErr } = await supabase
-        .from('coach_players')
+      const { data: coach, error: coachErr } = await supabase.schema('public')
+        .from('coaches')
+        .select('id')
+        .eq('user_id', coachId)
+        .maybeSingle()
+      if (coachErr) throw coachErr
+      if (!coach) return []
+
+      const { data: linkData, error: linkErr } = await supabase.schema('public')
+        .from('football_coach_players')
         .select('player_id, status')
-        .eq('coach_id', coachId)
-
-      if (linkErr || !linkData || linkData.length === 0) {
-        // Fallback: fetch coach profile to get academy_id/club_id
-        const { data: coachProfile } = await supabase
-          .from('profiles')
-          .select('user_id, sport')
-          .eq('user_id', coachId)
-          .single()
-
-        // Try fetching by matching players in the same organization
-        // Query players joined with profiles
-        const { data, error: pErr } = await supabase
-          .from('players')
-          .select('*, profile:profiles(*)')
-          .limit(50)
-
-        if (pErr) throw pErr
-        return (data || []) as CoachPlayer[]
-      }
+        .eq('coach_id', coach.id)
+        .eq('status', 'active')
+      if (linkErr) throw linkErr
+      if (!linkData?.length) return []
 
       const playerIds = linkData.map(l => l.player_id)
       const statusMap = Object.fromEntries(linkData.map(l => [l.player_id, l.status]))
 
-      const { data, error: pErr } = await supabase
+      const { data, error: pErr } = await supabase.schema('public')
         .from('players')
         .select('*, profile:profiles(*)')
         .in('id', playerIds)

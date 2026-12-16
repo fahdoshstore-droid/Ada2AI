@@ -104,7 +104,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
 
   // Role guard — only apply if profile has loaded (role is known)
   if (allowedRoles && role && !allowedRoles.includes(role)) {
-    const destination = roleDashboardPaths[role] || '/dashboard/player'
+    const destination = roleDashboardPaths[role] || '/passport'
     return <Redirect to={destination} />
   }
 

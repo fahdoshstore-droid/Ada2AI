@@ -240,3 +240,40 @@ class HumanValidationStore:
             "correction_patterns": self.get_correction_patterns(),
             "training_intelligence_strength": min(1.0, len(self.get_all_corrections()) / 50),
         }
+
+
+class GroundTruthReviewStore:
+    """Append-only review records separate from raw model artifacts."""
+
+    STORE_PATH = Path(__file__).parent / "ground_truth_reviews.json"
+
+    def __init__(self, store_path: str = None):
+        self._path = Path(store_path) if store_path else self.STORE_PATH
+
+    def _read(self) -> list:
+        if not self._path.exists():
+            return []
+        try:
+            data = json.loads(self._path.read_text(encoding="utf-8"))
+            return data if isinstance(data, list) else []
+        except (json.JSONDecodeError, TypeError):
+            return []
+
+    def append(self, review: Dict) -> Dict:
+        """Append a correction without changing the referenced raw output."""
+        import uuid
+        record = dict(review or {})
+        record.setdefault("review_id", str(uuid.uuid4()))
+        record.setdefault("created_at", time.time())
+        record["raw_output_unchanged"] = True
+        records = self._read()
+        records.append(record)
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._path.write_text(json.dumps(records[-1000:], ensure_ascii=False, indent=2), encoding="utf-8")
+        return record
+
+    def list(self, run_id: Optional[str] = None, limit: int = 100) -> list:
+        records = self._read()
+        if run_id:
+            records = [r for r in records if r.get("run_id") == run_id]
+        return records[-limit:]

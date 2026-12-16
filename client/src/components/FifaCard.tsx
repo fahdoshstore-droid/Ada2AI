@@ -106,7 +106,7 @@ export default function FifaCard({ player, loading = false }: FifaCardProps) {
         backgroundColor: null, logging: false,
       });
       const link = document.createElement("a");
-      link.download = `SportID-${player.sportId}.png`;
+      link.download = player.sportId ? `SportID-${player.sportId}.png` : 'Player-Card.png';
       link.href = canvas.toDataURL("image/png");
       link.click();
       toast.success("تم تحميل البطاقة بنجاح!");
@@ -301,7 +301,7 @@ export default function FifaCard({ player, loading = false }: FifaCardProps) {
               fontFamily: "'Space Grotesk', sans-serif",
               letterSpacing: 0.5,
             }}>
-              {player.sportId}
+              {player.sportId || '—'}
             </div>
             <div style={{
               fontSize: 9, color: "rgba(255,255,255,0.3)",
@@ -311,8 +311,8 @@ export default function FifaCard({ player, loading = false }: FifaCardProps) {
             </div>
           </div>
 
-          {/* Real QR Code */}
-          <div style={{
+          {/* Sport ID QR exists only for a confirmed canonical identity. */}
+          {player.sportId && <div style={{
             background: "#FFFFFF",
             borderRadius: 6, padding: 3,
             border: `1.5px solid ${c.accent}55`,
@@ -325,7 +325,7 @@ export default function FifaCard({ player, loading = false }: FifaCardProps) {
               fgColor="#000000"
               level="M"
             />
-          </div>
+          </div>}
         </div>
       </div>
 

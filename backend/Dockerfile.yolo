@@ -1,0 +1,41 @@
+# Ada2AI YOLO Vision API — runs the real computer-vision FastAPI backend.
+# Entry point: backend/main.py  (uvicorn main:app)
+# NOTE: backend/Dockerfile (physique.app) is a SEPARATE app (Ada2Physique / Cloud Run).
+#       This Dockerfile.yolo is the one the docker-compose "yolo-*" services must build.
+
+FROM python:3.11-slim
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+# System deps for OpenCV + ffmpeg
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 ffmpeg curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python requirements (YOLO + FastAPI + Supabase client)
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt supabase>=2.0.0
+
+# Application code: the YOLO vision_core + intelligence + main API
+COPY main.py auth_middleware.py sportid_routes.py sportid_schema.sql ./
+COPY vision_core/ ./vision_core/
+COPY intelligence/ ./intelligence/
+COPY copilot/ ./copilot/
+COPY feedback/ ./feedback/
+COPY db/ ./db/
+COPY validation/ ./validation/
+COPY human_validation/ ./human_validation/
+COPY yolo11n.pt ./yolo11n.pt
+
+# Pilot auth: default to disabled inside container unless overridden.
+# In production set PILOT_MODE=closed + PILOT_TOKEN / SUPABASE_ANON_KEY.
+ENV PILOT_MODE=disabled \
+    PORT=5001
+
+EXPOSE 5001
+HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=40s \
+  CMD curl -f http://localhost:5001/health || exit 1
+
+# Verified entry point: backend/main.py defines `app` (FastAPI).
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "5001"]

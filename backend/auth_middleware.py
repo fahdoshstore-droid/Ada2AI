@@ -14,6 +14,7 @@ import logging
 from typing import Optional
 from fastapi import Request, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 
 logger = logging.getLogger("ada2ai.auth")
 
@@ -38,6 +39,25 @@ def verify_pilot_token(request: Request) -> Optional[str]:
     # Closed Pilot: verify against shared pilot token
     if PILOT_TOKEN and token == PILOT_TOKEN:
         return "pilot_user"
+
+    # Production browser sessions use a Supabase access JWT. Validate it
+    # locally when the project JWT secret is configured; never accept an
+    # arbitrary bearer token as authentication.
+    jwt_secret = os.getenv("SUPABASE_JWT_SECRET", "")
+    if jwt_secret and token.count(".") == 2:
+        try:
+            import jwt
+            claims = jwt.decode(
+                token,
+                jwt_secret,
+                algorithms=["HS256"],
+                audience="authenticated",
+            )
+            subject = claims.get("sub")
+            if subject:
+                return str(subject)
+        except Exception:
+            pass
 
     # Transition: accept Supabase anon key for existing frontend
     supabase_key = os.getenv("SUPABASE_ANON_KEY", "")
@@ -78,9 +98,12 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 request.method, path,
                 request.client.host if request.client else "unknown"
             )
-            raise HTTPException(
+            return JSONResponse(
                 status_code=401,
-                detail="Authentication required. Provide Authorization: Bearer <token>"
+                content={
+                    "detail": "Authentication required. Provide Authorization: Bearer <token>"
+                },
+                headers={"WWW-Authenticate": "Bearer"},
             )
 
         # Attach user info to request state

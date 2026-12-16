@@ -101,7 +101,7 @@ export function Progress() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Progress intelligence</h1>
+        <h1 className="text-2xl font-bold">Progress · التقدم</h1>
         <p className="mt-1 text-sm text-ada-muted">
           Real trends from your logs — no estimates, no mock data.
         </p>
@@ -109,15 +109,15 @@ export function Progress() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat
-          label="Bodyweight"
+          label="Bodyweight · الوزن"
           value={bodyweight.data?.length ? Number(bodyweight.data.at(-1)!.weight_kg).toFixed(1) : "—"}
           unit="kg"
           accent
         />
-        <Stat label="Weigh-ins" value={bodyweight.data?.length ?? 0} />
-        <Stat label="PRs (recent)" value={prCount} accent />
+        <Stat label="Weigh-ins · القياسات" value={bodyweight.data?.length ?? 0} />
+        <Stat label="Recent PRs · أرقام قياسية" value={prCount} accent />
         <Stat
-          label="Avg sleep"
+          label="Avg sleep · متوسط النوم"
           value={
             sleep.data?.length
               ? (
@@ -131,18 +131,18 @@ export function Progress() {
       </div>
 
       <Card>
-        <SectionTitle hint="last 14 entries">Bodyweight trend</SectionTitle>
+        <SectionTitle hint="last 14 entries">Bodyweight trend · منحنى الوزن</SectionTitle>
         <LineChart data={bwPoints} unit="kg" />
       </Card>
 
       <Card>
-        <SectionTitle hint="last 14 nights">Sleep duration</SectionTitle>
+        <SectionTitle hint="last 14 nights">Sleep duration · مدة النوم</SectionTitle>
         <LineChart data={sleepPoints} unit="h" />
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <SectionTitle>Recent lifts</SectionTitle>
+          <SectionTitle>Recent lifts · أحدث الأداء</SectionTitle>
           {workouts.data?.length ? (
             <ul className="divide-y divide-white/5">
               {workouts.data.map((w) => (
@@ -157,12 +157,12 @@ export function Progress() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="No lifts logged" icon="🏋️" />
+            <EmptyState title="No lifts logged · لا توجد تدريبات مسجلة" icon="🏋️" />
           )}
         </Card>
 
         <Card>
-          <SectionTitle hint={m ? fmtDay(m.measured_on) : undefined}>Latest measurements</SectionTitle>
+          <SectionTitle hint={m ? fmtDay(m.measured_on) : undefined}>Latest measurements · أحدث القياسات</SectionTitle>
           {m ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {([
@@ -182,7 +182,7 @@ export function Progress() {
                 ))}
             </div>
           ) : (
-            <EmptyState title="No measurements logged" icon="📏" />
+            <EmptyState title="No measurements logged · لا توجد قياسات" icon="📏" />
           )}
         </Card>
       </div>

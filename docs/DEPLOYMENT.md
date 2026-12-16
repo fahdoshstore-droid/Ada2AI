@@ -38,16 +38,19 @@ Set these in Vercel Dashboard → Project → Settings → Environment Variables
 |----------|-------------|
 | `SUPABASE_URL` | Supabase project URL (e.g. `https://ujjmhqpyehymaavkawiv.supabase.co`) |
 | `SUPABASE_ANON_KEY` | Supabase anonymous key (public, for server-side client init) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Required by the backend for server-side `video_analyses` persistence; never expose to the browser |
+| `SUPABASE_JWT_SECRET` | Required for local validation of browser Supabase access tokens in closed pilot mode |
 | `ANTHROPIC_API_KEY` | Anthropic API key for Claude-powered features |
 
 **LLM Providers** (at least one recommended):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `RAG_PROVIDER` | `google` | LLM provider: `google`, `anthropic`, `kimi`, `forge`, `ollama` |
+| `RAG_PROVIDER` | `google` | LLM provider: `google`, `openai`, `anthropic`, `kimi`, `forge` |
 | `GOOGLE_API_KEY` | — | Google Gemini API key |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL (local only) |
-| `OLLAMA_MODEL` | `llama3:8b` | Ollama model name |
+| `OPENAI_API_KEY` | — | Required for GPT-5.5 fallback / `RAG_PROVIDER=openai` |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible API base URL |
+| `OPENAI_MODEL` | `gpt-5.5` | OpenAI model name |
 | `KIMI_API_KEY` | — | Moonshot/Kimi API key |
 | `KIMI_BASE_URL` | `https://api.moonshot.cn/v1` | Kimi API base URL |
 | `KIMI_MODEL` | `moonshot-v1-8k` | Kimi model name |
@@ -59,7 +62,7 @@ Set these in Vercel Dashboard → Project → Settings → Environment Variables
 | `DATABASE_URL` | Database connection string (alternative to Supabase) |
 | `BUILT_IN_FORGE_API_URL` | OpenAI-compatible API URL |
 | `BUILT_IN_FORGE_API_KEY` | Forge API key |
-| `FORGE_MODEL` | Default `gpt-4o` |
+| `FORGE_MODEL` | Default `gpt-5.5` |
 
 **Client-side** (prefixed with `VITE_`):
 

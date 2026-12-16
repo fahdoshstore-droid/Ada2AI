@@ -15,6 +15,8 @@ import {
   SectionTitle,
 } from "../../components/ui";
 import type { CheckIn, CheckInStatus, SignedUrlResponse } from "../../lib/types";
+import type { CheckInImageAnalysis } from "../../lib/types";
+import { ownedPhysiqueMediaPath } from "../../lib/physiqueMedia";
 import { photoLabelFromPath } from "../../lib/types";
 
 const STATUS_TONE: Record<CheckInStatus, "neutral" | "teal" | "success"> = {
@@ -28,19 +30,22 @@ interface CoachCheckIn extends CheckIn {
 }
 
 /** Fetches a short-lived signed download URL for one stored check-in photo. */
-function CheckInPhoto({ path }: { path: string }) {
+function CheckInPhoto({ path, athleteId }: { path: string; athleteId: string }) {
+  const { userId } = useAuth();
+  const ownedPath = ownedPhysiqueMediaPath(path, "physique-photos", athleteId, import.meta.env.VITE_SUPABASE_URL);
   const { data, isLoading } = useQuery<string>({
-    queryKey: ["photo-signed", path],
-    enabled: !!path,
+    queryKey: ["photo-signed", userId, athleteId, ownedPath],
+    enabled: !!userId && !!ownedPath,
     queryFn: async () => {
       const res = await api.post<SignedUrlResponse>("/uploads/signed-url", {
         bucket: "physique-photos",
-        path,
+        path: ownedPath!,
       });
       return res.signed_url;
     },
     staleTime: 5 * 60 * 1000,
   });
+  if (!ownedPath || !userId) return <span className="text-xs text-ada-muted">Private photo unavailable</span>;
   if (isLoading) {
     return <div className="h-28 w-24 animate-pulse rounded-lg bg-ada-surface" />;
   }
@@ -72,6 +77,7 @@ export function CoachCheckIns() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   if (!profileLoading && !profile) return <Navigate to="/onboard" replace />;
 
@@ -90,6 +96,23 @@ export function CoachCheckIns() {
   });
 
   const selected = checkins.data?.find((c) => c.id === selectedId) ?? null;
+  const analysis = useQuery<CheckInImageAnalysis>({
+    queryKey: ["checkin-analysis", selectedId],
+    enabled: !!selectedId,
+    queryFn: async () =>
+      api.get<CheckInImageAnalysis>(`/checkins/${selectedId}/analysis`),
+  });
+
+  const runAnalysis = useMutation<CheckInImageAnalysis, Error, string>({
+    mutationFn: async (checkInId) =>
+      api.post<CheckInImageAnalysis>(`/checkins/${checkInId}/analyze`),
+    onSuccess: (result) => {
+      setAnalysisError(null);
+      qc.invalidateQueries({ queryKey: ["checkin-analysis", selectedId] });
+      return result;
+    },
+    onError: (error) => setAnalysisError(error.message),
+  });
 
   const review = useMutation<void, Error, string>({
     mutationFn: async (id) => {
@@ -122,16 +145,16 @@ export function CoachCheckIns() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle hint="Weekly">Athlete check-ins</SectionTitle>
+      <SectionTitle hint="Weekly">Athlete check-ins · المتابعات الأسبوعية</SectionTitle>
 
       {checkins.isLoading ? (
-        <LoadingState label="Loading check-ins…" />
+          <LoadingState label="Loading check-ins · جارٍ التحميل" />
       ) : checkins.error ? (
         <ErrorState message={checkins.error.message} />
       ) : !checkins.data?.length ? (
         <Card>
           <EmptyState
-            title="No check-ins"
+            title="No weekly check-ins · لا توجد متابعات أسبوعية"
             description="Athletes you coach will appear here once they submit a weekly check-in."
             icon="🗹"
           />
@@ -174,15 +197,75 @@ export function CoachCheckIns() {
           {selected.photo_urls?.length ? (
             <div className="mt-4 flex flex-wrap gap-3">
               {selected.photo_urls.map((p) => (
-                <CheckInPhoto key={p} path={p} />
+                <CheckInPhoto key={p} path={p} athleteId={selected.athlete_id} />
               ))}
             </div>
           ) : null}
 
+          <div className="mt-6 rounded-lg border border-ada-teal/15 bg-ada-teal/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-ada-teal">
+                  AI visual analysis · التحليل البصري
+                </div>
+                <div className="mt-1 text-sm text-ada-muted">
+                  {analysis.isLoading
+                    ? "Loading · جارٍ التحميل"
+                    : analysis.data
+                      ? analysis.data.summary.overall
+                      : "Run analysis to compare this check-in with the previous one."}
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                loading={runAnalysis.isPending}
+                onClick={() => selectedId && runAnalysis.mutate(selectedId)}
+              >
+                Run analysis
+              </Button>
+            </div>
+
+            {analysis.data?.baseline.available ? (
+              <p className="mt-3 text-xs text-ada-muted">
+                Baseline available · المقارنة السابقة: {analysis.data.baseline.previous_check_in_id}
+              </p>
+            ) : analysis.data ? (
+              <p className="mt-3 text-xs text-ada-muted">Baseline not available · لا توجد مقارنة سابقة</p>
+            ) : null}
+
+            {analysis.data?.observations.length ? (
+              <ul className="mt-4 divide-y divide-white/5">
+                {analysis.data.observations.map((observation) => (
+                  <li key={`${observation.angle}-${observation.area}`} className="py-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-ada-text">
+                          {observation.area}
+                        </div>
+                        <div className="text-xs text-ada-muted">
+                          {observation.angle} · {observation.trend} ·{" "}
+                          {Math.round(observation.confidence * 100)}%
+                        </div>
+                      </div>
+                    </div>
+                    <p className="mt-1 text-sm text-ada-text/80">{observation.observation}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {analysis.error ? (
+              <p className="mt-3 text-xs text-ada-muted">
+                AI analysis unavailable · تعذر إكمال التحليل الآن
+              </p>
+            ) : null}
+            {analysisError ? <ErrorState message={analysisError} /> : null}
+          </div>
+
           {selected.coach_notes ? (
             <div className="mt-4 rounded-lg border border-ada-teal/15 bg-ada-teal/5 p-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-ada-teal">
-                Your previous feedback
+                Your previous feedback · ملاحظات المدرب
               </span>
               <p className="mt-1 text-sm text-ada-text/90">{selected.coach_notes}</p>
             </div>
@@ -207,7 +290,7 @@ export function CoachCheckIns() {
             </label>
             <div className="flex items-center gap-3">
               <Button type="submit" loading={review.isPending}>
-                Mark reviewed
+                Mark reviewed · تمت المراجعة
               </Button>
               {review.isSuccess ? (
                 <span className="text-sm text-ada-success">Reviewed ✓</span>
