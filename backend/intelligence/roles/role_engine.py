@@ -35,6 +35,10 @@ class PlayerEventSignature:
     total_distance_meters: float = 0.0
     avg_speed_mps: float = 0.0
     max_speed_mps: float = 0.0
+    # "AVAILABLE" only when distance/speed come from a verified pitch
+    # calibration; otherwise the three movement fields above are 0.0
+    # placeholders and must not be read as measurements.
+    physical_metrics_status: str = "AVAILABLE"
     # ── Zones ─────────────────────────────────────
     zone_time_pct: Dict[str, float] = field(default_factory=dict)
     #   e.g. {"attacking_third": 0.3, "midfield": 0.5, ...}

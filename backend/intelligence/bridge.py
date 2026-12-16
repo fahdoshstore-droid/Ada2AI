@@ -22,6 +22,8 @@ from intelligence.timeline import MatchTimelineEngine
 from intelligence.explainability import ExplainabilityEngine
 from intelligence.memory import IntelligenceMemory
 
+NOT_AVAILABLE = "NOT_AVAILABLE"
+
 
 class IntelligenceBridge:
     """
@@ -103,13 +105,17 @@ class IntelligenceBridge:
             )
 
             # ── Record in persistent memory ──
+            # Distance/speed are stored only when measured; NOT_AVAILABLE is
+            # stored as None with its status, never as 0.
+            physical = self._physical_metrics(track_summary)
             self.memory.add_player_snapshot(
                 player_id=str(track_id),
                 snapshot={
                     "match_id": match_meta.get("path", "unknown"),
-                    "total_distance": track_summary.get("total_distance_meters", 0),
-                    "avg_speed": track_summary.get("average_speed_mps", 0),
-                    "max_speed": track_summary.get("max_speed_mps", 0),
+                    "physical_metrics_status": physical["status"],
+                    "total_distance": physical["distance_m"],
+                    "avg_speed": physical["average_speed_mps"],
+                    "max_speed": physical["max_speed_mps"],
                     "dna_traits": {k: round(v, 3) for k, v in dna.traits.items()},
                     "dna_labels": [l.get("ar", "") for l in dna.labels],
                 },
@@ -117,8 +123,15 @@ class IntelligenceBridge:
 
             enriched_count += 1
 
+        physical_available = sum(
+            1 for t in self._track_data.values()
+            if self._physical_metrics(t)["status"] == "AVAILABLE"
+        )
         return {
             "enriched_players": enriched_count,
+            "physical_metrics_available": physical_available,
+            "physical_metrics_not_available": len(self._track_data) - physical_available,
+            "calibration_status": (analysis_result.get("calibration") or {}).get("status", NOT_AVAILABLE),
             "total_events": len(events),
             "signatures_built": len(self._signatures),
             "dna_profiles_built": len(self._dna_profiles),
@@ -137,9 +150,13 @@ class IntelligenceBridge:
     ) -> PlayerEventSignature:
         """Construct PlayerEventSignature from actual tracking + events."""
 
-        total_distance = track_summary.get("total_distance_meters", 0.0)
-        avg_speed = track_summary.get("average_speed_mps", 0.0)
-        max_speed = track_summary.get("max_speed_mps", 0.0)
+        physical = self._physical_metrics(track_summary)
+        available = physical["status"] == "AVAILABLE"
+        # The signature's movement fields are floats; when NOT_AVAILABLE they
+        # are 0.0 placeholders flagged by physical_metrics_status.
+        total_distance = physical["distance_m"] if available else 0.0
+        avg_speed = physical["average_speed_mps"] if available else 0.0
+        max_speed = physical["max_speed_mps"] if available else 0.0
         team = track_summary.get("team")
 
         zone_time = self._compute_zone_time(track_id, formation, track_summary)
@@ -157,6 +174,7 @@ class IntelligenceBridge:
             total_distance_meters=total_distance,
             avg_speed_mps=avg_speed,
             max_speed_mps=max_speed,
+            physical_metrics_status=physical["status"],
             zone_time_pct=zone_time,
             progressive_passes=int(event_counts.get("progressive_pass", 0)),
             line_breaking_passes=int(event_counts.get("line_breaking_pass", 0)),
@@ -166,6 +184,36 @@ class IntelligenceBridge:
         )
 
         return sig
+
+    @staticmethod
+    def _physical_metrics(track_summary: dict) -> dict:
+        """Distance/speed of a track, or NOT_AVAILABLE with None values.
+
+        Reads ``physical_metrics`` (pipeline output since pitch calibration).
+        Older payloads without it carry only uncalibrated pixel-derived flat
+        keys, which are treated as NOT_AVAILABLE rather than as metres.
+        """
+        pm = track_summary.get("physical_metrics")
+        if isinstance(pm, dict) and pm.get("status") == "AVAILABLE" and pm.get("distance_m") is not None:
+            return {
+                "status": "AVAILABLE",
+                "distance_m": float(pm["distance_m"]),
+                "average_speed_mps": float(pm.get("average_speed_mps") or 0.0),
+                "max_speed_mps": float(pm.get("max_speed_mps") or 0.0),
+                "reason": None,
+            }
+        return {
+            "status": NOT_AVAILABLE,
+            "distance_m": None,
+            "average_speed_mps": None,
+            "max_speed_mps": None,
+            "reason": (pm or {}).get("reason") if isinstance(pm, dict)
+            else "no physical_metrics in analysis (uncalibrated legacy output)",
+        }
+
+    def get_physical_metrics(self, track_id: int) -> Optional[dict]:
+        data = self._track_data.get(track_id)
+        return None if data is None else self._physical_metrics(data)
 
     def _count_player_events(
         self, track_id: int, events: List[dict]
