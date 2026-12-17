@@ -74,6 +74,7 @@ export default function SportID() {
         icon={Badge}
         titleTop={t('الهوية')}
         titleBottom={t('الرياضية')}
+        reverseLinesInEnglish
         description={t('بطاقة رقمية لكل لاعب تجمع بياناته وتقييم مدربه وتحليل أدائه، ويمكن مشاركتها مع الأندية والكشافين.')}
       >
         <button onClick={() => navigate(cta.to)} className="btn-primary mt-8 rounded-xl px-8 py-4 arabic-text">

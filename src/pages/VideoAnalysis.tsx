@@ -79,6 +79,7 @@ export default function VideoAnalysis() {
         icon={Film}
         titleTop={t('تحليلات')}
         titleBottom={t('الفيديو')}
+        reverseLinesInEnglish
         description={t('كل فيديو رفعته، وحالة تحليله، ونتائجه حين تكتمل.')}
       >
         <button

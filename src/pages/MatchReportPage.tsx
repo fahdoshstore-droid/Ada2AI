@@ -14,7 +14,7 @@ export default function MatchReportPage() {
   const role = profile?.user_type ?? 'player'
   return (
     <div className="min-h-screen bg-navy">
-      <PageHeader eyebrow={t('بعد صافرة النهاية')} icon={ClipboardList} titleTop={t('تقرير')} titleBottom={t('المباراة')} compact />
+      <PageHeader eyebrow={t('بعد صافرة النهاية')} icon={ClipboardList} titleTop={t('تقرير')} titleBottom={t('المباراة')} reverseLinesInEnglish compact />
       <div className="px-4 pb-16 pt-6">
         <MatchReport role={role} />
       </div>

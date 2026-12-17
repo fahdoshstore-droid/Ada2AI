@@ -37,6 +37,7 @@ export default function PrivacyPolicy() {
         icon={ShieldCheck}
         titleTop={t('سياسة')}
         titleBottom={t('الخصوصية')}
+        reverseLinesInEnglish
         description={t('ما نجمعه من بيانات، ومن يراها، وكيف تطلب حذفها.')}
         compact
       />

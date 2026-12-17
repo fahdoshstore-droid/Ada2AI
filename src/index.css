@@ -13,15 +13,17 @@
     direction: rtl;
     text-align: right;
   }
-  /* Arabic blocks force RTL only on the Arabic page; in English they follow the page direction. */
+  /* Arabic blocks force RTL only on the Arabic page; in English they follow the page direction.
+     Only the direction is set here, never text-align: a forced left/right beat both the
+     `text-center` utility (higher specificity) and the centring buttons and centred parents
+     give their text, so button labels sat against one edge. Unaligned text still starts on
+     the reading side because the default alignment follows the direction. */
   html[dir="rtl"] .arabic-text,
   html:not([dir]) .arabic-text {
     direction: rtl;
-    text-align: right;
   }
   html[dir="ltr"] .arabic-text {
     direction: ltr;
-    text-align: left;
   }
 }
 

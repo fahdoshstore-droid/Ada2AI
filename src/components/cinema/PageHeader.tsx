@@ -15,6 +15,7 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE, Letterbox, SplitReveal } from './Cinema'
+import { isEn } from '@/i18n'
 
 interface PageHeaderProps {
   /** Small caps label above the title. */
@@ -24,6 +25,12 @@ interface PageHeaderProps {
   titleTop: string
   /** Optional second line — rendered in ice-white. */
   titleBottom?: string
+  /** Set when the two lines are one Arabic noun phrase whose words read in
+   *  the opposite order in English (الهوية / الرياضية → Sports / Identity).
+   *  In English the lines swap so the phrase reads naturally; the first
+   *  line keeps the teal colour. Leave unset for titles whose second line
+   *  continues the first (اكتشف المواهب / بذكاء اصطناعي). */
+  reverseLinesInEnglish?: boolean
   description?: string
   /** Buttons, search fields or anything else that belongs in the header. */
   children?: ReactNode
@@ -40,8 +47,9 @@ interface PageHeaderProps {
 export default function PageHeader({
   eyebrow,
   icon: Icon,
-  titleTop,
-  titleBottom,
+  titleTop: arTop,
+  titleBottom: arBottom,
+  reverseLinesInEnglish = false,
   description,
   children,
   align = 'start',
@@ -50,6 +58,9 @@ export default function PageHeader({
   imagePosition = '30% 50%',
 }: PageHeaderProps) {
   const reduced = useReducedMotion()
+  const swap = reverseLinesInEnglish && isEn() && arBottom !== undefined
+  const titleTop = swap ? arBottom : arTop
+  const titleBottom = swap ? arTop : arBottom
   const centered = align === 'center'
 
   return (
